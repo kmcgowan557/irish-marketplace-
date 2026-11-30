@@ -43,7 +43,9 @@
   </section>
 
   <section class="panel">
-    <h2>Find something</h2>
+    <h2>Find something</h2><button id="searchButton" type="button">
+  Search adverts
+    </button>
     <div class="row">
       <input id="search" placeholder="Search adverts...">
       <select id="county"><option value="">All counties</option></select>
@@ -125,7 +127,7 @@
   }
   function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function escapeAttr(s=''){return escapeHtml(s);}
-  ['search','county','category'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderListings));
+  ['search','county','category'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderListings));$('searchButton').addEventListener('click',renderListings);
   $('publish').onclick=async()=>{
     if(!currentUser){status('Please sign in first.');return;}
     const title=$('title').value.trim(), price=Number($('price').value), description=$('description').value.trim();
