@@ -60,6 +60,16 @@
     .finder-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
     .finder-chips button{font-size:13px;padding:9px 12px;min-height:40px}
     .finder-result{margin-top:12px;padding:12px;border-radius:9px;background:#fff;border:1px solid #e1e8e3;font-size:14px;line-height:1.5}
+
+    .welcome-panel{background:linear-gradient(135deg,#edf6f0,#fff);border:1px solid #dce9df}
+    .welcome-panel h2{font-size:23px;margin-bottom:6px}
+    .welcome-panel p{margin:0;color:#52645a;line-height:1.5}
+    .interest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin-top:16px}
+    .interest-grid button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:54px;padding:10px 12px;text-align:left;background:#e6f0e9;color:#173b2b;border:1px solid #d7e5dc}
+    .interest-grid button span{font-size:20px}
+    .surprise-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+    .surprise-row .small{flex:1;min-width:180px}
+
     footer{text-align:center;color:#65746b;padding:28px 12px;font-size:12px}
     @media(max-width:600px){
       header{padding:18px 16px}
@@ -79,12 +89,32 @@
   </div>
   <div class="row" style="flex:0 1 auto">
     <button id="loginToggle" class="secondary" type="button">Sign in / Register</button>
+    <button id="messagesToggle" class="secondary hidden" type="button">Messages</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
 </header>
 
 <main>
   <div id="status" role="status" aria-live="polite">Connecting to MyHobbySpace...</div>
+
+  <section class="panel welcome-panel" aria-labelledby="welcomeHeading">
+    <h2 id="welcomeHeading">Find your next great hobby find! 🔎</h2>
+    <p>Pick something you love and jump straight to the adverts. No complicated searching.</p>
+    <div class="interest-grid" aria-label="Browse popular hobbies">
+      <button type="button" class="quick-interest" data-term="fishing" data-category="Sports & Leisure"><span>🎣</span> Fishing</button>
+      <button type="button" class="quick-interest" data-term="golf" data-category="Sports & Leisure"><span>⛳</span> Golf</button>
+      <button type="button" class="quick-interest" data-term="GAA" data-category="Sports & Leisure"><span>🏐</span> GAA</button>
+      <button type="button" class="quick-interest" data-term="darts" data-category="Sports & Leisure"><span>🎯</span> Darts</button>
+      <button type="button" class="quick-interest" data-term="metal detecting" data-category="Metal Detecting"><span>🧭</span> Metal detecting</button>
+      <button type="button" class="quick-interest" data-term="photography" data-category="Electronics"><span>📷</span> Photography</button>
+      <button type="button" class="quick-interest" data-term="cycling" data-category="Sports & Leisure"><span>🚴</span> Cycling</button>
+      <button type="button" class="quick-interest" data-term="gardening" data-category="Home & Garden"><span>🌱</span> Gardening</button>
+    </div>
+    <div class="surprise-row">
+      <button id="surpriseMe" type="button">🎲 Surprise me!</button>
+      <span class="small">Fancy a browse? We'll pick a hobby for you.</span>
+    </div>
+  </section>
 
   <section id="authPanel" class="panel hidden" aria-labelledby="accountHeading">
     <h2 id="accountHeading">Your account</h2>
@@ -274,6 +304,7 @@
     $('authPanel').classList.toggle('hidden', !!currentUser);
     $('loginToggle').classList.toggle('hidden', !!currentUser);
     $('logout').classList.toggle('hidden', !currentUser);
+    $('messagesToggle').classList.toggle('hidden', !currentUser);
     $('createPanel').classList.toggle('hidden', !currentUser);
     $('showCreate').classList.toggle('hidden', !currentUser);
   }
@@ -435,6 +466,27 @@
     $('title').focus({preventScroll:true});
   });
 
+  function exploreInterest(term, category) {
+    $('search').value = term;
+    $('category').value = category;
+    $('county').value = '';
+    $('showMode').value = 'all';
+    updateSearchSubcategories();
+    renderListings();
+    $('listings').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.querySelectorAll('.quick-interest').forEach(button => {
+    button.addEventListener('click', () => exploreInterest(button.dataset.term, button.dataset.category));
+  });
+
+  $('surpriseMe').addEventListener('click', () => {
+    const interests = [...document.querySelectorAll('.quick-interest')];
+    const pick = interests[Math.floor(Math.random() * interests.length)];
+    exploreInterest(pick.dataset.term, pick.dataset.category);
+    setStatus('Your surprise hobby is ' + pick.textContent.trim() + '! Happy browsing 🎉', 'success');
+  });
+
   $('searchButton').addEventListener('click', renderListings);
   $('category').addEventListener('change', () => { updateSearchSubcategories(); renderListings(); });
   $('searchSubcategory').addEventListener('change', renderListings);
@@ -534,6 +586,11 @@
     } finally {
       $('signIn').disabled = false;
     }
+  });
+
+  $('messagesToggle').addEventListener('click', () => {
+    setStatus('Messages is back on your account menu. The messaging database permissions still need to be finished before conversations can load.', 'info');
+    $('status').scrollIntoView({behavior:'smooth', block:'center'});
   });
 
   $('logout').addEventListener('click', async () => {
