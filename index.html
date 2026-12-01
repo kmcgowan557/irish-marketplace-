@@ -60,6 +60,18 @@
     .finder-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
     .finder-chips button{font-size:13px;padding:9px 12px;min-height:40px}
     .finder-result{margin-top:12px;padding:12px;border-radius:9px;background:#fff;border:1px solid #e1e8e3;font-size:14px;line-height:1.5}
+    .messages-layout{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.5fr);gap:14px}
+    .conversation-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+    .conversation-item{width:100%;text-align:left;background:#f0f6f2;color:#173b2b;border:1px solid #dce8df}
+    .conversation-item.active{background:#dcefe3;border-color:#176b49}
+    .message-thread{border:1px solid #e1e8e3;border-radius:10px;padding:12px;min-height:180px;background:#fbfdfb}
+    .message-bubble{max-width:88%;padding:10px 12px;border-radius:12px;margin:8px 0;background:#e8eee9;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+    .message-bubble.mine{margin-left:auto;background:#d9efe1}
+    .message-meta{font-size:11px;color:#66736b;margin-top:4px}
+    .message-compose{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+    .message-compose textarea{margin:0;min-height:48px}
+    .message-compose button{flex:0 0 auto}
+    @media(max-width:650px){.messages-layout{grid-template-columns:1fr}.conversation-list{max-height:180px}.message-compose{align-items:stretch}.message-compose button{min-width:90px}}
     footer{text-align:center;color:#65746b;padding:28px 12px;font-size:12px}
     @media(max-width:600px){
       header{padding:18px 16px}
@@ -79,6 +91,7 @@
   </div>
   <div class="row" style="flex:0 1 auto">
     <button id="loginToggle" class="secondary" type="button">Sign in / Register</button>
+    <button id="messagesToggle" class="secondary hidden" type="button">Messages</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
 </header>
@@ -202,6 +215,28 @@
     <button id="publish" type="button">Publish advert</button>
   </section>
 
+  <section id="messagesPanel" class="panel hidden" aria-labelledby="messagesHeading">
+    <div class="section-heading">
+      <h2 id="messagesHeading">My messages</h2>
+      <button id="closeMessages" class="secondary" type="button">Close</button>
+    </div>
+    <p class="muted">Private conversations between you and other MyHobbySpace members.</p>
+    <div class="messages-layout">
+      <div>
+        <h3 class="small">Conversations</h3>
+        <div id="conversationList" class="conversation-list"><p class="muted">Your conversations will appear here.</p></div>
+      </div>
+      <div>
+        <h3 id="threadHeading" class="small">Choose a conversation</h3>
+        <div id="messageThread" class="message-thread" aria-live="polite">Select a conversation to read messages.</div>
+        <div class="message-compose">
+          <textarea id="messageText" rows="2" maxlength="2000" placeholder="Write a message..." aria-label="Write a message" disabled></textarea>
+          <button id="sendMessage" type="button" disabled>Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="latestHeading">
     <div class="section-heading">
       <h2 id="latestHeading">Latest adverts</h2>
@@ -230,6 +265,8 @@
   let allListings = [];
   let authSubscription = null;
   let favouriteIds = new Set();
+  let activeThread = null;
+  let messageRefreshTimer = null;
 
   function loadFavourites() {
     try {
@@ -271,6 +308,13 @@
     $('logout').classList.toggle('hidden', !currentUser);
     $('createPanel').classList.toggle('hidden', !currentUser);
     $('showCreate').classList.toggle('hidden', !currentUser);
+    $('messagesToggle').classList.toggle('hidden', !currentUser);
+    if (!currentUser) {
+      $('messagesPanel').classList.add('hidden');
+      activeThread = null;
+      $('messageText').disabled = true;
+      $('sendMessage').disabled = true;
+    }
   }
 
   function populateCounties() {
@@ -346,6 +390,7 @@
             <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
               ${saved ? '♥ Saved' : '♡ Save advert'}
             </button>
+            <button type="button" data-message-seller="${escapeHtml(String(item.user_id || ''))}" data-listing-id="${escapeHtml(String(item.id ?? ''))}" data-listing-title="${escapeHtml(item.title || 'Advert')}">Message seller</button>
           </div>
         </div>
       </article>`;
@@ -353,6 +398,19 @@
 
     $('listings').querySelectorAll('[data-favourite]').forEach(button => {
       button.addEventListener('click', () => toggleFavourite(button.dataset.favourite));
+    });
+    $('listings').querySelectorAll('[data-message-seller]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (!currentUser) {
+          $('authPanel').classList.remove('hidden');
+          $('authPanel').scrollIntoView({behavior:'smooth', block:'start'});
+          $('email').focus({preventScroll:true});
+          return setStatus('Please sign in to message a seller.', 'error');
+        }
+        if (!button.dataset.messageSeller) return setStatus('This advert does not have a seller account attached.', 'error');
+        if (button.dataset.messageSeller === currentUser.id) return setStatus('This is your own advert.', 'error');
+        openThread({ listingId:button.dataset.listingId, listingTitle:button.dataset.listingTitle, otherUserId:button.dataset.messageSeller });
+      });
     });
   }
 
@@ -376,6 +434,109 @@
     return true;
   }
 
+  function messageTime(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-IE', { dateStyle:'medium', timeStyle:'short' });
+  }
+
+  function safeMessageText(value) {
+    return escapeHtml(value).replace(/\n/g, '<br>');
+  }
+
+  async function loadConversations() {
+    if (!currentUser) return;
+    $('conversationList').innerHTML = '<p class="muted">Loading conversations...</p>';
+    const { data, error } = await supabase.from('marketplace_messages')
+      .select('id, listing_id, listing_title, sender_id, recipient_id, body, created_at')
+      .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
+      .order('created_at', { ascending:false });
+    if (error) {
+      $('conversationList').innerHTML = '<p class="muted">Could not load messages. Check that the messaging database setup has been run.</p>';
+      setStatus('Messages are not ready yet: ' + error.message, 'error');
+      return;
+    }
+    const grouped = new Map();
+    (data || []).forEach(message => {
+      const otherUserId = message.sender_id === currentUser.id ? message.recipient_id : message.sender_id;
+      const key = `${message.listing_id}::${otherUserId}`;
+      if (!grouped.has(key)) grouped.set(key, { listingId:message.listing_id, listingTitle:message.listing_title, otherUserId, latest:message });
+    });
+    if (!grouped.size) {
+      $('conversationList').innerHTML = '<p class="muted">No messages yet. Choose “Message seller” on an advert to start a conversation.</p>';
+      return;
+    }
+    $('conversationList').innerHTML = [...grouped.values()].map(thread => {
+      const key = `${thread.listingId}::${thread.otherUserId}`;
+      const active = activeThread && activeThread.key === key;
+      return `<button type="button" class="conversation-item ${active ? 'active' : ''}" data-open-thread="${escapeHtml(key)}" data-thread-listing="${escapeHtml(thread.listingId)}" data-thread-title="${escapeHtml(thread.listingTitle)}" data-thread-user="${escapeHtml(thread.otherUserId)}">
+        <strong>${escapeHtml(thread.listingTitle || 'Advert conversation')}</strong><br>
+        <span class="small">${escapeHtml(thread.latest.body.slice(0,75))}${thread.latest.body.length > 75 ? '…' : ''}</span><br>
+        <span class="message-meta">${messageTime(thread.latest.created_at)}</span>
+      </button>`;
+    }).join('');
+    $('conversationList').querySelectorAll('[data-open-thread]').forEach(button => {
+      button.addEventListener('click', () => openThread({listingId:button.dataset.threadListing, listingTitle:button.dataset.threadTitle, otherUserId:button.dataset.threadUser}));
+    });
+  }
+
+  async function openThread(thread) {
+    activeThread = { ...thread, key:`${thread.listingId}::${thread.otherUserId}` };
+    $('messagesPanel').classList.remove('hidden');
+    $('messagesPanel').scrollIntoView({behavior:'smooth', block:'start'});
+    $('threadHeading').textContent = thread.listingTitle || 'Advert conversation';
+    $('messageThread').innerHTML = '<p class="muted">Loading messages...</p>';
+    $('messageText').disabled = false;
+    $('sendMessage').disabled = false;
+    await loadThreadMessages();
+    await loadConversations();
+  }
+
+  async function loadThreadMessages() {
+    if (!activeThread || !currentUser) return;
+    const { data, error } = await supabase.from('marketplace_messages')
+      .select('id, sender_id, recipient_id, body, created_at')
+      .eq('listing_id', String(activeThread.listingId))
+      .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${activeThread.otherUserId}),and(sender_id.eq.${activeThread.otherUserId},recipient_id.eq.${currentUser.id})`)
+      .order('created_at', { ascending:true });
+    if (error) {
+      $('messageThread').innerHTML = '<p class="muted">Could not load this conversation.</p>';
+      setStatus('Could not load messages: ' + error.message, 'error');
+      return;
+    }
+    if (!data || !data.length) {
+      $('messageThread').innerHTML = '<p class="muted">This is the start of your conversation. Send a message below.</p>';
+      return;
+    }
+    $('messageThread').innerHTML = data.map(message => `<div class="message-bubble ${message.sender_id === currentUser.id ? 'mine' : ''}">${safeMessageText(message.body)}<div class="message-meta">${message.sender_id === currentUser.id ? 'You' : 'Seller / buyer'} · ${messageTime(message.created_at)}</div></div>`).join('');
+    $('messageThread').scrollTop = $('messageThread').scrollHeight;
+  }
+
+  async function sendCurrentMessage() {
+    if (!currentUser || !activeThread) return;
+    const body = $('messageText').value.trim();
+    if (!body) return setStatus('Write a message first.', 'error');
+    if (body.length > 2000) return setStatus('Messages must be 2,000 characters or fewer.', 'error');
+    $('sendMessage').disabled = true;
+    try {
+      const { error } = await supabase.from('marketplace_messages').insert({
+        listing_id:String(activeThread.listingId),
+        listing_title:activeThread.listingTitle || 'Advert conversation',
+        sender_id:currentUser.id,
+        recipient_id:activeThread.otherUserId,
+        body
+      });
+      if (error) throw error;
+      $('messageText').value = '';
+      await loadThreadMessages();
+      await loadConversations();
+      setStatus('Message sent privately.', 'success');
+    } catch (error) {
+      setStatus('Message could not be sent: ' + error.message, 'error');
+    } finally {
+      $('sendMessage').disabled = false;
+    }
+  }
+
   async function initialise() {
     try {
       const { data, error } = await supabase.auth.getSession();
@@ -386,10 +547,12 @@
       const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
         updateAccountUI();
+        if (currentUser) loadConversations();
       });
       authSubscription = listener.subscription;
 
       const loaded = await loadListings();
+      if (currentUser) loadConversations();
       if (loaded) setStatus('Connected to MyHobbySpace. Browse adverts or sign in to place one.', 'success');
     } catch (error) {
       setStatus('Could not connect to Supabase: ' + (error.message || 'Check your internet connection and project settings.'), 'error');
@@ -405,6 +568,21 @@
   $('showCreate').addEventListener('click', () => {
     $('createPanel').scrollIntoView({behavior:'smooth', block:'start'});
     $('title').focus({preventScroll:true});
+  });
+
+  $('messagesToggle').addEventListener('click', async () => {
+    if (!currentUser) return;
+    $('messagesPanel').classList.remove('hidden');
+    $('messagesPanel').scrollIntoView({behavior:'smooth', block:'start'});
+    await loadConversations();
+  });
+  $('closeMessages').addEventListener('click', () => $('messagesPanel').classList.add('hidden'));
+  $('sendMessage').addEventListener('click', sendCurrentMessage);
+  $('messageText').addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendCurrentMessage();
+    }
   });
 
   $('searchButton').addEventListener('click', renderListings);
