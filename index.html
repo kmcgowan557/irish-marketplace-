@@ -612,7 +612,10 @@
     }
   });
 
-  $('searchButton').addEventListener('click', renderListings);
+  $('searchButton').addEventListener('click', () => {
+    renderListings();
+    $('resultsNote').scrollIntoView({behavior:'smooth', block:'start'});
+  });
   $('category').addEventListener('change', () => { updateSearchSubcategories(); renderListings(); });
   $('searchSubcategory').addEventListener('change', renderListings);
   $('findHobby').addEventListener('click', () => {
