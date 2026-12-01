@@ -56,6 +56,10 @@
     .listing .favourite.saved{background:#8a2c2c;color:#fff}
     .results-note{font-size:13px;color:#64736a;margin:12px 0 0}
     .helper-note{background:#f0f6f2;border-radius:10px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5}
+    .finder-panel{background:#f7faf8;border:1px solid #dce8df;border-radius:12px;padding:16px;margin-top:16px}
+    .finder-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .finder-chips button{font-size:13px;padding:9px 12px;min-height:40px}
+    .finder-result{margin-top:12px;padding:12px;border-radius:9px;background:#fff;border:1px solid #e1e8e3;font-size:14px;line-height:1.5}
     footer{text-align:center;color:#65746b;padding:28px 12px;font-size:12px}
     @media(max-width:600px){
       header{padding:18px 16px}
@@ -142,6 +146,24 @@
       <button class="secondary category-chip" data-category="Other">Other</button>
     </div>
     <p class="helper-note">Tip: Search by item name, choose a county or category, or tap a category above. You can save adverts with the heart button and find them later under “My favourites”.</p>
+    <div class="finder-panel">
+      <h2>Hobby Finder</h2>
+      <p class="muted">Not sure what to search for? Pick an interest and we'll help you find related adverts.</p>
+      <label for="hobbyChoice">What are you interested in?</label>
+      <select id="hobbyChoice">
+        <option value="">Choose a hobby</option>
+        <option value="fishing">Fishing &amp; angling</option>
+        <option value="photography">Photography</option>
+        <option value="model">Model making &amp; trains</option>
+        <option value="cycling">Cycling</option>
+        <option value="camping">Camping &amp; outdoors</option>
+        <option value="gardening">Gardening</option>
+        <option value="gaming">Gaming &amp; electronics</option>
+        <option value="collecting">Collecting</option>
+      </select>
+      <button id="findHobby" type="button">Find my hobby</button>
+      <div id="hobbySuggestions" class="finder-result" aria-live="polite">Choose a hobby to see suggested searches.</div>
+    </div>
   </section>
 
   <section id="createPanel" class="panel hidden" aria-labelledby="createHeading">
@@ -363,6 +385,39 @@
   });
 
   $('searchButton').addEventListener('click', renderListings);
+  $('findHobby').addEventListener('click', () => {
+    const hobby = $('hobbyChoice').value;
+    const suggestions = {
+      fishing: { terms: ['fishing rod', 'fishing reel', 'fishing tackle', 'fishing kayak'], category: 'Sports & Leisure' },
+      photography: { terms: ['camera', 'camera lens', 'tripod', 'photography'], category: 'Electronics' },
+      model: { terms: ['model train', 'model railway', 'model kit', 'scenery'], category: 'Other' },
+      cycling: { terms: ['bicycle', 'bike parts', 'cycling helmet', 'cycling accessories'], category: 'Sports & Leisure' },
+      camping: { terms: ['tent', 'camping stove', 'sleeping bag', 'outdoor gear'], category: 'Sports & Leisure' },
+      gardening: { terms: ['garden tools', 'lawn mower', 'plant pots', 'garden equipment'], category: 'Home & Garden' },
+      gaming: { terms: ['games console', 'controller', 'gaming', 'computer accessories'], category: 'Electronics' },
+      collecting: { terms: ['coins', 'stamps', 'collectables', 'memorabilia'], category: 'Other' }
+    };
+    if (!hobby || !suggestions[hobby]) {
+      $('hobbySuggestions').textContent = 'Please choose a hobby first.';
+      return;
+    }
+    const choice = suggestions[hobby];
+    $('search').value = '';
+    $('county').value = '';
+    $('category').value = '';
+    $('showMode').value = 'all';
+    $('hobbySuggestions').innerHTML = 'Try one of these searches: <div class="finder-chips">' +
+      choice.terms.map(term => `<button type="button" class="secondary" data-hobby-term="${escapeHtml(term)}">${escapeHtml(term)}</button>`).join('') +
+      '</div>';
+    $('hobbySuggestions').querySelectorAll('[data-hobby-term]').forEach(button => {
+      button.addEventListener('click', () => {
+        $('search').value = button.dataset.hobbyTerm;
+        $('category').value = choice.category;
+        renderListings();
+        $('listings').scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+  });
   $('sortOrder').addEventListener('change', renderListings);
   $('showMode').addEventListener('change', renderListings);
   $('clearSearch').addEventListener('click', () => {
