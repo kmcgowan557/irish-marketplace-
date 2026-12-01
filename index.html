@@ -160,6 +160,7 @@
         <option value="gardening">Gardening</option>
         <option value="gaming">Gaming &amp; electronics</option>
         <option value="collecting">Collecting</option>
+        <option value="golf">Golf</option>
       </select>
       <button id="findHobby" type="button">Find my hobby</button>
       <div id="hobbySuggestions" class="finder-result" aria-live="polite">Choose a hobby to see suggested searches.</div>
@@ -388,14 +389,15 @@
   $('findHobby').addEventListener('click', () => {
     const hobby = $('hobbyChoice').value;
     const suggestions = {
-      fishing: { terms: ['fishing rod', 'fishing reel', 'fishing tackle', 'fishing kayak'], category: 'Sports & Leisure' },
+      fishing: { terms: ['coarse fishing', 'river fishing', 'spinning', 'salmon fishing', 'trout fishing', 'sea fishing', 'boat fishing'], category: 'Sports & Leisure' },
       photography: { terms: ['camera', 'camera lens', 'tripod', 'photography'], category: 'Electronics' },
       model: { terms: ['model train', 'model railway', 'model kit', 'scenery'], category: 'Other' },
       cycling: { terms: ['bicycle', 'bike parts', 'cycling helmet', 'cycling accessories'], category: 'Sports & Leisure' },
       camping: { terms: ['tent', 'camping stove', 'sleeping bag', 'outdoor gear'], category: 'Sports & Leisure' },
       gardening: { terms: ['garden tools', 'lawn mower', 'plant pots', 'garden equipment'], category: 'Home & Garden' },
       gaming: { terms: ['games console', 'controller', 'gaming', 'computer accessories'], category: 'Electronics' },
-      collecting: { terms: ['coins', 'stamps', 'collectables', 'memorabilia'], category: 'Other' }
+      collecting: { terms: ['coins', 'stamps', 'collectables', 'memorabilia'], category: 'Other' },
+      golf: { terms: ['golf clubs', 'golf balls', 'golf bags', 'golf trolley', 'golf shoes', 'golf accessories'], category: 'Sports & Leisure' }
     };
     if (!hobby || !suggestions[hobby]) {
       $('hobbySuggestions').textContent = 'Please choose a hobby first.';
