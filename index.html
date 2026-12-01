@@ -184,6 +184,12 @@
         </select>
       </div>
       <div>
+        <label for="newSubcategory">Hobby / subcategory</label>
+        <select id="newSubcategory">
+          <option value="">Choose a hobby category</option>
+        </select>
+      </div>
+      <div>
         <label for="newCounty">County</label>
         <select id="newCounty"><option value="">Choose county</option></select>
       </div>
@@ -274,6 +280,22 @@
     });
   }
 
+  const hobbySubcategories = {
+    'Sports & Leisure': ['Fishing — Coarse Fishing','Fishing — River Fishing','Fishing — Spinning','Fishing — Salmon Fishing','Fishing — Trout Fishing','Fishing — Sea Fishing','Fishing — Boat Fishing','Golf — Clubs','Golf — Balls','Golf — Bags & Trolleys','Golf — Shoes & Clothing','Golf — Accessories','Cycling','Camping & Outdoors','Other Sports & Leisure'],
+    'Electronics': ['Cameras & Photography','Gaming','Computers & Accessories','Audio & Music','Other Electronics'],
+    'Home & Garden': ['Garden Tools','Plants & Pots','Lawn & Garden Equipment','Homeware','Other Home & Garden'],
+    'Clothing': ['Men’s Clothing','Women’s Clothing','Children’s Clothing','Shoes & Accessories'],
+    'Motors': ['Cars & Parts','Motorbikes & Parts','Bicycles & Parts','Other Motors'],
+    'Other': ['Model Making & Trains','Coins & Stamps','Collectables','Crafts & DIY','Other']
+  };
+
+  function updateHobbySubcategories() {
+    const select = $('newSubcategory');
+    const options = hobbySubcategories[$('newCategory').value] || ['Other'];
+    select.innerHTML = '<option value="">Choose a hobby category</option>';
+    options.forEach(value => select.add(new Option(value, value)));
+  }
+
   function renderListings() {
     const query = $('search').value.trim().toLocaleLowerCase();
     const county = $('county').value;
@@ -282,11 +304,11 @@
     const sortOrder = $('sortOrder').value;
 
     let filtered = allListings.filter(item => {
-      const searchable = `${item.title || ''} ${item.description || ''}`.toLocaleLowerCase();
+      const searchable = `${item.title || ''} ${item.description || ''} ${item.category || ''}`.toLocaleLowerCase();
       const id = String(item.id ?? '');
       return (!query || searchable.includes(query)) &&
         (!county || item.county === county) &&
-        (!category || item.category === category) &&
+        (!category || String(item.category || '').split(' — ')[0] === category) &&
         (showMode !== 'saved' || favouriteIds.has(id));
     });
 
@@ -494,6 +516,9 @@
     }
   });
 
+  $('newCategory').addEventListener('change', updateHobbySubcategories);
+  updateHobbySubcategories();
+
   $('publish').addEventListener('click', async () => {
     if (!currentUser) return setStatus('Please sign in before publishing an advert.', 'error');
 
@@ -506,6 +531,7 @@
     if (!title) return setStatus('Enter a title for your advert.', 'error');
     if (!priceText || !Number.isFinite(price) || price < 0) return setStatus('Enter a valid price of €0 or more.', 'error');
     if (!$('newCounty').value) return setStatus('Choose the county where the item is located.', 'error');
+    if (!$('newSubcategory').value) return setStatus('Choose a hobby category for your advert.', 'error');
     if (file && !['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
       return setStatus('Please choose a JPG, PNG, WEBP or GIF photo.', 'error');
     }
@@ -531,7 +557,9 @@
         user_id: currentUser.id,
         title,
         price,
-        category: $('newCategory').value,
+        category: $('newSubcategory').value
+          ? `${$('newCategory').value} — ${$('newSubcategory').value}`
+          : $('newCategory').value,
         county: $('newCounty').value,
         description,
         photo_url
@@ -543,6 +571,7 @@
       $('description').value = '';
       $('photo').value = '';
       $('newCounty').value = '';
+      $('newSubcategory').value = '';
       setStatus('Your advert has been published.', 'success');
       await loadListings();
     } catch (error) {
