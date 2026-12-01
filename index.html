@@ -43,6 +43,19 @@
     .search-button{flex:0 0 auto;min-width:145px}
     .empty-state{grid-column:1/-1;padding:20px;background:#f7faf8;border-radius:10px;color:#64736a;text-align:center}
     .field-hint{margin:-7px 0 12px}
+    .search-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+    .search-tools>div{flex:1;min-width:145px}
+    .quick-categories{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .quick-categories button{min-height:38px;padding:8px 12px;font-size:13px}
+    .listing{position:relative}
+    .listing .body{display:flex;flex-direction:column;gap:5px}
+    .listing .body p{margin:4px 0}
+    .listing .listing-actions{display:flex;gap:8px;margin-top:8px}
+    .listing .listing-actions button{flex:1;min-width:0;padding:9px 10px;font-size:13px}
+    .listing .favourite{background:#fcebea;color:#8a2c2c}
+    .listing .favourite.saved{background:#8a2c2c;color:#fff}
+    .results-note{font-size:13px;color:#64736a;margin:12px 0 0}
+    .helper-note{background:#f0f6f2;border-radius:10px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5}
     footer{text-align:center;color:#65746b;padding:28px 12px;font-size:12px}
     @media(max-width:600px){
       header{padding:18px 16px}
@@ -103,6 +116,32 @@
       </div>
       <button id="searchButton" class="search-button" type="button">Search adverts</button>
     </div>
+    <div class="search-tools">
+      <div>
+        <label for="sortOrder">Sort adverts</label>
+        <select id="sortOrder">
+          <option value="newest">Newest first</option>
+          <option value="price-low">Price: low to high</option>
+          <option value="price-high">Price: high to low</option>
+        </select>
+      </div>
+      <div>
+        <label for="showMode">Show</label>
+        <select id="showMode">
+          <option value="all">All adverts</option>
+          <option value="saved">My favourites</option>
+        </select>
+      </div>
+      <button id="clearSearch" class="secondary" type="button">Clear filters</button>
+    </div>
+    <div class="quick-categories" aria-label="Quick category filters">
+      <button class="secondary category-chip" data-category="">All hobbies</button>
+      <button class="secondary category-chip" data-category="Sports &amp; Leisure">Sports &amp; Leisure</button>
+      <button class="secondary category-chip" data-category="Electronics">Electronics</button>
+      <button class="secondary category-chip" data-category="Home &amp; Garden">Home &amp; Garden</button>
+      <button class="secondary category-chip" data-category="Other">Other</button>
+    </div>
+    <p class="helper-note">Tip: Search by item name, choose a county or category, or tap a category above. You can save adverts with the heart button and find them later under “My favourites”.</p>
   </section>
 
   <section id="createPanel" class="panel hidden" aria-labelledby="createHeading">
@@ -139,6 +178,7 @@
       <h2 id="latestHeading">Latest adverts</h2>
       <button id="showCreate" class="hidden" type="button">+ Place an advert</button>
     </div>
+    <p id="resultsNote" class="results-note" aria-live="polite"></p>
     <div id="listings" class="grid" style="margin-top:16px">
       <p class="muted">Loading adverts...</p>
     </div>
@@ -160,6 +200,28 @@
   let currentUser = null;
   let allListings = [];
   let authSubscription = null;
+  let favouriteIds = new Set();
+
+  function loadFavourites() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('myhobbyspace-favourites') || '[]');
+      favouriteIds = new Set(Array.isArray(saved) ? saved.map(String) : []);
+    } catch {
+      favouriteIds = new Set();
+    }
+  }
+
+  function saveFavourites() {
+    localStorage.setItem('myhobbyspace-favourites', JSON.stringify([...favouriteIds]));
+  }
+
+  function toggleFavourite(id) {
+    const key = String(id);
+    if (favouriteIds.has(key)) favouriteIds.delete(key);
+    else favouriteIds.add(key);
+    saveFavourites();
+    renderListings();
+  }
 
   function setStatus(message, type = 'info') {
     const el = $('status');
@@ -193,16 +255,29 @@
     const query = $('search').value.trim().toLocaleLowerCase();
     const county = $('county').value;
     const category = $('category').value;
+    const showMode = $('showMode').value;
+    const sortOrder = $('sortOrder').value;
 
-    const filtered = allListings.filter(item => {
+    let filtered = allListings.filter(item => {
       const searchable = `${item.title || ''} ${item.description || ''}`.toLocaleLowerCase();
+      const id = String(item.id ?? '');
       return (!query || searchable.includes(query)) &&
         (!county || item.county === county) &&
-        (!category || item.category === category);
+        (!category || item.category === category) &&
+        (showMode !== 'saved' || favouriteIds.has(id));
     });
 
+    if (sortOrder === 'price-low') filtered.sort((a,b) => Number(a.price) - Number(b.price));
+    if (sortOrder === 'price-high') filtered.sort((a,b) => Number(b.price) - Number(a.price));
+
+    $('resultsNote').textContent = `${filtered.length} advert${filtered.length === 1 ? '' : 's'} found`;
+
     if (!filtered.length) {
-      $('listings').innerHTML = '<div class="empty-state">No adverts match your search yet. Try another search or check back soon.</div>';
+      $('listings').innerHTML = `<div class="empty-state">${
+        showMode === 'saved'
+          ? 'You have no saved adverts yet. Tap the heart on an advert to keep it here.'
+          : 'No adverts match your search yet. Try clearing a filter or using a different search.'
+      }</div>`;
       return;
     }
 
@@ -214,6 +289,7 @@
       const formattedPrice = Number.isFinite(price)
         ? new Intl.NumberFormat('en-IE', {style:'currency', currency:'EUR'}).format(price)
         : 'Price not available';
+      const saved = favouriteIds.has(String(item.id ?? ''));
       return `<article class="listing">
         ${photo}
         <div class="body">
@@ -221,9 +297,18 @@
           <strong>${escapeHtml(item.title || 'Untitled advert')}</strong>
           <p class="muted">${escapeHtml(item.county || 'County not specified')} · ${escapeHtml(item.category || 'Other')}</p>
           <p>${escapeHtml(item.description || '')}</p>
+          <div class="listing-actions">
+            <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
+              ${saved ? '♥ Saved' : '♡ Save advert'}
+            </button>
+          </div>
         </div>
       </article>`;
     }).join('');
+
+    $('listings').querySelectorAll('[data-favourite]').forEach(button => {
+      button.addEventListener('click', () => toggleFavourite(button.dataset.favourite));
+    });
   }
 
   async function loadListings() {
@@ -278,6 +363,22 @@
   });
 
   $('searchButton').addEventListener('click', renderListings);
+  $('sortOrder').addEventListener('change', renderListings);
+  $('showMode').addEventListener('change', renderListings);
+  $('clearSearch').addEventListener('click', () => {
+    $('search').value = '';
+    $('county').value = '';
+    $('category').value = '';
+    $('showMode').value = 'all';
+    $('sortOrder').value = 'newest';
+    renderListings();
+  });
+  document.querySelectorAll('.category-chip').forEach(button => {
+    button.addEventListener('click', () => {
+      $('category').value = button.dataset.category;
+      renderListings();
+    });
+  });
   $('search').addEventListener('keydown', event => {
     if (event.key === 'Enter') renderListings();
   });
@@ -399,6 +500,7 @@
   });
 
   populateCounties();
+  loadFavourites();
 
   const configured = SUPABASE_URL.startsWith('https://') &&
     SUPABASE_PUBLISHABLE_KEY &&
