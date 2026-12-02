@@ -56,6 +56,10 @@
     .listing .favourite.saved{background:#8a2c2c;color:#fff}
     .results-note{font-size:13px;color:#64736a;margin:12px 0 0}
     .helper-note{background:#f0f6f2;border-radius:10px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5}
+    .fee-calculator{background:#f7faf8;border:1px solid #dce8df;border-radius:12px;padding:16px;margin-top:18px}
+    .fee-breakdown{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px}
+    .fee-breakdown strong{font-size:16px}
+    .fee-total{border-top:1px solid #dce8df;padding-top:10px;margin-top:4px;font-weight:800}
     .finder-panel{background:#f7faf8;border:1px solid #dce8df;border-radius:12px;padding:16px;margin-top:16px}
     .finder-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
     .finder-chips button{font-size:13px;padding:9px 12px;min-height:40px}
@@ -241,6 +245,31 @@
     </div>
   </section>
 
+  <section class="panel" aria-labelledby="buyerFeeHeading">
+    <h2 id="buyerFeeHeading">Buyer protection fee</h2>
+    <p class="muted">Buyers pay a 5% protection fee on the item price only. The fee is at least €0.50 and no more than €5.00. Postage is excluded. Sellers receive 100% of their asking price.</p>
+    <div class="fee-calculator" aria-label="Buyer protection fee calculator">
+      <h2>Try the checkout calculation</h2>
+      <div class="row">
+        <div>
+          <label for="feeItemPrice">Item price (€)</label>
+          <input id="feeItemPrice" type="number" min="0" step="0.01" inputmode="decimal" value="100.00">
+        </div>
+        <div>
+          <label for="feePostage">Postage (€)</label>
+          <input id="feePostage" type="number" min="0" step="0.01" inputmode="decimal" value="8.00">
+        </div>
+      </div>
+      <div class="fee-breakdown" aria-live="polite">
+        <span>Item price</span><span id="feeItemDisplay">€100.00</span>
+        <span>Buyer protection fee</span><strong id="feeAmountDisplay">€5.00</strong>
+        <span>Postage</span><span id="feePostageDisplay">€8.00</span>
+        <span class="fee-total">Buyer total</span><strong class="fee-total" id="feeTotalDisplay">€113.00</strong>
+      </div>
+      <p class="small">Illustrative calculator only — payments and checkout are not connected yet. The final fee must be recalculated securely on the server when payment integration is added.</p>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="latestHeading">
     <div class="section-heading">
       <h2 id="latestHeading">Latest adverts</h2>
@@ -291,6 +320,37 @@
     else favouriteIds.add(key);
     saveFavourites();
     renderListings();
+  }
+
+  const euro = value => new Intl.NumberFormat('en-IE', {style:'currency', currency:'EUR'}).format(value);
+
+  // Marketplace pricing: 5% of item price, min €0.50, max €5.00.
+  // Postage is deliberately excluded. Recalculate this on the server before creating a payment.
+  function calculateBuyerProtectionFee(itemPrice) {
+    const price = Number(itemPrice);
+    if (!Number.isFinite(price) || price <= 0) return 0;
+    return Math.min(5, Math.max(0.50, Math.round(price * 0.05 * 100) / 100));
+  }
+
+  function updateFeeCalculator() {
+    const itemInput = $('feeItemPrice');
+    const postageInput = $('feePostage');
+    if (!itemInput || !postageInput) return;
+    const item = Number(itemInput.value);
+    const postage = Number(postageInput.value);
+    if (itemInput.value.trim() === '' || !Number.isFinite(item) || item < 0 ||
+        postageInput.value.trim() === '' || !Number.isFinite(postage) || postage < 0) {
+      $('feeItemDisplay').textContent = '—';
+      $('feeAmountDisplay').textContent = '—';
+      $('feePostageDisplay').textContent = '—';
+      $('feeTotalDisplay').textContent = '—';
+      return;
+    }
+    const fee = calculateBuyerProtectionFee(item);
+    $('feeItemDisplay').textContent = euro(item);
+    $('feeAmountDisplay').textContent = euro(fee);
+    $('feePostageDisplay').textContent = euro(postage);
+    $('feeTotalDisplay').textContent = euro(item + fee + postage);
   }
 
   function setStatus(message, type = 'info') {
@@ -611,6 +671,10 @@
       sendCurrentMessage();
     }
   });
+
+  $('feeItemPrice').addEventListener('input', updateFeeCalculator);
+  $('feePostage').addEventListener('input', updateFeeCalculator);
+  updateFeeCalculator();
 
   $('searchButton').addEventListener('click', () => {
     renderListings();
