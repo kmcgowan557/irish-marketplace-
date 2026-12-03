@@ -219,8 +219,8 @@
     <textarea id="description" rows="4" maxlength="2000" placeholder="Describe the item and its condition"></textarea>
     <label for="photo">Photo (optional)</label>
     <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-    <p class="small field-hint">Maximum photo size: 5 MB. This version saves adverts and photos to Supabase. Listing fees, boosted adverts, payments and delivery are not active yet.</p>
-    <button id="publish" type="button">Publish advert</button>
+    <p class="small field-hint">Maximum photo size: 5 MB. €2 advert checkout is in test mode. Adverts will not be published through this button until server-side payment verification is connected.</p>
+    <button id="publish" type="button">Pay €2 — test checkout</button>
   </section>
 
   <section id="messagesPanel" class="panel hidden" aria-labelledby="messagesHeading">
@@ -812,50 +812,23 @@
     if (file && file.size > 5 * 1024 * 1024) return setStatus('Your photo must be smaller than 5 MB.', 'error');
 
     $('publish').disabled = true;
-    $('publish').textContent = 'Publishing...';
-    let uploadedPath = null;
-
+    $('publish').textContent = 'Opening secure checkout...';
     try {
-      let photo_url = null;
-      if (file) {
-        const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-        uploadedPath = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage
-          .from('listing-photos')
-          .upload(uploadedPath, file, { upsert:false, contentType:file.type });
-        if (uploadError) throw new Error('Photo upload failed: ' + uploadError.message);
-        photo_url = supabase.storage.from('listing-photos').getPublicUrl(uploadedPath).data.publicUrl;
+      const { data, error } = await supabase.functions.invoke('create-advert-checkout', { body: {} });
+      if (error) {
+        let detail = error.message;
+        try { const response = await error.context.json(); detail = response.error || detail; } catch {}
+        throw new Error(detail);
       }
-
-      const { error } = await supabase.from('listings').insert({
-        user_id: currentUser.id,
-        title,
-        price,
-        category: $('newSubcategory').value
-          ? `${$('newCategory').value} — ${$('newSubcategory').value}`
-          : $('newCategory').value,
-        county: $('newCounty').value,
-        description,
-        photo_url
-      });
-      if (error) throw new Error('Could not save your advert: ' + error.message);
-
-      $('title').value = '';
-      $('price').value = '';
-      $('description').value = '';
-      $('photo').value = '';
-      $('newCounty').value = '';
-      $('newSubcategory').value = '';
-      setStatus('Your advert has been published.', 'success');
-      await loadListings();
+      if (!data?.url) throw new Error(data?.error || 'No checkout link returned.');
+      const checkout = new URL(data.url);
+      if (checkout.protocol !== 'https:' || checkout.hostname !== 'checkout.stripe.com') throw new Error('Invalid checkout link.');
+      window.location.assign(checkout.href);
     } catch (error) {
-      if (uploadedPath) {
-        await supabase.storage.from('listing-photos').remove([uploadedPath]).catch(() => {});
-      }
-      setStatus(error.message || 'Something went wrong while publishing. Please try again.', 'error');
+      setStatus(error.message || 'Could not open checkout. Please try again.', 'error');
     } finally {
       $('publish').disabled = false;
-      $('publish').textContent = 'Publish advert';
+      $('publish').textContent = 'Pay €2 — test checkout';
     }
   });
 
@@ -873,6 +846,9 @@
   } else {
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     initialise();
+    const payment = new URLSearchParams(location.search).get('payment');
+    if (payment === 'success') setStatus('Returned from checkout. No advert has been published; server-side payment verification is not connected yet.', 'success');
+    if (payment === 'cancelled') setStatus('Checkout cancelled. No advert was published.', 'error');
   }
 
   window.addEventListener('beforeunload', () => {
