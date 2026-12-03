@@ -52,6 +52,7 @@
     .listing .body p{margin:4px 0}
     .listing .listing-actions{display:flex;gap:8px;margin-top:8px}
     .listing .listing-actions button{flex:1;min-width:0;padding:9px 10px;font-size:13px}
+    .buy-now{width:100%;margin-top:8px}
     .listing .favourite{background:#fcebea;color:#8a2c2c}
     .listing .favourite.saved{background:#8a2c2c;color:#fff}
     .results-note{font-size:13px;color:#64736a;margin:12px 0 0}
@@ -188,6 +189,21 @@
     </div>
   </section>
 
+  <section class="panel" id="wantedPanel">
+    <h2>Wanted on MyHobbySpace</h2>
+    <p>Can't find it? Ask for it. Someone in Ireland might have exactly what you're looking for.</p>
+    <button id="wantedOpen" type="button">+ Post a FREE wanted advert</button>
+    <div id="wantedForm" class="hidden" style="margin-top:16px">
+      <label for="wantedTitle">What are you looking for?</label><input id="wantedTitle" maxlength="90">
+      <label for="wantedBudget">Budget (€)</label><input id="wantedBudget" type="number" min="0" step="0.01">
+      <label for="wantedCounty">County</label><select id="wantedCounty"><option value="">Choose county</option></select>
+      <label for="wantedCategory">Hobby category</label><select id="wantedCategory"></select>
+      <label for="wantedDescription">Description</label><textarea id="wantedDescription" maxlength="2000"></textarea>
+      <button id="wantedPost" type="button">Publish free wanted advert</button>
+    </div>
+    <p id="wantedStatus" role="status" class="muted"></p>
+    <div id="wantedList" class="grid"></div>
+  </section>
   <section id="createPanel" class="panel hidden" aria-labelledby="createHeading">
     <h2 id="createHeading">Place an advert</h2>
     <label for="title">Title</label>
@@ -280,6 +296,16 @@
       <p class="muted">Loading adverts...</p>
     </div>
   </section>
+  <dialog id="purchaseDialog" style="width:min(92%,440px);border:1px solid #dce8df;border-radius:14px;padding:20px;color:#18231f">
+    <h2>Buy Now</h2>
+    <p id="purchaseTitle"></p>
+    <label for="purchaseDelivery">Delivery option</label>
+    <select id="purchaseDelivery"><option value="collection">Collection</option><option value="postage">Postage</option></select>
+    <div class="fee-breakdown"><span>Item price</span><strong id="purchasePrice"></strong><span>Buyer protection fee</span><strong id="purchaseFee"></strong></div>
+    <p class="fee-total">Total: <strong id="purchaseTotal"></strong></p>
+    <p class="small" id="purchaseNote"></p>
+    <div class="row"><button type="button" disabled>Pay securely — coming soon</button><button type="button" class="secondary" id="purchaseClose">Close</button></div>
+  </dialog>
 </main>
 
 <footer>MyHobbySpace · Irish hobby marketplace · Early development version</footer>
@@ -473,6 +499,7 @@
           <strong>${escapeHtml(item.title || 'Untitled advert')}</strong>
           <p class="muted">${escapeHtml(item.county || 'County not specified')} · ${escapeHtml(item.category || 'Other')}</p>
           <p>${escapeHtml(item.description || '')}</p>
+          ${Number.isFinite(price) && price > 0 && item.user_id && item.user_id !== currentUser?.id ? `<button type="button" class="buy-now" data-buy="${escapeHtml(String(item.id))}">Buy Now</button>` : ''}
           <div class="listing-actions">
             <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
               ${saved ? '♥ Saved' : '♡ Save advert'}
@@ -483,6 +510,9 @@
       </article>`;
     }).join('');
 
+    $('listings').querySelectorAll('[data-buy]').forEach(button => {
+      button.addEventListener('click', () => openPurchase(button.dataset.buy));
+    });
     $('listings').querySelectorAll('[data-favourite]').forEach(button => {
       button.addEventListener('click', () => toggleFavourite(button.dataset.favourite));
     });
@@ -500,6 +530,31 @@
       });
     });
   }
+
+  function openPurchase(id) {
+    if (!currentUser) {
+      $('authPanel').classList.remove('hidden');
+      $('authPanel').scrollIntoView({behavior:'smooth'});
+      return setStatus('Please sign in to buy an item.', 'error');
+    }
+    const item = allListings.find(row => String(row.id) === id);
+    if (!item || item.user_id === currentUser.id || !(Number(item.price) > 0)) return;
+    const price = Number(item.price);
+    const fee = calculateBuyerProtectionFee(price);
+    $('purchaseTitle').textContent = item.title || 'Advert';
+    $('purchasePrice').textContent = euro(price);
+    $('purchaseFee').textContent = euro(fee);
+    $('purchaseTotal').textContent = euro(price + fee);
+    $('purchaseDelivery').value = 'collection';
+    $('purchaseDelivery').dispatchEvent(new Event('change'));
+    $('purchaseDialog').showModal();
+  }
+  $('purchaseDelivery').addEventListener('change', () => {
+    const postage = $('purchaseDelivery').value === 'postage';
+    $('purchaseTotal').parentElement.classList.toggle('hidden', postage);
+    $('purchaseNote').textContent = postage ? 'Postage cost must be confirmed by the seller. Checkout is not yet available.' : 'Purchase checkout is not connected yet. No payment will be taken.';
+  });
+  $('purchaseClose').addEventListener('click', () => $('purchaseDialog').close());
 
   async function loadListings() {
     $('listings').innerHTML = '<p class="muted">Loading adverts...</p>';
@@ -630,10 +685,15 @@
       if (error) throw error;
       currentUser = data.session?.user || null;
       updateAccountUI();
+      loadWanted();
 
       const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
         updateAccountUI();
+        renderListings();
+        $('wantedForm').classList.add('hidden');
+        $('wantedList').innerHTML = '';
+        setTimeout(loadWanted, 0);
         if (currentUser) loadConversations();
       });
       authSubscription = listener.subscription;
@@ -831,6 +891,48 @@
       $('publish').textContent = 'Pay €2 — test checkout';
     }
   });
+
+
+  const wantedStatus = message => { $('wantedStatus').textContent = message; };
+  function wantedSignIn() {
+    $('authPanel').classList.remove('hidden');
+    $('authPanel').scrollIntoView({behavior:'smooth'});
+    wantedStatus('Please sign in first.');
+  }
+  async function loadWanted() {
+    if (!supabase) return;
+    const {data,error} = await supabase.from('wanted_adverts').select('*').order('created_at',{ascending:false});
+    if (error) { wantedStatus('Wanted adverts unavailable: '+error.message); return; }
+    $('wantedList').innerHTML = (data || []).map(w => `<article class="listing"><div class="body"><strong>Wanted: ${escapeHtml(w.title)}</strong><div class="price">Budget: ${euro(Number(w.budget))}</div><p class="muted">${escapeHtml(w.county)} · ${escapeHtml(w.category)}</p><p>${escapeHtml(w.description)}</p>${w.user_id === currentUser?.id ? `<button data-wanted-remove="${w.id}">Mark as found / remove</button><button class="secondary" data-wanted-inbox="${w.id}">View private offers</button>` : `<button data-wanted-offer="${w.id}">I have this item</button>`}<div id="wanted-replies-${w.id}"></div></div></article>`).join('') || '<p class="muted">No wanted adverts yet. Be the first!</p>';
+    $('wantedList').querySelectorAll('[data-wanted-remove]').forEach(b=>b.onclick=async()=>{
+      if (!confirm('Remove this wanted advert and its offers?')) return;
+      const {error}=await supabase.from('wanted_adverts').delete().eq('id',b.dataset.wantedRemove);
+      if(error) return wantedStatus(error.message); wantedStatus('Wanted advert removed.'); await loadWanted();
+    });
+    $('wantedList').querySelectorAll('[data-wanted-offer]').forEach(b=>b.onclick=async()=>{
+      if(!currentUser) return wantedSignIn();
+      const body=prompt('Send a private offer to the person looking for this item. Include how they can contact you if you wish.');
+      if(!body?.trim()) return;
+      if(body.length>2000) return wantedStatus('Offer must be under 2,000 characters.');
+      const {error}=await supabase.from('wanted_replies').insert({wanted_id:b.dataset.wantedOffer,body:body.trim()});
+      wantedStatus(error?error.message:'Private offer sent.');
+    });
+    $('wantedList').querySelectorAll('[data-wanted-inbox]').forEach(b=>b.onclick=async()=>{
+      const {data,error}=await supabase.from('wanted_replies').select('body,created_at').eq('wanted_id',b.dataset.wantedInbox).order('created_at',{ascending:false});
+      if(error) return wantedStatus(error.message);
+      $('wanted-replies-'+b.dataset.wantedInbox).innerHTML=(data||[]).map(r=>`<p class="helper-note">${escapeHtml(r.body)}</p>`).join('')||'<p class="muted">No offers yet.</p>';
+    });
+  }
+  counties.forEach(c=>$('wantedCounty').add(new Option(c,c)));
+  Object.entries(hobbySubcategories).forEach(([category,subs])=>subs.forEach(sub=>$('wantedCategory').add(new Option(category+' — '+sub,category+' — '+sub))));
+  $('wantedOpen').onclick=()=>{if(!currentUser)return wantedSignIn(); $('wantedForm').classList.toggle('hidden');};
+  $('wantedPost').onclick=async()=>{
+    if(!currentUser)return wantedSignIn();
+    const title=$('wantedTitle').value.trim(), description=$('wantedDescription').value.trim(), budget=Number($('wantedBudget').value), county=$('wantedCounty').value, category=$('wantedCategory').value;
+    if(!title||!county||!$('wantedBudget').value.trim()||!Number.isFinite(budget)||budget<0)return wantedStatus('Enter an item, valid budget and county.');
+    $('wantedPost').disabled=true;
+    try {const {error}=await supabase.from('wanted_adverts').insert({title,description,budget,county,category}); if(error)throw error; $('wantedForm').classList.add('hidden'); $('wantedTitle').value=''; $('wantedDescription').value=''; $('wantedBudget').value=''; wantedStatus('Your free wanted advert is published.'); await loadWanted();}catch(e){wantedStatus(e.message);}finally{$('wantedPost').disabled=false;}
+  };
 
   populateCounties();
   loadFavourites();
