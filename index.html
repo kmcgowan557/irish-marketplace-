@@ -99,7 +99,26 @@
     <button id="messagesToggle" class="secondary hidden" type="button">Messages</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
+<button id="shopBrowse" type="button" class="secondary">Browse Hobby Shops</button>
 </header>
+<section id="businessShops" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border:1px solid #ddd;border-radius:12px">
+<h2>Irish Hobby Shops</h2><p>Discover independent hobby retailers across Ireland.</p>
+<button type="button" id="shopRegister">Register / Manage Your Business</button>
+<p id="shopStatus" role="status"></p>
+<form id="shopForm" hidden>
+<h3>Your business page</h3>
+<label>Business name <input name="name" required minlength="2" maxlength="120"></label>
+<label>Unique link name <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" placeholder="my-hobby-shop"></label>
+<label>County <input name="county" maxlength="80"></label>
+<label>Description <textarea name="description" maxlength="3000"></textarea></label>
+<label>Website <input name="website" type="url"></label>
+<label>Public business email <input name="contact_email" type="email"></label>
+<label>Logo image URL <input name="logo_url" type="url"></label>
+<label>Cover photo URL <input name="cover_url" type="url"></label>
+<label><input name="published" type="checkbox" style="width:auto"> Publish my shop publicly</label>
+<p>Registration is free during testing. Only enter contact details you want customers to see.</p>
+<button type="submit">Save business page</button>
+</form><div id="shopResults"></div></section>
 
 <main>
   <div id="status" role="status" aria-live="polite">Connecting to MyHobbySpace...</div>
@@ -956,6 +975,57 @@
   window.addEventListener('beforeunload', () => {
     if (authSubscription) authSubscription.unsubscribe();
   });
+
+  // Independent business directory
+  const shopSection=document.getElementById('businessShops');
+  const shopForm=document.getElementById('shopForm');
+  const shopStatus=document.getElementById('shopStatus');
+  const shopResults=document.getElementById('shopResults');
+  let ownShop=null;
+  const shopFields=['name','slug','county','description','website','contact_email','logo_url','cover_url'];
+  function shopSafeUrl(v){try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}}
+  function shopLink(slug){const u=new URL(location.pathname,location.origin);u.searchParams.set('shop',slug);return u.href;}
+  function shopNode(tag,value,parent){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;}
+  async function loadBusinessShops(){
+    shopSection.hidden=false;shopResults.replaceChildren();shopStatus.textContent='Loading shops…';
+    if(!supabase){shopStatus.textContent='Marketplace connection unavailable.';return;}
+    const slug=new URLSearchParams(location.search).get('shop');
+    let q=supabase.from('business_shops').select('name,slug,county,description,website,contact_email,logo_url,cover_url').eq('published',true).order('name').limit(100);
+    if(slug)q=q.eq('slug',slug);
+    const {data,error}=await q;
+    if(error){shopStatus.textContent=error.message;return;}
+    shopStatus.textContent=data.length?'':'No published shops found.';
+    for(const shop of data){
+      const card=shopNode('article','',shopResults);card.style.cssText='padding:16px;margin:12px 0;border:1px solid #ddd;border-radius:10px';
+      for(const field of ['cover_url','logo_url']){const url=shopSafeUrl(shop[field]);if(url){const img=document.createElement('img');img.src=url;img.alt=field==='logo_url'?'Shop logo':'Shop cover';img.loading='lazy';img.style.cssText='max-width:100%;max-height:160px;object-fit:contain;display:block';card.append(img);}}
+      shopNode('h3',shop.name,card);shopNode('p',shop.county,card);shopNode('p',shop.description,card);
+      const link=shopNode('a','Open / share shop page',card);link.href=shopLink(shop.slug);
+      const url=shopSafeUrl(shop.website);if(url){const p=shopNode('p','',card);const a=shopNode('a','Visit shop website',p);a.href=url;a.rel='noopener noreferrer';}
+      if(shop.contact_email)shopNode('p','Business email: '+shop.contact_email,card);
+    }
+  }
+  document.getElementById('shopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth'});};
+  document.getElementById('shopRegister').onclick=async()=>{
+    if(!supabase)return;
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user){shopStatus.textContent='Please sign in or register first.';document.getElementById('loginToggle').click();return;}
+    const {data,error}=await supabase.from('business_shops').select('*').eq('owner_id',user.id).maybeSingle();
+    if(error){shopStatus.textContent=error.message;return;}
+    ownShop=data;shopForm.reset();for(const f of shopFields)shopForm.elements[f].value=data?.[f]||'';
+    shopForm.elements.published.checked=!!data?.published;shopForm.hidden=false;shopStatus.textContent='';
+  };
+  shopForm.onsubmit=async(e)=>{
+    e.preventDefault();const button=shopForm.querySelector('button[type=submit]');button.disabled=true;
+    try{const {data:{user}}=await supabase.auth.getUser();if(!user)throw Error('Please sign in again.');
+    const payload={owner_id:user.id,published:shopForm.elements.published.checked};
+    for(const f of shopFields)payload[f]=shopForm.elements[f].value.trim();
+    for(const f of ['website','logo_url','cover_url'])if(payload[f]&&!shopSafeUrl(payload[f]))throw Error('Use an HTTP or HTTPS website or image link.');
+    const {data,error}=await supabase.from('business_shops').upsert(payload,{onConflict:'owner_id'}).select().single();
+    if(error)throw error;ownShop=data;shopForm.hidden=true;await loadBusinessShops();shopStatus.textContent='Business page saved. '+(data.published?'Your public link: '+shopLink(data.slug):'Your page is a private draft.');
+    }catch(err){shopStatus.textContent=err.message;}finally{button.disabled=false;}
+  };
+  if(new URLSearchParams(location.search).has('shop')){loadBusinessShops();shopSection.scrollIntoView();}
+
 </script>
 </body>
 </html>
