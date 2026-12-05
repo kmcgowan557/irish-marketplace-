@@ -600,7 +600,7 @@
     const { data, error } = await supabase
       .from('listings')
       .select('*')
-      .eq('status', 'active')
+      .eq('status', 'active').eq('moderation_hidden',false)
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -1074,7 +1074,7 @@
         const products=shopNode('div','Loading products…',body);products.className='storefront-products';
         const {data:items,error:productError}=await supabase.from('listings')
           .select('id,title,price,description,photo_url').eq('user_id',shop.owner_id)
-          .eq('status','active').order('created_at',{ascending:false}).limit(100);
+          .eq('status','active').eq('moderation_hidden',false).order('created_at',{ascending:false}).limit(100);
         products.replaceChildren();
         if(productError){shopNode('p','Products could not be loaded. Please try again later.',products);}
         else if(!items?.length){shopNode('p','No active products yet.',products);}
@@ -1138,17 +1138,33 @@
   }
   $('adminOpen').onclick=async()=>{
     $('adminPanel').hidden=false;$('adminReports').replaceChildren();$('adminStatus').textContent='Loading reports…';
-    const {data,error}=await supabase.from('advert_reports').select('id,listing_id,reason,created_at,listings(title)').order('created_at',{ascending:false}).limit(100);
+    const {data,error}=await supabase.from('advert_reports').select('id,listing_id,reason,created_at,listings(title,description,price,moderation_hidden)').order('created_at',{ascending:false}).limit(100);
     if(error){$('adminStatus').textContent='Unable to load reports.';return;}
     $('adminStatus').textContent=data.length?data.length+' reports':'No reports.';
     for(const report of data){
       const card=shopNode('article','',$('adminReports'));card.className='storefront-product';
       shopNode('h3',report.listings?.title||'Advert '+report.listing_id,card);
       shopNode('p',report.reason+' · '+new Date(report.created_at).toLocaleString('en-IE'),card);
+      shopNode('p',report.listings?.description||'',card);
+      if(report.listings){shopNode('p','€'+report.listings.price,card);
+      const hide=shopNode('button',report.listings.moderation_hidden?'Restore advert':'Remove advert',card);
+      hide.type='button';hide.onclick=()=>moderateAdvert(report.listing_id,!report.listings.moderation_hidden);}
       const b=shopNode('button','Dismiss report',card);b.type='button';
       b.onclick=async()=>{if(!confirm('Dismiss this report?'))return;const {error}=await supabase.from('advert_reports').delete().eq('id',report.id);if(error){$('adminStatus').textContent='Unable to dismiss report.';return;}$('adminOpen').click();};
     }
+    const {data:removed,error:removedError}=await supabase.from('listings').select('id,title').eq('moderation_hidden',true).limit(100);
+    shopNode('h2','Removed adverts',$('adminReports'));
+    if(removedError){shopNode('p','Unable to load removed adverts.',$('adminReports'));return;}
+    if(!removed.length)shopNode('p','No removed adverts.',$('adminReports'));
+    for(const item of removed){const card=shopNode('article','',$('adminReports'));shopNode('h3',item.title,card);const restore=shopNode('button','Restore advert',card);restore.type='button';restore.onclick=()=>moderateAdvert(item.id,false);}
   };
+  async function moderateAdvert(id,hidden){
+    if(!confirm(hidden?'Hide this advert from the marketplace?':'Restore this advert?'))return;
+    const {data,error}=await supabase.from('listings').update({moderation_hidden:hidden}).eq('id',id).select('id').single();
+    if(error||!data){$('adminStatus').textContent='Unable to change advert moderation.';return;}
+    $('adminOpen').click();
+    if(typeof loadListings==='function')await loadListings();
+  }
   if(supabase){checkAdminAccess();supabase.auth.onAuthStateChange(()=>{setTimeout(checkAdminAccess,0);});}
 </script>
 </body>
