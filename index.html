@@ -331,7 +331,7 @@
   </dialog>
 </main>
 
-<section id="prohibitedItems" style="max-width:1100px;margin:20px auto;padding:20px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><h2 style="color:#123d2c">Marketplace rules</h2><p>MyHobbySpace is a family-friendly marketplace for hobby equipment, accessories and collectibles.</p><details><summary>Prohibited items — read before advertising</summary><p>No full-size motor vehicles (including cars, vans and motorcycles), weapons, firearms, ammunition, live animals, alcoholic drinks, illegal drugs, tobacco, stolen or counterfeit goods, or adult products. These rules apply to listings, wanted adverts and business shops.</p><p>Model vehicles, aquarium equipment and ordinary pet accessories are welcome. Listings that breach these rules may be removed.</p></details></section><footer>MyHobbySpace · Irish hobby marketplace · Early development version</footer>
+<section id="adminArea" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border-radius:12px"><button id="adminOpen" type="button">🛡 Admin Dashboard</button><div id="adminPanel" hidden><h2>Reported adverts</h2><p id="adminStatus" role="status"></p><div id="adminReports"></div></div></section><section id="prohibitedItems" style="max-width:1100px;margin:20px auto;padding:20px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><h2 style="color:#123d2c">Marketplace rules</h2><p>MyHobbySpace is a family-friendly marketplace for hobby equipment, accessories and collectibles.</p><details><summary>Prohibited items — read before advertising</summary><p>No full-size motor vehicles (including cars, vans and motorcycles), weapons, firearms, ammunition, live animals, alcoholic drinks, illegal drugs, tobacco, stolen or counterfeit goods, or adult products. These rules apply to listings, wanted adverts and business shops.</p><p>Model vehicles, aquarium equipment and ordinary pet accessories are welcome. Listings that breach these rules may be removed.</p></details></section><footer>MyHobbySpace · Irish hobby marketplace · Early development version</footer>
 
 <script type="module">
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -1128,6 +1128,28 @@
   };
   if(new URLSearchParams(location.search).has('shop')){loadBusinessShops();shopSection.scrollIntoView();}
 
+ 
+  async function checkAdminAccess(){
+    $('adminArea').hidden=true;$('adminPanel').hidden=true;$('adminReports').replaceChildren();
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user)return;
+    const {data,error}=await supabase.from('marketplace_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(!error&&data)$('adminArea').hidden=false;
+  }
+  $('adminOpen').onclick=async()=>{
+    $('adminPanel').hidden=false;$('adminReports').replaceChildren();$('adminStatus').textContent='Loading reports…';
+    const {data,error}=await supabase.from('advert_reports').select('id,listing_id,reason,created_at,listings(title)').order('created_at',{ascending:false}).limit(100);
+    if(error){$('adminStatus').textContent='Unable to load reports.';return;}
+    $('adminStatus').textContent=data.length?data.length+' reports':'No reports.';
+    for(const report of data){
+      const card=shopNode('article','',$('adminReports'));card.className='storefront-product';
+      shopNode('h3',report.listings?.title||'Advert '+report.listing_id,card);
+      shopNode('p',report.reason+' · '+new Date(report.created_at).toLocaleString('en-IE'),card);
+      const b=shopNode('button','Dismiss report',card);b.type='button';
+      b.onclick=async()=>{if(!confirm('Dismiss this report?'))return;const {error}=await supabase.from('advert_reports').delete().eq('id',report.id);if(error){$('adminStatus').textContent='Unable to dismiss report.';return;}$('adminOpen').click();};
+    }
+  };
+  if(supabase){checkAdminAccess();supabase.auth.onAuthStateChange(()=>{setTimeout(checkAdminAccess,0);});}
 </script>
 </body>
 </html>
