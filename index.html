@@ -527,7 +527,7 @@
             <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
               ${saved ? '♥ Saved' : '♡ Save advert'}
             </button>
-            <button type="button" data-message-seller="${escapeHtml(String(item.user_id || ''))}" data-listing-id="${escapeHtml(String(item.id ?? ''))}" data-listing-title="${escapeHtml(item.title || 'Advert')}">Message seller</button>
+            <button type="button" data-message-seller="${escapeHtml(String(item.user_id || ''))}" data-listing-id="${escapeHtml(String(item.id ?? ''))}" data-listing-title="${escapeHtml(item.title || 'Advert')}">Message seller</button><button type="button" class="secondary" data-report-advert="${escapeHtml(String(item.id ?? ''))}">⚑ Report advert</button>
           </div>
         </div>
       </article>`;
@@ -538,6 +538,22 @@
     });
     $('listings').querySelectorAll('[data-favourite]').forEach(button => {
       button.addEventListener('click', () => toggleFavourite(button.dataset.favourite));
+    });
+    $('listings').querySelectorAll('[data-report-advert]').forEach(button=>{
+      button.onclick=async()=>{
+        if(!currentUser)return setStatus('Please sign in to report an advert.','error');
+        const reasons=['Prohibited item','Suspected scam','Misleading description','Inappropriate content','Other'];
+        const choice=prompt('Why are you reporting this advert? Enter a number:\n'+reasons.map((r,i)=>(i+1)+'. '+r).join('\n'));
+        if(choice===null)return;
+        const reason=reasons[Number(choice)-1];
+        if(!reason)return setStatus('Please select a valid report reason.','error');
+        button.disabled=true;
+        try{
+          const {error}=await supabase.from('advert_reports').insert({listing_id:button.dataset.reportAdvert,reason});
+          if(error){if(error.code==='23505')return setStatus('You have already reported this advert.','error');throw error;}
+          setStatus('Report received privately. Thank you.','success');
+        }catch(e){setStatus('Report could not be submitted. Please try again.','error');}finally{button.disabled=false;}
+      };
     });
     $('listings').querySelectorAll('[data-message-seller]').forEach(button => {
       button.addEventListener('click', () => {
