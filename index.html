@@ -116,7 +116,9 @@
 <label>Website <input name="website" type="url"></label>
 <label>Public business email <input name="contact_email" type="email"></label>
 <label>Logo image URL <input name="logo_url" type="url"></label>
+<label>Upload logo (optional, public image, max 5 MB)<input name="logo_file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <label>Cover photo URL <input name="cover_url" type="url"></label>
+<label>Upload cover photo (optional, public image, max 5 MB)<input name="cover_file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <label><input name="published" type="checkbox" style="width:auto"> Publish my shop publicly</label>
 <p>Registration is free during testing. Only enter contact details you want customers to see.</p>
 <button type="submit">Save business page</button>
@@ -1050,6 +1052,20 @@
     const payload={owner_id:user.id,published:shopForm.elements.published.checked};
     for(const f of shopFields)payload[f]=shopForm.elements[f].value.trim();
     for(const f of ['website','logo_url','cover_url'])if(payload[f]&&!shopSafeUrl(payload[f]))throw Error('Use an HTTP or HTTPS website or image link.');
+    for(const field of ['logo','cover']){
+      const file=shopForm.elements[field+'_file'].files[0];
+      if(!file)continue;
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)throw Error('Choose a JPG, PNG or WebP image under 5 MB.');
+    }
+    for(const field of ['logo','cover']){
+      const file=shopForm.elements[field+'_file'].files[0];
+      if(!file)continue;
+      const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+      const path=user.id+'/shops/'+field+'-'+crypto.randomUUID()+'.'+ext;
+      const {error:uploadError}=await supabase.storage.from('listing-photos').upload(path,file,{contentType:file.type,upsert:false});
+      if(uploadError)throw uploadError;
+      payload[field+'_url']=supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
+    }
     const {data,error}=await supabase.from('business_shops').upsert(payload,{onConflict:'owner_id'}).select().single();
     if(error)throw error;ownShop=data;shopForm.hidden=true;await loadBusinessShops();shopStatus.textContent='Business page saved. '+(data.published?'Your public link: '+shopLink(data.slug):'Your page is a private draft.');
     }catch(err){shopStatus.textContent=err.message;}finally{button.disabled=false;}
