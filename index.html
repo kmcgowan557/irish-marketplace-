@@ -222,7 +222,7 @@
       <label for="wantedCounty">County</label><select id="wantedCounty"><option value="">Choose county</option></select>
       <label for="wantedCategory">Hobby category</label><select id="wantedCategory"></select>
       <label for="wantedDescription">Description</label><textarea id="wantedDescription" maxlength="2000"></textarea>
-      <button id="wantedPost" type="button">Publish free wanted advert</button>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="wantedRulesAgree" style="width:auto;flex:none"> <span>I confirm this wanted advert complies with the <a href="#prohibitedItems">Marketplace Rules</a>.</span></label><button id="wantedPost" type="button">Publish free wanted advert</button>
     </div>
     <p id="wantedStatus" role="status" class="muted"></p>
     <div id="wantedList" class="grid"></div>
@@ -259,7 +259,7 @@
     <label for="photo">Photo (optional)</label>
     <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
     <p class="small field-hint">Maximum photo size: 5 MB. €2 advert checkout is in test mode. Adverts will not be published through this button until server-side payment verification is connected.</p>
-    <button id="publish" type="button">Pay €2 — test checkout</button>
+    <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="advertRulesAgree" style="width:auto;flex:none"> <span>I confirm this advert complies with the <a href="#prohibitedItems">Marketplace Rules</a> and contains no prohibited items.</span></label><button id="publish" type="button">Pay €2 — test checkout</button>
   </section>
 
   <section id="messagesPanel" class="panel hidden" aria-labelledby="messagesHeading">
@@ -880,6 +880,7 @@
 
   $('publish').addEventListener('click', async () => {
     if (!currentUser) return setStatus('Please sign in before publishing an advert.', 'error');
+    if (!$('advertRulesAgree').checked) return setStatus('Please accept the Marketplace Rules before continuing.', 'error');
 
     const title = $('title').value.trim();
     const priceText = $('price').value.trim();
@@ -953,10 +954,11 @@
   $('wantedOpen').onclick=()=>{if(!currentUser)return wantedSignIn(); $('wantedForm').classList.toggle('hidden');};
   $('wantedPost').onclick=async()=>{
     if(!currentUser)return wantedSignIn();
+    if(!$('wantedRulesAgree').checked)return wantedStatus('Please accept the Marketplace Rules before publishing.');
     const title=$('wantedTitle').value.trim(), description=$('wantedDescription').value.trim(), budget=Number($('wantedBudget').value), county=$('wantedCounty').value, category=$('wantedCategory').value;
     if(!title||!county||!$('wantedBudget').value.trim()||!Number.isFinite(budget)||budget<0)return wantedStatus('Enter an item, valid budget and county.');
     $('wantedPost').disabled=true;
-    try {const {error}=await supabase.from('wanted_adverts').insert({title,description,budget,county,category}); if(error)throw error; $('wantedForm').classList.add('hidden'); $('wantedTitle').value=''; $('wantedDescription').value=''; $('wantedBudget').value=''; wantedStatus('Your free wanted advert is published.'); await loadWanted();}catch(e){wantedStatus(e.message);}finally{$('wantedPost').disabled=false;}
+    try {const {error}=await supabase.from('wanted_adverts').insert({title,description,budget,county,category}); if(error)throw error; $('wantedForm').classList.add('hidden'); $('wantedRulesAgree').checked=false; $('wantedTitle').value=''; $('wantedDescription').value=''; $('wantedBudget').value=''; wantedStatus('Your free wanted advert is published.'); await loadWanted();}catch(e){wantedStatus(e.message);}finally{$('wantedPost').disabled=false;}
   };
 
   populateCounties();
