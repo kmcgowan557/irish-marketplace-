@@ -106,7 +106,7 @@
 <section id="businessShops" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border:1px solid #ddd;border-radius:12px">
 <h2>Irish Hobby Shops</h2><p>Discover independent hobby retailers across Ireland.</p>
 <button type="button" id="shopRegister">Register / Manage Your Business</button>
-<p id="shopStatus" role="status"></p>
+<p id="shopStatus" role="status"></p><div id="shopDashboard" hidden></div>
 <form id="shopForm" hidden>
 <h3>Your business page</h3>
 <label>Business name <input name="name" required minlength="2" maxlength="120"></label>
@@ -178,7 +178,7 @@
         <label for="showMode">Show</label>
         <select id="showMode">
           <option value="all">All adverts</option>
-          <option value="saved">My favourites</option>
+          <option value="saved">My favourites</option><option value="mine">My active adverts</option>
         </select>
       </div>
       <button id="clearSearch" class="secondary" type="button">Clear filters</button>
@@ -489,7 +489,7 @@
         (!county || item.county === county) &&
         (!category || String(item.category || '').split(' — ')[0] === category) &&
         (!subcategory || String(item.category || '').endsWith(' — ' + subcategory)) &&
-        (showMode !== 'saved' || favouriteIds.has(id));
+        (showMode !== 'saved' || favouriteIds.has(id)) && (showMode !== 'mine' || (!!currentUser && item.user_id === currentUser.id));
     });
 
     if (sortOrder === 'price-low') filtered.sort((a,b) => Number(a.price) - Number(b.price));
@@ -712,6 +712,8 @@
 
       const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
+        document.getElementById('shopDashboard').hidden=true;
+        document.getElementById('shopForm').hidden=true;
         updateAccountUI();
         renderListings();
         $('wantedForm').classList.add('hidden');
@@ -986,6 +988,21 @@
   const shopStatus=document.getElementById('shopStatus');
   const shopResults=document.getElementById('shopResults');
   let ownShop=null;
+  const shopDashboard=document.getElementById('shopDashboard');
+  function renderShopDashboard(shop){
+    shopDashboard.replaceChildren();shopDashboard.hidden=!shop||!currentUser||shop.owner_id!==currentUser.id;
+    if(shopDashboard.hidden)return;
+    shopNode('h3','My Business Dashboard',shopDashboard);
+    shopNode('p',shop.name+' · '+(shop.published?'Published':'Private draft'),shopDashboard);
+    const grid=shopNode('div','',shopDashboard);grid.className='storefront-products';
+    function action(label,fn){const b=shopNode('button',label,grid);b.type='button';b.onclick=()=>{if(currentUser?.id===shop.owner_id)fn();};}
+    action('My active products',()=>{$('clearSearch').click();$('showMode').value='mine';renderListings();$('listings').scrollIntoView({behavior:'smooth'});});
+    action('Add product',()=>$('showCreate').click());
+    action('Edit storefront',()=>{shopForm.hidden=false;shopForm.scrollIntoView({behavior:'smooth'});});
+    action('Customer messages',()=>$('messagesToggle').click());
+    if(shop.published)action('View my public shop',()=>location.assign(shopLink(shop.slug)));
+    action('Close dashboard',()=>{shopDashboard.hidden=true;shopForm.hidden=true;});
+  }
   const shopFields=['name','slug','county','description','website','contact_email','logo_url','cover_url'];
   function shopSafeUrl(v){try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}}
   function shopLink(slug){const u=new URL(location.pathname,location.origin);u.searchParams.set('shop',slug);return u.href;}
@@ -1044,7 +1061,7 @@
     const {data,error}=await supabase.from('business_shops').select('*').eq('owner_id',user.id).maybeSingle();
     if(error){shopStatus.textContent=error.message;return;}
     ownShop=data;shopForm.reset();for(const f of shopFields)shopForm.elements[f].value=data?.[f]||'';
-    shopForm.elements.published.checked=!!data?.published;shopForm.hidden=false;shopStatus.textContent='';
+    shopForm.elements.published.checked=!!data?.published;shopForm.hidden=!!data;renderShopDashboard(data);shopStatus.textContent='';
   };
   shopForm.onsubmit=async(e)=>{
     e.preventDefault();const button=shopForm.querySelector('button[type=submit]');button.disabled=true;
@@ -1067,7 +1084,7 @@
       payload[field+'_url']=supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
     }
     const {data,error}=await supabase.from('business_shops').upsert(payload,{onConflict:'owner_id'}).select().single();
-    if(error)throw error;ownShop=data;shopForm.hidden=true;await loadBusinessShops();shopStatus.textContent='Business page saved. '+(data.published?'Your public link: '+shopLink(data.slug):'Your page is a private draft.');
+    if(error)throw error;ownShop=data;shopForm.hidden=true;renderShopDashboard(data);await loadBusinessShops();shopStatus.textContent='Business page saved. '+(data.published?'Your public link: '+shopLink(data.slug):'Your page is a private draft.');
     }catch(err){shopStatus.textContent=err.message;}finally{button.disabled=false;}
   };
   if(new URLSearchParams(location.search).has('shop')){loadBusinessShops();shopSection.scrollIntoView();}
