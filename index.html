@@ -89,11 +89,24 @@
   
 .storefront-card{margin:16px 0;border:1px solid #d5e0d9;border-radius:16px;overflow:hidden;background:#fff}.storefront-banner{height:clamp(110px,25vw,240px);background:linear-gradient(115deg,#123d2c,#28724d);border-bottom:5px solid #ed922e}.storefront-banner img{width:100%;height:100%;object-fit:cover}.storefront-identity{padding:0 18px;margin-top:-36px;position:relative}.storefront-logo{width:76px;height:76px;border:4px solid white;border-radius:16px;object-fit:contain;background:white;box-shadow:0 2px 8px #0002}.storefront-initials{display:grid;place-items:center;background:#123d2c;color:white;font-size:26px;font-weight:bold}.storefront-body{padding:16px 18px 22px;overflow-wrap:anywhere}.storefront-body h3{margin:0 0 8px;color:#123d2c}.storefront-county{color:#53665b;font-weight:bold}.storefront-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.storefront-actions a,.storefront-actions button{display:inline-block;background:#176647;color:white;padding:10px 14px;border:0;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;cursor:pointer}.storefront-actions button{background:#e8efe9;color:#123d2c}.storefront-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:12px}.storefront-product{border:1px solid #d5e0d9;border-radius:12px;padding:12px;min-width:0}.storefront-product-photo{width:100%;height:150px;object-fit:contain;background:#f5f7f5;border-radius:8px}.storefront-product h4{margin:8px 0}.storefront-product p:first-of-type{font-weight:bold;color:#176647}
 </style>
-</head>
+<style>
+header{background:#123d2c;border-bottom:5px solid #f58220}
+.mhs-brand{display:flex;align-items:center;gap:12px}
+.mhs-brand svg{flex-shrink:0}
+.mhs-brand h1{font-size:clamp(23px,5vw,34px);letter-spacing:-.7px;color:white}
+.mhs-brand h1 span{color:#f58220}
+.mhs-brand small{color:white;letter-spacing:.5px}
+header #loginToggle{background:#f58220;color:#18231f;border:1px solid #f58220;font-weight:700}
+header #shopBrowse,header #clubsBrowse{border:1px solid #f58220;color:white;background:#123d2c}
+button{border-radius:9px}
+button:focus-visible,a:focus-visible{outline:3px solid #f58220;outline-offset:3px}
+body{background:#f5f7f5}
+@media(max-width:600px){header{gap:12px;padding:18px 5%}.mhs-brand svg{width:52px;height:52px}}
+</style></head>
 <body>
 <header>
   <div>
-    <h1>MyHobbySpace</h1>
+    <div class="mhs-brand"><svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M40 3 L49 31 L77 40 L49 49 L40 77 L31 49 L3 40 L31 31 Z" fill="#fff"/><path d="M60 17 L47 47 L20 63 L33 33 Z" fill="#F58220"/><path d="M60 17 L40 40 L20 63 L33 33 Z" fill="#fff"/><circle cx="40" cy="40" r="4" fill="#123D2C"/></svg><div><h1>MyHobby<span>Space</span></h1><small>Discover • Connect • Enjoy</small></div></div>
     <p>Buy, sell and discover everything connected to the hobbies you love</p>
   </div>
   <div class="row" style="flex:0 1 auto">
