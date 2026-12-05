@@ -86,7 +86,9 @@
       .panel{padding:16px}
       .search-button{width:100%}
     }
-  </style>
+  
+.storefront-card{margin:16px 0;border:1px solid #d5e0d9;border-radius:16px;overflow:hidden;background:#fff}.storefront-banner{height:clamp(110px,25vw,240px);background:linear-gradient(115deg,#123d2c,#28724d);border-bottom:5px solid #ed922e}.storefront-banner img{width:100%;height:100%;object-fit:cover}.storefront-identity{padding:0 18px;margin-top:-36px;position:relative}.storefront-logo{width:76px;height:76px;border:4px solid white;border-radius:16px;object-fit:contain;background:white;box-shadow:0 2px 8px #0002}.storefront-initials{display:grid;place-items:center;background:#123d2c;color:white;font-size:26px;font-weight:bold}.storefront-body{padding:16px 18px 22px;overflow-wrap:anywhere}.storefront-body h3{margin:0 0 8px;color:#123d2c}.storefront-county{color:#53665b;font-weight:bold}.storefront-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.storefront-actions a,.storefront-actions button{display:inline-block;background:#176647;color:white;padding:10px 14px;border:0;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;cursor:pointer}.storefront-actions button{background:#e8efe9;color:#123d2c}.storefront-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:12px}.storefront-product{border:1px solid #d5e0d9;border-radius:12px;padding:12px;min-width:0}.storefront-product-photo{width:100%;height:150px;object-fit:contain;background:#f5f7f5;border-radius:8px}.storefront-product h4{margin:8px 0}.storefront-product p:first-of-type{font-weight:bold;color:#176647}
+</style>
 </head>
 <body>
 <header>
@@ -996,15 +998,24 @@
     if(error){shopStatus.textContent=error.message;return;}
     shopStatus.textContent=data.length?'':'No published shops found.';
     for(const shop of data){
-      const card=shopNode('article','',shopResults);card.style.cssText='padding:16px;margin:12px 0;border:1px solid #ddd;border-radius:10px';
-      for(const field of ['cover_url','logo_url']){const url=shopSafeUrl(shop[field]);if(url){const img=document.createElement('img');img.src=url;img.alt=field==='logo_url'?'Shop logo':'Shop cover';img.loading='lazy';img.style.cssText='max-width:100%;max-height:160px;object-fit:contain;display:block';card.append(img);}}
-      shopNode('h3',shop.name,card);shopNode('p',shop.county,card);shopNode('p',shop.description,card);
-      const link=shopNode('a','Open / share shop page',card);link.href=shopLink(shop.slug);
-      const url=shopSafeUrl(shop.website);if(url){const p=shopNode('p','',card);const a=shopNode('a','Visit shop website',p);a.href=url;a.rel='noopener noreferrer';}
-      if(shop.contact_email)shopNode('p','Business email: '+shop.contact_email,card);
+      const card=shopNode('article','',shopResults);card.className='storefront-card';
+      const banner=shopNode('div','',card);banner.className='storefront-banner';
+      const cover=shopSafeUrl(shop.cover_url);
+      if(cover){const img=document.createElement('img');img.src=cover;img.alt='Shop cover';banner.append(img);}
+      const identity=shopNode('div','',card);identity.className='storefront-identity';
+      const logo=shopSafeUrl(shop.logo_url);
+      if(logo){const img=document.createElement('img');img.src=logo;img.alt='Shop logo';img.className='storefront-logo';identity.append(img);}
+      else{const mark=shopNode('div',shop.name.slice(0,2).toUpperCase(),identity);mark.className='storefront-logo storefront-initials';}
+      const body=shopNode('div','',card);body.className='storefront-body';
+      shopNode('h3',shop.name,body);shopNode('p',shop.county,body).className='storefront-county';shopNode('p',shop.description,body);
+      const actions=shopNode('div','',body);actions.className='storefront-actions';
+      const link=shopNode('a',slug?'Shop page link':'View shop',actions);link.href=shopLink(shop.slug);
+      const share=shopNode('button','Copy shop link',actions);share.type='button';share.onclick=async()=>{try{await navigator.clipboard.writeText(shopLink(shop.slug));share.textContent='Link copied';}catch{shopStatus.textContent=shopLink(shop.slug);}};
+      const url=shopSafeUrl(shop.website);if(url){const a=shopNode('a','Visit website',actions);a.href=url;a.rel='noopener noreferrer';}
+      if(shop.contact_email)shopNode('p','Business email: '+shop.contact_email,body);
       if(slug){
-        shopNode('h3','Products from this shop',card);
-        const products=shopNode('div','Loading products…',card);
+        shopNode('h3','Products from this shop',body);
+        const products=shopNode('div','Loading products…',body);products.className='storefront-products';
         const {data:items,error:productError}=await supabase.from('listings')
           .select('id,title,price,description,photo_url').eq('user_id',shop.owner_id)
           .eq('status','active').order('created_at',{ascending:false}).limit(100);
@@ -1013,9 +1024,9 @@
         else if(!items?.length){shopNode('p','No active products yet.',products);}
         else for(const item of items){
           const product=shopNode('article','',products);
-          product.style.cssText='border-top:1px solid #ddd;padding:12px 0';
+          product.className='storefront-product';
           const photo=shopSafeUrl(item.photo_url);
-          if(photo){const img=document.createElement('img');img.src=photo;img.alt=item.title;img.loading='lazy';img.style.cssText='max-width:100%;max-height:180px;object-fit:contain';product.append(img);}
+          if(photo){const img=document.createElement('img');img.src=photo;img.alt=item.title;img.loading='lazy';img.className='storefront-product-photo';product.append(img);}
           shopNode('h4',item.title,product);
           shopNode('p',new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(Number(item.price)),product);
           shopNode('p',item.description||'',product);
