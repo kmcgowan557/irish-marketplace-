@@ -1165,6 +1165,33 @@
     $('adminOpen').click();
     if(typeof loadListings==='function')await loadListings();
   }
+  const memberBox=shopNode('section','',$('adminPanel'));
+  const memberButton=shopNode('button','Manage Members',memberBox);memberButton.type='button';
+  const memberSearch=shopNode('input','',memberBox);memberSearch.placeholder='Search by email';memberSearch.hidden=true;
+  const memberResults=shopNode('div','',memberBox);
+  let adminMembers=[];
+  function renderAdminMembers(){
+    memberResults.replaceChildren();
+    for(const m of adminMembers.filter(m=>(m.email||'').toLowerCase().includes(memberSearch.value.toLowerCase()))){
+      const card=shopNode('article','',memberResults);
+      shopNode('h3',m.email||'Member',card);
+      shopNode('p',(m.is_admin?'Administrator · Protected':m.suspended?'Suspended':'Active')+' · Joined '+new Date(m.registered_at).toLocaleDateString('en-IE'),card);
+      if(m.is_admin)continue;
+      const b=shopNode('button',m.suspended?'Reinstate member':'Suspend member',card);b.type='button';
+      b.onclick=async()=>{if(!confirm((m.suspended?'Reinstate ':'Suspend ')+(m.email||'this member')+'?'))return;
+      const q=supabase.from('member_suspensions');
+      const {error}=await (m.suspended?q.delete().eq('user_id',m.user_id):q.insert({user_id:m.user_id}));
+      if(error){alert('Unable to change member status: '+error.message);return;}await loadAdminMembers();};
+    }
+  }
+  async function loadAdminMembers(){
+    memberResults.textContent='Loading members…';
+    const {data,error}=await supabase.rpc('admin_members');
+    if(error){adminMembers=[];memberResults.textContent='Unable to load members.';return;}
+    adminMembers=data||[];memberSearch.hidden=false;renderAdminMembers();
+  }
+  memberButton.onclick=loadAdminMembers;memberSearch.oninput=renderAdminMembers;
+  supabase.auth.onAuthStateChange(()=>{adminMembers=[];memberResults.replaceChildren();memberSearch.value='';memberSearch.hidden=true;});
   if(supabase){checkAdminAccess();supabase.auth.onAuthStateChange(()=>{setTimeout(checkAdminAccess,0);});}
 </script>
 </body>
