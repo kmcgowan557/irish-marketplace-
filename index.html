@@ -111,7 +111,7 @@
 <h3>Your business page</h3>
 <label>Business name <input name="name" required minlength="2" maxlength="120"></label>
 <label>Unique link name <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" placeholder="my-hobby-shop"></label>
-<label>County <input name="county" maxlength="80"></label>
+<label>County <input name="county" maxlength="80"></label><label>Business category <select name="category"><option>Fishing</option><option>Gardening</option><option>Photography</option><option>Golf</option><option>Cycling</option><option>Outdoor & Camping</option><option>Arts & Crafts</option><option>Model Making</option><option>Collecting</option><option>Sports & Leisure</option><option>Music</option><option>Gaming</option><option>Pets & Aquatics</option><option>Metal Detecting</option><option>Other</option></select></label>
 <label>Description <textarea name="description" maxlength="3000"></textarea></label>
 <label>Website <input name="website" type="url"></label>
 <label>Public business email <input name="contact_email" type="email"></label>
@@ -122,7 +122,7 @@
 <label><input name="published" type="checkbox" style="width:auto"> Publish my shop publicly</label>
 <p>Registration is free during testing. Only enter contact details you want customers to see.</p>
 <button type="submit">Save business page</button>
-</form><form id="shopSearchForm" style="margin:16px 0"><label for="shopKeyword">Find a hobby shop</label><input id="shopKeyword" type="search" maxlength="80" placeholder="Fishing, gardening, golf, shop name…"><label for="shopCounty">County</label><select id="shopCounty"><option value="">All counties</option><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select><div class="storefront-actions"><button type="submit">Search shops</button><button type="button" id="shopClear">Clear filters</button></div></form><div id="shopResults"></div></section>
+</form><form id="shopSearchForm" style="margin:16px 0"><label for="shopKeyword">Find a hobby shop</label><input id="shopKeyword" type="search" maxlength="80" placeholder="Fishing, gardening, golf, shop name…"><label for="shopCategory">Hobby category</label><select id="shopCategory"><option value="">All hobbies</option><option>Fishing</option><option>Gardening</option><option>Photography</option><option>Golf</option><option>Cycling</option><option>Outdoor & Camping</option><option>Arts & Crafts</option><option>Model Making</option><option>Collecting</option><option>Sports & Leisure</option><option>Music</option><option>Gaming</option><option>Pets & Aquatics</option><option>Metal Detecting</option><option>Other</option></select><label for="shopCounty">County</label><select id="shopCounty"><option value="">All counties</option><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select><div class="storefront-actions"><button type="submit">Search shops</button><button type="button" id="shopClear">Clear filters</button></div></form><div id="shopResults"></div></section>
 
 <main>
   <div id="status" role="status" aria-live="polite">Connecting to MyHobbySpace...</div>
@@ -1003,7 +1003,7 @@
     if(shop.published)action('View my public shop',()=>location.assign(shopLink(shop.slug)));
     action('Close dashboard',()=>{shopDashboard.hidden=true;shopForm.hidden=true;});
   }
-  const shopFields=['name','slug','county','description','website','contact_email','logo_url','cover_url'];
+  const shopFields=['name','slug','county','description','website','contact_email','logo_url','cover_url','category'];
   function shopSafeUrl(v){try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}}
   function shopLink(slug){const u=new URL(location.pathname,location.origin);u.searchParams.set('shop',slug);return u.href;}
   function shopNode(tag,value,parent){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;}
@@ -1011,13 +1011,14 @@
     shopSection.hidden=false;shopResults.replaceChildren();shopStatus.textContent='Loading shops…';
     if(!supabase){shopStatus.textContent='Marketplace connection unavailable.';return;}
     const slug=new URLSearchParams(location.search).get('shop');
-    let q=supabase.from('business_shops').select('owner_id,name,slug,county,description,website,contact_email,logo_url,cover_url').eq('published',true).order('name').limit(100);
+    let q=supabase.from('business_shops').select('owner_id,name,slug,county,description,website,contact_email,logo_url,cover_url,category').eq('published',true).order('name').limit(100);
     $('shopSearchForm').hidden=!!slug;
     if(slug)q=q.eq('slug',slug);
     else{
       const county=$('shopCounty').value;
       const keyword=$('shopKeyword').value.trim().replace(/[^\p{L}\p{N} &'’-]/gu,' ').trim();
       if(county)q=q.ilike('county',county);
+      if($('shopCategory').value)q=q.eq('category',$('shopCategory').value);
       if(keyword)q=q.or('name.ilike.%'+keyword+'%,description.ilike.%'+keyword+'%');
     }
     const {data,error}=await q;
@@ -1033,7 +1034,7 @@
       if(logo){const img=document.createElement('img');img.src=logo;img.alt='Shop logo';img.className='storefront-logo';identity.append(img);}
       else{const mark=shopNode('div',shop.name.slice(0,2).toUpperCase(),identity);mark.className='storefront-logo storefront-initials';}
       const body=shopNode('div','',card);body.className='storefront-body';
-      shopNode('h3',shop.name,body);shopNode('p',shop.county,body).className='storefront-county';shopNode('p',shop.description,body);
+      shopNode('h3',shop.name,body);shopNode('p',[shop.county,shop.category].filter(Boolean).join(' · '),body).className='storefront-county';shopNode('p',shop.description,body);
       const actions=shopNode('div','',body);actions.className='storefront-actions';
       const link=shopNode('a',slug?'Shop page link':'View shop',actions);link.href=shopLink(shop.slug);
       const share=shopNode('button','Copy shop link',actions);share.type='button';share.onclick=async()=>{try{await navigator.clipboard.writeText(shopLink(shop.slug));share.textContent='Link copied';}catch{shopStatus.textContent=shopLink(shop.slug);}};
@@ -1069,7 +1070,7 @@
     if(!user){shopStatus.textContent='Please sign in or register first.';document.getElementById('loginToggle').click();return;}
     const {data,error}=await supabase.from('business_shops').select('*').eq('owner_id',user.id).maybeSingle();
     if(error){shopStatus.textContent=error.message;return;}
-    ownShop=data;shopForm.reset();for(const f of shopFields)shopForm.elements[f].value=data?.[f]||'';
+    ownShop=data;shopForm.reset();for(const f of shopFields)shopForm.elements[f].value=data?.[f]||(f==='category'?'Other':'');
     shopForm.elements.published.checked=!!data?.published;shopForm.hidden=!!data;renderShopDashboard(data);shopStatus.textContent='';
   };
   shopForm.onsubmit=async(e)=>{
