@@ -122,7 +122,7 @@
 <label><input name="published" type="checkbox" style="width:auto"> Publish my shop publicly</label>
 <p>Registration is free during testing. Only enter contact details you want customers to see.</p>
 <button type="submit">Save business page</button>
-</form><div id="shopResults"></div></section>
+</form><form id="shopSearchForm" style="margin:16px 0"><label for="shopKeyword">Find a hobby shop</label><input id="shopKeyword" type="search" maxlength="80" placeholder="Fishing, gardening, golf, shop name…"><label for="shopCounty">County</label><select id="shopCounty"><option value="">All counties</option><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select><div class="storefront-actions"><button type="submit">Search shops</button><button type="button" id="shopClear">Clear filters</button></div></form><div id="shopResults"></div></section>
 
 <main>
   <div id="status" role="status" aria-live="polite">Connecting to MyHobbySpace...</div>
@@ -1012,7 +1012,14 @@
     if(!supabase){shopStatus.textContent='Marketplace connection unavailable.';return;}
     const slug=new URLSearchParams(location.search).get('shop');
     let q=supabase.from('business_shops').select('owner_id,name,slug,county,description,website,contact_email,logo_url,cover_url').eq('published',true).order('name').limit(100);
+    $('shopSearchForm').hidden=!!slug;
     if(slug)q=q.eq('slug',slug);
+    else{
+      const county=$('shopCounty').value;
+      const keyword=$('shopKeyword').value.trim().replace(/[^\p{L}\p{N} &'’-]/gu,' ').trim();
+      if(county)q=q.ilike('county',county);
+      if(keyword)q=q.or('name.ilike.%'+keyword+'%,description.ilike.%'+keyword+'%');
+    }
     const {data,error}=await q;
     if(error){shopStatus.textContent=error.message;return;}
     shopStatus.textContent=data.length?'':'No published shops found.';
@@ -1053,6 +1060,8 @@
       }
     }
   }
+  $('shopSearchForm').onsubmit=e=>{e.preventDefault();loadBusinessShops();};
+  $('shopClear').onclick=()=>{$('shopSearchForm').reset();loadBusinessShops();};
   document.getElementById('shopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth'});};
   document.getElementById('shopRegister').onclick=async()=>{
     if(!supabase)return;
