@@ -878,6 +878,15 @@
   $('newCategory').addEventListener('change', updateHobbySubcategories);
   updateHobbySubcategories();
 
+  function prohibitedAdvert(title,description){
+    const t=(title+' '+description).toLowerCase().normalize('NFKC');
+    const cleaned=t.replace(/\b(?:model|toy|diecast|die-cast|rc|remote control|miniature)\s+(?:cars?|vans?|motorcycles?|trucks?)\b/g,'').replace(/\b(?:car|motorcycle|van)\s+(?:models?|memorabilia)\b/g,'');
+    if(/\b(?:cars?|vans?|motorcycles?|motorbikes?|trucks?)\b/.test(cleaned))return 'Motor vehicles are not permitted. If this is a model vehicle, describe it clearly as such.';
+    if(/\b(?:firearms?|handguns?|shotguns?|rifles?|ammunition|weapons?|switchblades?)\b/.test(t))return 'Weapons and ammunition are not permitted.';
+    if(/\b(?:puppies|puppy|kittens?|live animals?|livestock)\b/.test(t))return 'Live animals are not permitted.';
+    if(/\b(?:vodka|whiskey|whisky|wine|beer|alcoholic drinks?|cigarettes?|cocaine|heroin)\b/.test(t))return 'Alcohol, tobacco and illegal drugs are not permitted.';
+    return '';
+  }
   $('publish').addEventListener('click', async () => {
     if (!currentUser) return setStatus('Please sign in before publishing an advert.', 'error');
     if (!$('advertRulesAgree').checked) return setStatus('Please accept the Marketplace Rules before continuing.', 'error');
@@ -888,6 +897,7 @@
     const description = $('description').value.trim();
     const file = $('photo').files[0];
 
+    const prohibited=prohibitedAdvert(title,description); if(prohibited)return setStatus(prohibited,'error');
     if (!title) return setStatus('Enter a title for your advert.', 'error');
     if (!priceText || !Number.isFinite(price) || price < 0) return setStatus('Enter a valid price of €0 or more.', 'error');
     if (!$('newCounty').value) return setStatus('Choose the county where the item is located.', 'error');
@@ -957,6 +967,7 @@
     if(!$('wantedRulesAgree').checked)return wantedStatus('Please accept the Marketplace Rules before publishing.');
     const title=$('wantedTitle').value.trim(), description=$('wantedDescription').value.trim(), budget=Number($('wantedBudget').value), county=$('wantedCounty').value, category=$('wantedCategory').value;
     if(!title||!county||!$('wantedBudget').value.trim()||!Number.isFinite(budget)||budget<0)return wantedStatus('Enter an item, valid budget and county.');
+    const prohibited=prohibitedAdvert(title,description); if(prohibited)return wantedStatus(prohibited);
     $('wantedPost').disabled=true;
     try {const {error}=await supabase.from('wanted_adverts').insert({title,description,budget,county,category}); if(error)throw error; $('wantedForm').classList.add('hidden'); $('wantedRulesAgree').checked=false; $('wantedTitle').value=''; $('wantedDescription').value=''; $('wantedBudget').value=''; wantedStatus('Your free wanted advert is published.'); await loadWanted();}catch(e){wantedStatus(e.message);}finally{$('wantedPost').disabled=false;}
   };
