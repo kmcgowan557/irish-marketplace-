@@ -1102,6 +1102,10 @@ body{background:#f5f7f5}
           membershipStatus.textContent=active.status==='trialing'?'Test free trial active — ends '+new Date(active.trial_end).toLocaleDateString('en-IE'):'Test membership active';
           feedback.textContent='Test membership verified. No real payment has been taken.';
           buttons.forEach(b=>b.disabled=true);
+        }else if((data||[]).some(s=>['past_due','unpaid'].includes(s.status))){
+          membershipStatus.textContent='Payment failed — membership inactive.';
+          feedback.textContent='Please use Manage Subscription to update your payment details and restore your membership.';
+          buttons.forEach(b=>b.disabled=true);
         }else{
           membershipStatus.textContent='No active test membership found.';
           if(result==='test-success')feedback.textContent='Membership confirmation may still be processing. Refresh membership status before trying again.';
