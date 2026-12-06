@@ -758,9 +758,12 @@ body{background:#f5f7f5}
       loadWanted();
 
       const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        const previousUserId = currentUser?.id;
         currentUser = session?.user || null;
-        document.getElementById('shopDashboard').hidden=true;
-        document.getElementById('shopForm').hidden=true;
+        if (previousUserId !== currentUser?.id) {
+          document.getElementById('shopDashboard').hidden=true;
+          document.getElementById('shopForm').hidden=true;
+        }
         updateAccountUI();
         renderListings();
         $('wantedForm').classList.add('hidden');
@@ -1180,13 +1183,21 @@ body{background:#f5f7f5}
   $('shopClear').onclick=()=>{$('shopSearchForm').reset();loadBusinessShops();};
   document.getElementById('shopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth'});};
   document.getElementById('shopRegister').onclick=async()=>{
-    if(!supabase)return;
-    const {data:{user}}=await supabase.auth.getUser();
-    if(!user){shopStatus.textContent='Please sign in or register first.';document.getElementById('loginToggle').click();return;}
-    const {data,error}=await supabase.from('business_shops').select('*').eq('owner_id',user.id).maybeSingle();
-    if(error){shopStatus.textContent=error.message;return;}
-    ownShop=data;shopForm.reset();for(const f of shopFields)shopForm.elements[f].value=data?.[f]||(f==='category'?'Other':'');
-    shopForm.elements.published.checked=!!data?.published;shopForm.hidden=!!data;renderShopDashboard(data);shopStatus.textContent='';
+    if(!supabase){shopStatus.textContent='Marketplace connection unavailable.';return;}
+    const button=document.getElementById('shopRegister');
+    button.disabled=true;shopStatus.textContent='Loading your business page…';
+    try{
+      const {data:{user},error:authError}=await supabase.auth.getUser();
+      if(authError||!user){shopStatus.textContent='Please sign in again.';$('authPanel').classList.remove('hidden');$('email').focus();return;}
+      if(currentUser?.id!==user.id){currentUser=user;updateAccountUI();}
+      const {data,error}=await supabase.from('business_shops').select('*').eq('owner_id',user.id).maybeSingle();
+      if(error)throw error;
+      if(currentUser?.id!==user.id)return;
+      ownShop=data;shopForm.reset();for(const f of shopFields)shopForm.elements[f].value=data?.[f]||(f==='category'?'Other':'');
+      shopForm.elements.published.checked=!!data?.published;shopForm.hidden=!!data;renderShopDashboard(data);shopStatus.textContent='';
+      (data?shopDashboard:shopForm).scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(err){shopStatus.textContent='Could not load your business page: '+(err.message||'Please try again.');}
+    finally{button.disabled=false;}
   };
   shopForm.onsubmit=async(e)=>{
     e.preventDefault();const button=shopForm.querySelector('button[type=submit]');button.disabled=true;
