@@ -1060,7 +1060,9 @@ body{background:#f5f7f5}
     const grid=shopNode('div','',shopDashboard);grid.className='storefront-products';
     function action(label,fn){const b=shopNode('button',label,grid);b.type='button';b.onclick=()=>{if(currentUser?.id===shop.owner_id)fn();};}
     action('My active products',()=>{$('clearSearch').click();$('showMode').value='mine';renderListings();$('listings').scrollIntoView({behavior:'smooth'});});
-    action('Add product',()=>$('showCreate').click());
+    const addProduct=shopNode('button','Add product',grid);addProduct.type='button';addProduct.disabled=true;
+    addProduct.title='Active membership required';
+    addProduct.onclick=()=>{if(currentUser?.id===shop.owner_id&&!addProduct.disabled)alert('Test membership verified. Business product publishing is not enabled yet.');};
     action('Edit storefront',()=>{shopForm.hidden=false;shopForm.scrollIntoView({behavior:'smooth'});});
     action('Customer messages',()=>$('messagesToggle').click());
     if(shop.published)action('View my public shop',()=>location.assign(shopLink(shop.slug)));
@@ -1092,6 +1094,7 @@ body{background:#f5f7f5}
     const membershipStatus=shopNode('p','Checking membership status…',membership);
     membershipStatus.setAttribute('role','status');
     async function refreshMembership(){
+      addProduct.disabled=true;
       try{
         const {data,error}=await supabase.from('business_subscriptions').select('status,trial_end,cancel_at').eq('shop_id',shop.id).eq('livemode',false);
         if(error)throw error;
@@ -1102,6 +1105,8 @@ body{background:#f5f7f5}
         membershipStatus.style.color=overdue?'#b91c1c':'';
         membershipStatus.style.fontWeight=overdue?'700':'';
         feedback.style.color=overdue?'#b91c1c':'';
+        addProduct.disabled=!active;
+        addProduct.title=active?'Test membership verified — publishing coming soon':'Active membership required';
         if(active){
           membershipStatus.textContent=active.status==='trialing'?'Test free trial active — ends '+new Date(active.trial_end).toLocaleDateString('en-IE'):'Test membership active';
           feedback.textContent='Test membership verified. No real payment has been taken.';
