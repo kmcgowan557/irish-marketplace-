@@ -1062,6 +1062,31 @@ body{background:#f5f7f5}
     action('Customer messages',()=>$('messagesToggle').click());
     if(shop.published)action('View my public shop',()=>location.assign(shopLink(shop.slug)));
     action('Close dashboard',()=>{shopDashboard.hidden=true;shopForm.hidden=true;});
+    const membership=shopNode('section','',shopDashboard);
+    membership.style.cssText='margin:18px 0;padding:16px;border:1px solid #ccd9d0;border-radius:12px;background:#f5f7f5';
+    shopNode('h3','Founding Shop Membership — test checkout',membership);
+    shopNode('p','30 days free, then €9.99 per month or €99 per year. No real payment in test mode. Membership activation is not yet connected.',membership);
+    const plans=shopNode('div','',membership);plans.className='storefront-products';
+    const feedback=shopNode('p','',membership);feedback.setAttribute('role','status');
+    const buttons=[];
+    for(const [plan,label] of [['monthly','€9.99 monthly — test trial'],['annual','€99 yearly — test trial']]){
+      const b=shopNode('button',label,plans);b.type='button';buttons.push(b);
+      b.onclick=async()=>{
+        if(currentUser?.id!==shop.owner_id)return;
+        buttons.forEach(x=>x.disabled=true);feedback.textContent='Opening secure test checkout…';
+        try{
+          const {data,error}=await supabase.functions.invoke('create-business-checkout',{body:{plan}});
+          if(error||!data?.url)throw new Error('Checkout unavailable');
+          const url=new URL(data.url);
+          if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw new Error('Invalid checkout link');
+          location.assign(url.href);
+        }catch{feedback.textContent='Could not open test checkout. Please try again.';buttons.forEach(x=>x.disabled=false);}
+      };
+    }
+    const result=new URLSearchParams(location.search).get('membership');
+    if(result==='test-success')feedback.textContent='Returned from test checkout. Membership activation is not yet connected.';
+    if(result==='test-cancel')feedback.textContent='Test checkout cancelled.';
+
   }
   const shopFields=['name','slug','county','description','website','contact_email','logo_url','cover_url','category'];
   function shopSafeUrl(v){try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}}
