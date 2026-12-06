@@ -1072,7 +1072,7 @@ body{background:#f5f7f5}
       if(!data?.length)shopNode('p','No products saved yet.',productList);
       for(const p of data||[]){
       const item=shopNode('div','',productList);item.style.cssText='border:1px solid #ccd9d0;border-radius:12px;padding:14px;margin:10px 0';
-      if(p.photo_url&&shopSafeUrl(p.photo_url)){const img=shopNode('img','',item);img.src=p.photo_url;img.alt=p.title;img.loading='lazy';img.style.cssText='width:100%;max-width:220px;height:150px;object-fit:contain;display:block;margin-bottom:10px';}
+      if(p.photo_url){const img=shopNode('img','',item);if(p.photo_url.startsWith('shop-private:')){supabase.storage.from('shop-draft-photos').createSignedUrl(p.photo_url.slice(13),600).then(({data,error})=>{if(!error&&data?.signedUrl&&img.isConnected)img.src=data.signedUrl;});}else if(shopSafeUrl(p.photo_url)){img.src=p.photo_url;}img.alt=p.title;img.loading='lazy';img.style.cssText='width:100%;max-width:220px;height:150px;object-fit:contain;display:block;margin-bottom:10px';}
       shopNode('strong',p.title,item);shopNode('p','€'+Number(p.price).toFixed(2)+' — '+(p.shop_test_published?'Test published — not live':p.status==='pending_payment'?'Private test draft':p.status),item);
       const publish=shopNode('button',p.shop_test_published?'Unpublish test product':'Publish test product',item);publish.type='button';
       publish.onclick=async()=>{if(addProduct.disabled||currentUser?.id!==shop.owner_id){alert('Active membership required.');return;}publish.disabled=true;const {data,error}=await supabase.from('listings').update({shop_test_published:!p.shop_test_published}).eq('id',p.id).eq('shop_id',shop.id).eq('user_id',shop.owner_id).eq('status','pending_payment').select('id');if(error||!data?.length){alert('Unable to change test publishing status.');publish.disabled=false;return;}await loadShopProducts();};
@@ -1092,7 +1092,7 @@ body{background:#f5f7f5}
     const productTitle=productField('Product name','text');productTitle.maxLength=120;
     const productPrice=productField('Price (€)','number');productPrice.min='0.01';productPrice.step='0.01';
     const productDescription=productField('Description','textarea');productDescription.maxLength=2000;
-    const photoLabel=shopNode('label','Product photo (optional, max 5 MB; public image link)',productForm);
+    const photoLabel=shopNode('label','Product photo (optional, max 5 MB; private draft storage)',productForm);
     const productPhoto=shopNode('input','',photoLabel);productPhoto.type='file';productPhoto.accept='image/jpeg,image/png,image/webp';
     const saveProduct=shopNode('button','Save private test product',productForm);saveProduct.type='submit';
     const productFeedback=shopNode('p','',productForm);productFeedback.setAttribute('role','status');
@@ -1102,8 +1102,8 @@ body{background:#f5f7f5}
       const file=productPhoto.files[0];
       if(file){const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];if(!ext||file.size>5242880){productFeedback.textContent='Choose a JPG, PNG or WebP image up to 5 MB.';return;}
         const path=shop.owner_id+'/shops/products/'+crypto.randomUUID()+'.'+ext;
-        const {error:uploadError}=await supabase.storage.from('listing-photos').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
-        fields.photo_url=supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
+        const {error:uploadError}=await supabase.storage.from('shop-draft-photos').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+        fields.photo_url='shop-private:'+path;
       }
       const result=editingProduct?await supabase.from('listings').update(fields).eq('id',editingProduct).eq('shop_id',shop.id).eq('user_id',shop.owner_id).eq('status','pending_payment').select('id'):await supabase.from('listings').insert({...fields,shop_id:shop.id,user_id:shop.owner_id,category:shop.category,county:shop.county,status:'pending_payment'}).select('id');
       const error=result.error||(!result.data?.length?new Error('No product saved'):null);
