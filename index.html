@@ -866,7 +866,7 @@ body{background:#f5f7f5}
       document.querySelectorAll('.category-chip').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
       renderListings();
       $('resultsNote').textContent = button.textContent.trim() + ' — ' + $('resultsNote').textContent;
-      $('resultsNote').scrollIntoView({behavior:'smooth',block:'start'});
+      $('search').scrollIntoView({behavior:'smooth',block:'center'});
     });
   });
   $('search').addEventListener('keydown', event => {
