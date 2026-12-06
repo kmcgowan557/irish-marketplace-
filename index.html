@@ -1065,7 +1065,7 @@ body{background:#f5f7f5}
     async function loadShopProducts(){
       const version=++productLoadVersion;
       productList.replaceChildren();shopNode('h3','My business products',productList);
-      const {data,error}=await supabase.from('listings').select('id,title,price,status,description,photo_url,shop_test_published').eq('shop_id',shop.id).eq('user_id',shop.owner_id).order('created_at',{ascending:false});
+      const {data,error}=await supabase.from('listings').select('id,title,price,status,description,photo_url,photo_gallery,shop_test_published').eq('shop_id',shop.id).eq('user_id',shop.owner_id).order('created_at',{ascending:false});
       if(version!==productLoadVersion||!productList.isConnected||currentUser?.id!==shop.owner_id)return;
       productList.replaceChildren();shopNode('h3','My business products',productList);
       if(error){shopNode('p','Unable to load products.',productList);return;}
@@ -1078,36 +1078,37 @@ body{background:#f5f7f5}
       publish.onclick=async()=>{if(addProduct.disabled||currentUser?.id!==shop.owner_id){alert('Active membership required.');return;}publish.disabled=true;const {data,error}=await supabase.from('listings').update({shop_test_published:!p.shop_test_published}).eq('id',p.id).eq('shop_id',shop.id).eq('user_id',shop.owner_id).eq('status','pending_payment').select('id');if(error||!data?.length){alert('Unable to change test publishing status.');publish.disabled=false;return;}await loadShopProducts();};
       if(p.shop_test_published){const preview=shopNode('div','',item);shopNode('h4','Private storefront preview',preview);shopNode('strong',p.title,preview);shopNode('p','€'+Number(p.price).toFixed(2),preview);shopNode('p',p.description||'',preview);}
       const edit=shopNode('button','Edit product',item);edit.type='button';
-      edit.onclick=()=>{if(addProduct.disabled||currentUser?.id!==shop.owner_id){alert('Active membership required to edit products.');return;}editingProduct=p.id;productPhoto.value='';productTitle.value=p.title;productPrice.value=p.price;productDescription.value=p.description||'';saveProduct.textContent='Save changes';productForm.hidden=false;productForm.scrollIntoView({behavior:'smooth'});};
+      edit.onclick=()=>{if(addProduct.disabled||currentUser?.id!==shop.owner_id){alert('Active membership required to edit products.');return;}editingProduct=p.id;productPhoto.value='';savedPhotos=p.photo_gallery?.length?[...p.photo_gallery]:p.photo_url?[p.photo_url]:[];renderSavedPhotos();productTitle.value=p.title;productPrice.value=p.price;productDescription.value=p.description||'';saveProduct.textContent='Save changes';productForm.hidden=false;productForm.scrollIntoView({behavior:'smooth'});};
       const del=shopNode('button','Delete product',item);del.type='button';del.style.marginLeft='8px';del.style.background='#b91c1c';
       del.onclick=async()=>{if(currentUser?.id!==shop.owner_id||!confirm('Delete this product?'))return;del.disabled=true;const {error,data}=await supabase.from('listings').delete().eq('id',p.id).eq('shop_id',shop.id).eq('user_id',shop.owner_id).eq('status','pending_payment').select('id');if(error||!data?.length){alert('Could not delete product.');del.disabled=false;return;}if(editingProduct===p.id){editingProduct=null;productForm.reset();saveProduct.textContent='Save private test product';productForm.hidden=true;}await loadShopProducts();};
     }
     }
     const addProduct=shopNode('button','Add product',grid);addProduct.type='button';addProduct.disabled=true;
     addProduct.title='Active membership required';
-    let editingProduct=null;
+    let editingProduct=null;let savedPhotos=[];
     const productForm=shopNode('form','',shopDashboard);productForm.hidden=true;
     shopNode('h3','Add a business product — private test',productForm);
     function productField(label,type){const wrap=shopNode('label',label,productForm);const el=shopNode(type==='textarea'?'textarea':'input','',wrap);if(type!=='textarea')el.type=type;el.required=true;return el;}
     const productTitle=productField('Product name','text');productTitle.maxLength=120;
     const productPrice=productField('Price (€)','number');productPrice.min='0.01';productPrice.step='0.01';
     const productDescription=productField('Description','textarea');productDescription.maxLength=2000;
-    const photoLabel=shopNode('label','Product photo (optional, max 5 MB; private draft storage)',productForm);
-    const productPhoto=shopNode('input','',photoLabel);productPhoto.type='file';productPhoto.accept='image/jpeg,image/png,image/webp';
+    const photoLabel=shopNode('label','Product photos (up to 10, max 5 MB each; private draft storage)',productForm);
+    const productPhoto=shopNode('input','',photoLabel);productPhoto.type='file';productPhoto.multiple=true;productPhoto.accept='image/jpeg,image/png,image/webp';
+    const savedPhotoList=shopNode('div','',productForm);function renderSavedPhotos(){savedPhotoList.replaceChildren();savedPhotos.forEach((url,i)=>{const row=shopNode('div','',savedPhotoList);const img=shopNode('img','',row);img.style.cssText='width:80px;height:80px;object-fit:contain';if(url.startsWith('shop-private:'))supabase.storage.from('shop-draft-photos').createSignedUrl(url.slice(13),600).then(({data})=>{if(data?.signedUrl&&img.isConnected)img.src=data.signedUrl;});else if(shopSafeUrl(url))img.src=url;const b=shopNode('button','Remove photo '+(i+1),row);b.type='button';b.onclick=()=>{savedPhotos.splice(i,1);renderSavedPhotos();};});}
     const saveProduct=shopNode('button','Save private test product',productForm);saveProduct.type='submit';
     const productFeedback=shopNode('p','',productForm);productFeedback.setAttribute('role','status');
-    addProduct.onclick=()=>{if(currentUser?.id===shop.owner_id&&!addProduct.disabled){editingProduct=null;productForm.reset();saveProduct.textContent='Save private test product';productForm.hidden=false;productForm.scrollIntoView({behavior:'smooth'});}};
+    addProduct.onclick=()=>{if(currentUser?.id===shop.owner_id&&!addProduct.disabled){editingProduct=null;savedPhotos=[];renderSavedPhotos();productForm.reset();saveProduct.textContent='Save private test product';productForm.hidden=false;productForm.scrollIntoView({behavior:'smooth'});}};
     productForm.onsubmit=async e=>{e.preventDefault();if(addProduct.disabled||currentUser?.id!==shop.owner_id)return;saveProduct.disabled=true;productFeedback.textContent='Saving…';try{
       const fields={title:productTitle.value.trim(),price:Number(productPrice.value),description:productDescription.value.trim()};
-      const file=productPhoto.files[0];
-      if(file){const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];if(!ext||file.size>5242880){productFeedback.textContent='Choose a JPG, PNG or WebP image up to 5 MB.';return;}
-        const path=shop.owner_id+'/shops/products/'+crypto.randomUUID()+'.'+ext;
-        const {error:uploadError}=await supabase.storage.from('shop-draft-photos').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
-        fields.photo_url='shop-private:'+path;
-      }
+      const files=Array.from(productPhoto.files);const gallery=[...savedPhotos];
+      if(gallery.length+files.length>10){productFeedback.textContent='Maximum 10 photos per product.';return;}
+      if(files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880)){productFeedback.textContent='Choose JPG, PNG or WebP images up to 5 MB each.';return;}
+      for(const file of files){const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];const path=shop.owner_id+'/shops/products/'+crypto.randomUUID()+'.'+ext;
+        const {error:uploadError}=await supabase.storage.from('shop-draft-photos').upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;gallery.push('shop-private:'+path);}
+      fields.photo_gallery=gallery;fields.photo_url=gallery[0]||null;
       const result=editingProduct?await supabase.from('listings').update(fields).eq('id',editingProduct).eq('shop_id',shop.id).eq('user_id',shop.owner_id).eq('status','pending_payment').select('id'):await supabase.from('listings').insert({...fields,shop_id:shop.id,user_id:shop.owner_id,category:shop.category,county:shop.county,status:'pending_payment'}).select('id');
       const error=result.error||(!result.data?.length?new Error('No product saved'):null);
-      if(error)throw error;editingProduct=null;saveProduct.textContent='Save private test product';productForm.reset();productFeedback.textContent='Private test product saved. Not published or charged.';if(!productList.hidden)await loadShopProducts();
+      if(error)throw error;editingProduct=null;savedPhotos=[];renderSavedPhotos();saveProduct.textContent='Save private test product';productForm.reset();productFeedback.textContent='Private test product saved. Not published or charged.';if(!productList.hidden)await loadShopProducts();
     }catch{productFeedback.textContent='Could not save product. Check membership and try again.';}finally{saveProduct.disabled=false;}};
 
     action('Edit storefront',()=>{shopForm.hidden=false;shopForm.scrollIntoView({behavior:'smooth'});});
