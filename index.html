@@ -1098,6 +1098,10 @@ body{background:#f5f7f5}
         if(!membership.isConnected||currentUser?.id!==shop.owner_id)return;
         const now=Date.now();
         const active=(data||[]).find(s=>(s.status==='active'||(s.status==='trialing'&&Date.parse(s.trial_end)>now))&&(!s.cancel_at||Date.parse(s.cancel_at)>now));
+        const overdue=!active&&(data||[]).some(s=>['past_due','unpaid'].includes(s.status));
+        membershipStatus.style.color=overdue?'#b91c1c':'';
+        membershipStatus.style.fontWeight=overdue?'700':'';
+        feedback.style.color=overdue?'#b91c1c':'';
         if(active){
           membershipStatus.textContent=active.status==='trialing'?'Test free trial active — ends '+new Date(active.trial_end).toLocaleDateString('en-IE'):'Test membership active';
           feedback.textContent='Test membership verified. No real payment has been taken.';
@@ -1112,6 +1116,7 @@ body{background:#f5f7f5}
           buttons.forEach(b=>b.disabled=result==='test-success');
         }
       }catch{
+        membershipStatus.style.color='';membershipStatus.style.fontWeight='';feedback.style.color='';
         membershipStatus.textContent='Unable to verify membership. Please refresh membership status.';
         buttons.forEach(b=>b.disabled=true);
       }
