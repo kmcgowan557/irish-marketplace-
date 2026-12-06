@@ -1063,14 +1063,22 @@ body{background:#f5f7f5}
     const productList=shopNode('section','',shopDashboard);productList.hidden=true;
     async function loadShopProducts(){
       productList.replaceChildren();shopNode('h3','My business products',productList);
-      const {data,error}=await supabase.from('listings').select('id,title,price,status').eq('shop_id',shop.id).eq('user_id',shop.owner_id).order('created_at',{ascending:false});
+      const {data,error}=await supabase.from('listings').select('id,title,price,status,description').eq('shop_id',shop.id).eq('user_id',shop.owner_id).order('created_at',{ascending:false});
       if(!productList.isConnected||currentUser?.id!==shop.owner_id)return;
       if(error){shopNode('p','Unable to load products.',productList);return;}
       if(!data?.length)shopNode('p','No products saved yet.',productList);
-      for(const p of data||[]){const item=shopNode('div','',productList);shopNode('strong',p.title,item);shopNode('p','€'+Number(p.price).toFixed(2)+' — '+(p.status==='pending_payment'?'Private test draft':p.status),item);}
+      for(const p of data||[]){
+      const item=shopNode('div','',productList);item.style.cssText='border:1px solid #ccd9d0;border-radius:12px;padding:14px;margin:10px 0';
+      shopNode('strong',p.title,item);shopNode('p','€'+Number(p.price).toFixed(2)+' — '+(p.status==='pending_payment'?'Private test draft':p.status),item);
+      const edit=shopNode('button','Edit product',item);edit.type='button';
+      edit.onclick=()=>{if(addProduct.disabled||currentUser?.id!==shop.owner_id){alert('Active membership required to edit products.');return;}editingProduct=p.id;productTitle.value=p.title;productPrice.value=p.price;productDescription.value=p.description||'';saveProduct.textContent='Save changes';productForm.hidden=false;productForm.scrollIntoView({behavior:'smooth'});};
+      const del=shopNode('button','Delete product',item);del.type='button';del.style.marginLeft='8px';del.style.background='#b91c1c';
+      del.onclick=async()=>{if(currentUser?.id!==shop.owner_id||!confirm('Delete this product?'))return;del.disabled=true;const {error,data}=await supabase.from('listings').delete().eq('id',p.id).eq('shop_id',shop.id).eq('user_id',shop.owner_id).eq('status','pending_payment').select('id');if(error||!data?.length){alert('Could not delete product.');del.disabled=false;return;}if(editingProduct===p.id){editingProduct=null;productForm.reset();saveProduct.textContent='Save private test product';productForm.hidden=true;}await loadShopProducts();};
+    }
     }
     const addProduct=shopNode('button','Add product',grid);addProduct.type='button';addProduct.disabled=true;
     addProduct.title='Active membership required';
+    let editingProduct=null;
     const productForm=shopNode('form','',shopDashboard);productForm.hidden=true;
     shopNode('h3','Add a business product — private test',productForm);
     function productField(label,type){const wrap=shopNode('label',label,productForm);const el=shopNode(type==='textarea'?'textarea':'input','',wrap);if(type!=='textarea')el.type=type;el.required=true;return el;}
@@ -1079,10 +1087,12 @@ body{background:#f5f7f5}
     const productDescription=productField('Description','textarea');productDescription.maxLength=2000;
     const saveProduct=shopNode('button','Save private test product',productForm);saveProduct.type='submit';
     const productFeedback=shopNode('p','',productForm);productFeedback.setAttribute('role','status');
-    addProduct.onclick=()=>{if(currentUser?.id===shop.owner_id&&!addProduct.disabled){productForm.hidden=false;productForm.scrollIntoView({behavior:'smooth'});}};
+    addProduct.onclick=()=>{if(currentUser?.id===shop.owner_id&&!addProduct.disabled){editingProduct=null;productForm.reset();saveProduct.textContent='Save private test product';productForm.hidden=false;productForm.scrollIntoView({behavior:'smooth'});}};
     productForm.onsubmit=async e=>{e.preventDefault();if(addProduct.disabled||currentUser?.id!==shop.owner_id)return;saveProduct.disabled=true;productFeedback.textContent='Saving…';try{
-      const {error}=await supabase.from('listings').insert({shop_id:shop.id,user_id:shop.owner_id,title:productTitle.value.trim(),price:Number(productPrice.value),description:productDescription.value.trim(),category:shop.category,county:shop.county,status:'pending_payment'});
-      if(error)throw error;productForm.reset();productFeedback.textContent='Private test product saved. Not published or charged.';if(!productList.hidden)await loadShopProducts();
+      const fields={title:productTitle.value.trim(),price:Number(productPrice.value),description:productDescription.value.trim()};
+      const result=editingProduct?await supabase.from('listings').update(fields).eq('id',editingProduct).eq('shop_id',shop.id).eq('user_id',shop.owner_id).eq('status','pending_payment').select('id'):await supabase.from('listings').insert({...fields,shop_id:shop.id,user_id:shop.owner_id,category:shop.category,county:shop.county,status:'pending_payment'}).select('id');
+      const error=result.error||(!result.data?.length?new Error('No product saved'):null);
+      if(error)throw error;editingProduct=null;saveProduct.textContent='Save private test product';productForm.reset();productFeedback.textContent='Private test product saved. Not published or charged.';if(!productList.hidden)await loadShopProducts();
     }catch{productFeedback.textContent='Could not save product. Check membership and try again.';}finally{saveProduct.disabled=false;}};
 
     action('Edit storefront',()=>{shopForm.hidden=false;shopForm.scrollIntoView({behavior:'smooth'});});
