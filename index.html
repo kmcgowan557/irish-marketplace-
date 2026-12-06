@@ -1065,7 +1065,7 @@ body{background:#f5f7f5}
     const membership=shopNode('section','',shopDashboard);
     membership.style.cssText='margin:18px 0;padding:16px;border:1px solid #ccd9d0;border-radius:12px;background:#f5f7f5';
     shopNode('h3','Founding Shop Membership — test checkout',membership);
-    shopNode('p','30 days free, then €9.99 per month or €99 per year. No real payment in test mode. Membership activation is not yet connected.',membership);
+    shopNode('p','30 days free, then €9.99 per month or €99 per year. No real payment in test mode.',membership);
     const plans=shopNode('div','',membership);plans.className='storefront-products';
     const feedback=shopNode('p','',membership);feedback.setAttribute('role','status');
     const buttons=[];
@@ -1084,7 +1084,33 @@ body{background:#f5f7f5}
       };
     }
     const result=new URLSearchParams(location.search).get('membership');
-    if(result==='test-success')feedback.textContent='Returned from test checkout. Membership activation is not yet connected.';
+    if(result==='test-success')feedback.textContent='Returned from test checkout. Checking membership…';
+    buttons.forEach(b=>b.disabled=true);
+    const membershipStatus=shopNode('p','Checking membership status…',membership);
+    membershipStatus.setAttribute('role','status');
+    async function refreshMembership(){
+      try{
+        const {data,error}=await supabase.from('business_subscriptions').select('status,trial_end,cancel_at').eq('shop_id',shop.id).eq('livemode',false);
+        if(error)throw error;
+        if(!membership.isConnected||currentUser?.id!==shop.owner_id)return;
+        const now=Date.now();
+        const active=(data||[]).find(s=>(s.status==='active'||(s.status==='trialing'&&Date.parse(s.trial_end)>now))&&(!s.cancel_at||Date.parse(s.cancel_at)>now));
+        if(active){
+          membershipStatus.textContent=active.status==='trialing'?'Test free trial active — ends '+new Date(active.trial_end).toLocaleDateString('en-IE'):'Test membership active';
+          feedback.textContent='Test membership verified. No real payment has been taken.';
+          buttons.forEach(b=>b.disabled=true);
+        }else{
+          membershipStatus.textContent='No active test membership found.';
+          if(result==='test-success')feedback.textContent='Membership confirmation may still be processing. Refresh membership status before trying again.';
+          buttons.forEach(b=>b.disabled=result==='test-success');
+        }
+      }catch{
+        membershipStatus.textContent='Unable to verify membership. Please refresh membership status.';
+        buttons.forEach(b=>b.disabled=true);
+      }
+    }
+    const refresh=shopNode('button','Refresh membership status',membership);refresh.type='button';refresh.onclick=refreshMembership;
+    refreshMembership();
     if(result==='test-cancel')feedback.textContent='Test checkout cancelled.';
 
   }
