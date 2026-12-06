@@ -1220,7 +1220,7 @@ body{background:#f5f7f5}
         shopNode('h3','Products from this shop',body);
         const products=shopNode('div','Loading products…',body);products.className='storefront-products';
         const {data:items,error:productError}=await supabase.from('listings')
-          .select('id,title,price,description,photo_url').eq('user_id',shop.owner_id)
+          .select('id,title,price,description,photo_url').eq('shop_id',shop.id).eq('user_id',shop.owner_id)
           .eq('status','active').eq('moderation_hidden',false).order('created_at',{ascending:false}).limit(100);
         products.replaceChildren();
         if(productError){shopNode('p','Products could not be loaded. Please try again later.',products);}
