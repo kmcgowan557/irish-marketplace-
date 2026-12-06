@@ -1062,7 +1062,20 @@ body{background:#f5f7f5}
     action('My active products',()=>{$('clearSearch').click();$('showMode').value='mine';renderListings();$('listings').scrollIntoView({behavior:'smooth'});});
     const addProduct=shopNode('button','Add product',grid);addProduct.type='button';addProduct.disabled=true;
     addProduct.title='Active membership required';
-    addProduct.onclick=()=>{if(currentUser?.id===shop.owner_id&&!addProduct.disabled)alert('Test membership verified. Business product publishing is not enabled yet.');};
+    const productForm=shopNode('form','',shopDashboard);productForm.hidden=true;
+    shopNode('h3','Add a business product — private test',productForm);
+    function productField(label,type){const wrap=shopNode('label',label,productForm);const el=shopNode(type==='textarea'?'textarea':'input','',wrap);if(type!=='textarea')el.type=type;el.required=true;return el;}
+    const productTitle=productField('Product name','text');productTitle.maxLength=120;
+    const productPrice=productField('Price (€)','number');productPrice.min='0.01';productPrice.step='0.01';
+    const productDescription=productField('Description','textarea');productDescription.maxLength=2000;
+    const saveProduct=shopNode('button','Save private test product',productForm);saveProduct.type='submit';
+    const productFeedback=shopNode('p','',productForm);productFeedback.setAttribute('role','status');
+    addProduct.onclick=()=>{if(currentUser?.id===shop.owner_id&&!addProduct.disabled){productForm.hidden=false;productForm.scrollIntoView({behavior:'smooth'});}};
+    productForm.onsubmit=async e=>{e.preventDefault();if(addProduct.disabled||currentUser?.id!==shop.owner_id)return;saveProduct.disabled=true;productFeedback.textContent='Saving…';try{
+      const {error}=await supabase.from('listings').insert({shop_id:shop.id,user_id:shop.owner_id,title:productTitle.value.trim(),price:Number(productPrice.value),description:productDescription.value.trim(),category:shop.category,county:shop.county,status:'pending_payment'});
+      if(error)throw error;productForm.reset();productFeedback.textContent='Private test product saved. Not published or charged.';
+    }catch{productFeedback.textContent='Could not save product. Check membership and try again.';}finally{saveProduct.disabled=false;}};
+
     action('Edit storefront',()=>{shopForm.hidden=false;shopForm.scrollIntoView({behavior:'smooth'});});
     action('Customer messages',()=>$('messagesToggle').click());
     if(shop.published)action('View my public shop',()=>location.assign(shopLink(shop.slug)));
