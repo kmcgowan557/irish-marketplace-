@@ -1061,10 +1061,13 @@ body{background:#f5f7f5}
     function action(label,fn){const b=shopNode('button',label,grid);b.type='button';b.onclick=()=>{if(currentUser?.id===shop.owner_id)fn();};}
     action('My products',async()=>{productList.hidden=false;await loadShopProducts();productList.scrollIntoView({behavior:'smooth'});});
     const productList=shopNode('section','',shopDashboard);productList.hidden=true;
+    let productLoadVersion=0;
     async function loadShopProducts(){
+      const version=++productLoadVersion;
       productList.replaceChildren();shopNode('h3','My business products',productList);
       const {data,error}=await supabase.from('listings').select('id,title,price,status,description,photo_url').eq('shop_id',shop.id).eq('user_id',shop.owner_id).order('created_at',{ascending:false});
-      if(!productList.isConnected||currentUser?.id!==shop.owner_id)return;
+      if(version!==productLoadVersion||!productList.isConnected||currentUser?.id!==shop.owner_id)return;
+      productList.replaceChildren();shopNode('h3','My business products',productList);
       if(error){shopNode('p','Unable to load products.',productList);return;}
       if(!data?.length)shopNode('p','No products saved yet.',productList);
       for(const p of data||[]){
