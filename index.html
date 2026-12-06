@@ -1110,6 +1110,10 @@ body{background:#f5f7f5}
       }
     }
     const refresh=shopNode('button','Refresh membership status',membership);refresh.type='button';refresh.onclick=refreshMembership;
+    const manage=shopNode('button','Manage Subscription — test',membership);
+    manage.type='button';
+    manage.onclick=()=>{if(currentUser?.id===shop.owner_id)location.assign('https://billing.stripe.com/p/login/test_9B6fZjc5E5s15SQ75fcwg00');};
+    shopNode('p','Stripe will ask you to verify your billing email address.',membership);
     refreshMembership();
     if(result==='test-cancel')feedback.textContent='Test checkout cancelled.';
 
