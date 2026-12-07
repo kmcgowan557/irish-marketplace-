@@ -282,8 +282,8 @@ body{background:#f5f7f5}
     <label for="description">Description</label>
     <textarea id="description" rows="4" maxlength="2000" placeholder="Describe the item and its condition"></textarea>
     <label for="photo">Photo (optional)</label>
-    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-    <p class="small field-hint">Maximum photo size: 5 MB. €2 advert checkout is in test mode. Adverts will not be published through this button until server-side payment verification is connected.</p>
+    <input id="photo" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
+    <p class="small field-hint">Add up to 6 photos, maximum 5 MB each, included in your €2 advert. Test mode: adverts publish after verified test payment.</p>
     <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="advertRulesAgree" style="width:auto;flex:none"> <span>I confirm this advert complies with the <a href="#prohibitedItems">Marketplace Rules</a> and contains no prohibited items.</span></label><button id="publish" type="button">Pay €2 — test checkout</button><button id="showPendingAdverts" type="button" class="secondary">My unpaid adverts / Resume payment</button><div id="pendingAdverts" hidden></div>
   </section>
 
@@ -532,8 +532,9 @@ body{background:#f5f7f5}
     }
 
     $('listings').innerHTML = filtered.map(item => {
-      const photo = item.photo_url
-        ? `<img src="${escapeHtml(item.photo_url)}" alt="${escapeHtml(item.title || 'Advert photo')}" loading="lazy">`
+      const photos=Array.isArray(item.photo_gallery)&&item.photo_gallery.length?item.photo_gallery.slice(0,6):item.photo_url?[item.photo_url]:[];
+      const photo = photos.length
+        ? `<img src="${escapeHtml(photos[0])}" alt="${escapeHtml(item.title || 'Advert photo')}" loading="lazy">`
         : '<div class="no-photo">No photo added</div>';
       const price = Number(item.price);
       const formattedPrice = Number.isFinite(price)
@@ -542,6 +543,7 @@ body{background:#f5f7f5}
       const saved = favouriteIds.has(String(item.id ?? ''));
       return `<article class="listing">
         ${photo}
+        ${photos.length>1?`<div style="display:flex;gap:6px;align-items:center;padding:8px"><button type="button" data-photo-step="-1" aria-label="Previous photo">‹</button><span data-photo-count>1 / ${photos.length}</span><button type="button" data-photo-step="1" aria-label="Next photo">›</button></div>`:""}
         <div class="body">
           <div class="price">${formattedPrice}</div>
           <strong>${escapeHtml(item.title || 'Untitled advert')}</strong>
@@ -558,6 +560,12 @@ body{background:#f5f7f5}
       </article>`;
     }).join('');
 
+    $('listings').querySelectorAll('article.listing').forEach((card,i)=>{
+      const item=filtered[i], photos=item.photo_gallery;
+      if(!Array.isArray(photos)||photos.length<2)return;
+      let index=0;const count=Math.min(photos.length,6);
+      card.querySelectorAll('[data-photo-step]').forEach(b=>b.onclick=()=>{index=(index+Number(b.dataset.photoStep)+count)%count;card.querySelector('img').src=photos[index];card.querySelector('[data-photo-count]').textContent=(index+1)+' / '+count;});
+    });
     $('listings').querySelectorAll('[data-buy]').forEach(button => {
       button.addEventListener('click', () => openPurchase(button.dataset.buy));
     });
@@ -982,33 +990,33 @@ body{background:#f5f7f5}
     const priceText = $('price').value.trim();
     const price = Number(priceText);
     const description = $('description').value.trim();
-    const file = $('photo').files[0];
+    const files = Array.from($('photo').files); if(files.length>6)return setStatus('Choose up to 6 photos.','error');
 
     const prohibited=prohibitedAdvert(title,description); if(prohibited)return setStatus(prohibited,'error');
     if (!title) return setStatus('Enter a title for your advert.', 'error');
     if (!priceText || !Number.isFinite(price) || price < 0) return setStatus('Enter a valid price of €0 or more.', 'error');
     if (!$('newCounty').value) return setStatus('Choose the county where the item is located.', 'error');
     if (!$('newSubcategory').value) return setStatus('Choose a hobby category for your advert.', 'error');
-    if (file && !['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
+    if (files.some(file=>!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))) {
       return setStatus('Please choose a JPG, PNG, WEBP or GIF photo.', 'error');
     }
-    if (file && file.size > 5 * 1024 * 1024) return setStatus('Your photo must be smaller than 5 MB.', 'error');
+    if (files.some(file=>file.size > 5 * 1024 * 1024)) return setStatus('Your photo must be smaller than 5 MB.', 'error');
 
     $('publish').disabled = true;
     $('publish').textContent = 'Opening secure checkout...';
     try {
-      let photoUrl=null;
-      if(file){
+      const gallery=[];
+      for(const file of files){
         const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[file.type];
         const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
         const {error:uploadError}=await supabase.storage.from('listing-photos').upload(path,file,{contentType:file.type,upsert:false});
         if(uploadError)throw uploadError;
-        photoUrl=supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
+        gallery.push(supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl);
       }
       const {data:draft,error:draftError}=await supabase.from('listings').insert({
         user_id:currentUser.id,title,price,description,county:$('newCounty').value,
         category:$('newCategory').value+' — '+$('newSubcategory').value,
-        photo_url:photoUrl,status:'pending_payment'
+        photo_url:gallery[0]||null,photo_gallery:gallery,status:'pending_payment'
       }).select('id').single();
       if(draftError||!draft?.id)throw new Error(draftError?.message||'Could not save advert.');
       const { data, error } = await supabase.functions.invoke('create-advert-checkout', { body: {listing_id:draft.id} });
