@@ -541,7 +541,7 @@ body{background:#f5f7f5}
         ? new Intl.NumberFormat('en-IE', {style:'currency', currency:'EUR'}).format(price)
         : 'Price not available';
       const saved = favouriteIds.has(String(item.id ?? ''));
-      return `<article class="listing">
+      return `<article class="listing" id="advert-${escapeHtml(String(item.id))}">
         ${photo}
         ${photos.length>1?`<div style="display:flex;gap:6px;align-items:center;padding:8px"><button type="button" data-photo-step="-1" aria-label="Previous photo">‹</button><span data-photo-count>1 / ${photos.length}</span><button type="button" data-photo-step="1" aria-label="Next photo">›</button></div>`:""}
         <div class="body">
@@ -645,6 +645,12 @@ body{background:#f5f7f5}
 
     allListings = data || [];
     renderListings();
+    const target=new URLSearchParams(location.search).get('advert');
+    if(target&&/^\d+$/.test(target)){
+      const card=document.getElementById('advert-'+target);
+      if(card){card.style.outline='3px solid #16674b';requestAnimationFrame(()=>card.scrollIntoView({block:'center'}));}
+      else setStatus('This advert is no longer available.','error');
+    }
     return true;
   }
 
