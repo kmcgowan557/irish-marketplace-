@@ -972,7 +972,21 @@ body{background:#f5f7f5}
     $('publish').disabled = true;
     $('publish').textContent = 'Opening secure checkout...';
     try {
-      const { data, error } = await supabase.functions.invoke('create-advert-checkout', { body: {} });
+      let photoUrl=null;
+      if(file){
+        const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[file.type];
+        const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+        const {error:uploadError}=await supabase.storage.from('listing-photos').upload(path,file,{contentType:file.type,upsert:false});
+        if(uploadError)throw uploadError;
+        photoUrl=supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
+      }
+      const {data:draft,error:draftError}=await supabase.from('listings').insert({
+        user_id:currentUser.id,title,price,description,county:$('newCounty').value,
+        category:$('newCategory').value+' — '+$('newSubcategory').value,
+        photo_url:photoUrl,status:'pending_payment'
+      }).select('id').single();
+      if(draftError||!draft?.id)throw new Error(draftError?.message||'Could not save advert.');
+      const { data, error } = await supabase.functions.invoke('create-advert-checkout', { body: {listing_id:draft.id} });
       if (error) {
         let detail = error.message;
         try { const response = await error.context.json(); detail = response.error || detail; } catch {}
@@ -1049,8 +1063,8 @@ body{background:#f5f7f5}
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     initialise();
     const payment = new URLSearchParams(location.search).get('payment');
-    if (payment === 'success') setStatus('Returned from checkout. No advert has been published; server-side payment verification is not connected yet.', 'success');
-    if (payment === 'cancelled') setStatus('Checkout cancelled. No advert was published.', 'error');
+    if (payment === 'success') setStatus('Returned from checkout. Your advert will appear after Stripe verifies the payment. Refresh the listings shortly to check.', 'success');
+    if (payment === 'cancelled') setStatus('Checkout cancelled. Your unpaid advert remains unpublished.', 'error');
   }
 
   window.addEventListener('beforeunload', () => {
