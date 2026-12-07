@@ -1462,5 +1462,21 @@ $('eventClear').onclick=clearEventFilters;
 for(const id of ['eventSearch','eventCounty','eventCategory'])$(id).addEventListener('input',renderEvents);
 supabase.auth.onAuthStateChange(()=>{ef.hidden=true;eventEditId=null;});
 </script>
+<section id="mhsAnalyticsNotice" hidden aria-label="Analytics cookie preferences" style="position:fixed;bottom:0;left:0;right:0;z-index:10000;background:#fff;color:#18231f;padding:16px;box-shadow:0 -2px 12px #0003"><strong>Optional analytics cookies</strong><p>With your permission, Google Analytics helps us understand visits to MyHobbySpace. Google receives usage and device information. You can decline and still use the website, or change your choice anytime.</p><button type="button" id="mhsAnalyticsYes">Accept analytics</button> <button type="button" id="mhsAnalyticsNo" style="background:#123d2c;color:white">Reject analytics</button> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a></section>
+<div style="padding:12px;text-align:center"><button type="button" id="mhsAnalyticsSettings" class="secondary">Analytics cookie settings</button></div>
+<script>
+(function(){
+const id='G-V2DC8H2JRT', key='mhs_analytics_choice_v1', notice=document.getElementById('mhsAnalyticsNotice');
+let started=false;
+function read(){try{return localStorage.getItem(key)}catch(e){return null}}
+function save(v){try{localStorage.setItem(key,v)}catch(e){}}
+function start(){if(started)return;started=true;window['ga-disable-'+id]=false;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});gtag('event','page_view',{page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:'',page_title:'MyHobbySpace'});const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);}
+function stop(){window['ga-disable-'+id]=true;for(const c of document.cookie.split(';')){const n=c.split('=')[0].trim();if(/^_ga(?:_|$)/.test(n)){for(const d of ['', ';domain='+location.hostname,';domain=.myhobbyspace.ie'])document.cookie=n+'=;Max-Age=0;path=/'+d;}}}
+document.getElementById('mhsAnalyticsYes').onclick=function(){save('yes');notice.hidden=true;if(started)window['ga-disable-'+id]=false;else start();};
+document.getElementById('mhsAnalyticsNo').onclick=function(){save('no');stop();notice.hidden=true;};
+document.getElementById('mhsAnalyticsSettings').onclick=function(){notice.hidden=false;};
+if(read()==='yes')start();else{stop();if(read()!=='no')notice.hidden=false;}
+})();
+</script>
 </body>
 </html>
