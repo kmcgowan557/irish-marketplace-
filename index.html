@@ -186,8 +186,8 @@ body{background:#f5f7f5}
         <label for="category">Category</label>
         <select id="category">
           <option value="">All categories</option>
-          <option>Electronics</option><option>Home &amp; Garden</option><option>Clothing</option>
-          <option>Motors</option><option>Sports &amp; Leisure</option><option>Metal Detecting</option><option>Other</option>
+          <option>Electronics</option><option>Home &amp; Garden</option>
+          <option>Sports &amp; Leisure</option><option>Metal Detecting</option><option>Other</option>
         </select>
       </div>
       <div id="searchSubcategoryWrap" class="hidden">
@@ -264,8 +264,8 @@ body{background:#f5f7f5}
       <div>
         <label for="newCategory">Category</label>
         <select id="newCategory">
-          <option>Electronics</option><option>Home &amp; Garden</option><option>Clothing</option>
-          <option>Motors</option><option>Sports &amp; Leisure</option><option>Other</option>
+          <option>Electronics</option><option>Home &amp; Garden</option>
+          <option>Sports &amp; Leisure</option><option>Other</option>
         </select>
       </div>
       <div>
@@ -356,7 +356,7 @@ body{background:#f5f7f5}
   </dialog>
 </main>
 
-<section id="adminArea" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border-radius:12px"><button id="adminOpen" type="button">🛡 Admin Dashboard</button><div id="adminPanel" hidden><h2>Reported adverts</h2><p id="adminStatus" role="status"></p><div id="adminReports"></div></div></section><section id="prohibitedItems" style="max-width:1100px;margin:20px auto;padding:20px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><h2 style="color:#123d2c">Marketplace rules</h2><p>MyHobbySpace is a family-friendly marketplace for hobby equipment, accessories and collectibles.</p><details><summary>Prohibited items — read before advertising</summary><p>No full-size motor vehicles (including cars, vans and motorcycles), weapons, firearms, ammunition, live animals, alcoholic drinks, illegal drugs, tobacco, stolen or counterfeit goods, or adult products. These rules apply to listings, wanted adverts and business shops.</p><p>Model vehicles, aquarium equipment and ordinary pet accessories are welcome. Listings that breach these rules may be removed.</p></details></section><footer>MyHobbySpace · Irish hobby marketplace · Early development version</footer>
+<section id="adminArea" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border-radius:12px"><button id="adminOpen" type="button">🛡 Admin Dashboard</button><div id="adminPanel" hidden><h2>Reported adverts</h2><p id="adminStatus" role="status"></p><div id="adminReports"></div></div></section><section id="prohibitedItems" style="max-width:1100px;margin:20px auto;padding:20px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><h2 style="color:#123d2c">Marketplace rules</h2><p>MyHobbySpace is a family-friendly marketplace for hobby equipment, accessories and collectibles.</p><details><summary>Prohibited items — read before advertising</summary><p>No everyday clothing or fashion (sportswear and hobby-specific clothing are allowed), full-size motor vehicles (including cars, vans and motorcycles), weapons, firearms, ammunition, live animals, alcoholic drinks, illegal drugs, tobacco, stolen or counterfeit goods, or adult products. These rules apply to listings, wanted adverts and business shops.</p><p>Model vehicles, aquarium equipment and ordinary pet accessories are welcome. Listings that breach these rules may be removed.</p></details></section><footer>MyHobbySpace · Irish hobby marketplace · Early development version</footer>
 
 <script type="module">
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -470,14 +470,12 @@ body{background:#f5f7f5}
       'Fishing — Rods','Fishing — Reels','Fishing — Tackle','Fishing — Bait & Lures','Fishing — Clothing & Accessories','Fishing — Other Equipment',
       'Golf — Clubs','Golf — Balls','Golf — Bags & Trolleys','Golf — Shoes & Clothing','Golf — Accessories',
       'Darts','Pool','Snooker','Boxing','Horse Racing','Horse Riding','Athletics','Swimming','Rowing','Basketball','Tennis','Badminton',
-      'Cricket','Hockey','Motorsport','Cycling — Bikes','Cycling — Parts & Accessories','Cycling — Clothing & Safety',
+      'Cricket','Hockey','Sportswear & Sports Footwear','Motorsport','Cycling — Bikes','Cycling — Parts & Accessories','Cycling — Clothing & Safety',
       'Camping & Outdoors','Hiking','Kayaking','Sailing','Surfing','Gym & Fitness','Other Sports & Leisure'
     ],
     'Metal Detecting': ['Metal Detectors','Search Coils','Pinpointers','Digging Tools','Finds & Collectables','Detector Accessories','Other Metal Detecting'],
     'Electronics': ['Cameras & Photography','Gaming','Computers & Accessories','Audio & Music','Other Electronics'],
     'Home & Garden': ['Garden Tools','Plants & Pots','Lawn & Garden Equipment','Homeware','Other Home & Garden'],
-    'Clothing': ['Men’s Clothing','Women’s Clothing','Children’s Clothing','Shoes & Accessories'],
-    'Motors': ['Cars & Parts','Motorbikes & Parts','Bicycles & Parts','Other Motors'],
     'Other': ['Model Making & Trains','Coins & Stamps','Collectables','Crafts & DIY','Other']
   };
 
