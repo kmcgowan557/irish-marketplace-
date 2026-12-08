@@ -118,7 +118,7 @@ body{background:#f5f7f5}
     <button id="messagesToggle" class="secondary hidden" type="button">Messages</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
-<nav class="mhs-nav" aria-label="Hobby navigation"><button id="headerPlaceAdvert" type="button" style="grid-column:1/-1;background:#f58220;color:#18231f;border:1px solid #f58220">+ Place an advert</button><button id="shopBrowse" type="button" class="secondary">Browse Hobby Shops</button>
+<nav class="mhs-nav" aria-label="Hobby navigation"><button id="headerPlaceAdvert" type="button" style="grid-column:1/-1;background:#f58220;color:#18231f;border:1px solid #f58220">+ Place an advert</button><button id="headerBrowseAdverts" type="button" class="secondary" style="grid-column:1/-1;border:1px solid #f58220">Browse adverts</button><button id="shopBrowse" type="button" class="secondary">Browse Hobby Shops</button>
 <button id="clubsBrowse" type="button" class="secondary">Hobby Clubs</button><button id="eventsBrowse" type="button" class="secondary" style="grid-column:1/-1;border:1px solid #f58220;background:#123d2c;color:white">Hobby Events</button></nav></header>
 <section id="eventsSection" class="card" hidden>
 <h2>Hobby Events Calendar</h2><p>Discover upcoming competitions, exhibitions and club meetups across Ireland.</p>
@@ -801,6 +801,9 @@ body{background:#f5f7f5}
     if (!$('authPanel').classList.contains('hidden')) $('email').focus();
   });
 
+  $('headerBrowseAdverts').addEventListener('click', () => {
+    $('latestHeading').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+  });
   $('headerPlaceAdvert').addEventListener('click', () => {
     if (!currentUser) {
       $('authPanel').classList.remove('hidden');
