@@ -140,7 +140,7 @@ body{background:#f5f7f5}
 <section id="clubsSection" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border-radius:12px"><h2>Hobby Clubs &amp; Communities</h2><p>Find your people. Discover hobby clubs across Ireland.</p><button id="clubRegister" type="button">Register / Manage your club — FREE</button><form id="clubForm" hidden><h3>Your club profile</h3><label>Club name<input name="name" required maxlength="120"></label><label>Hobby<select name="category" required><option>Fishing</option><option>Gardening</option><option>Photography</option><option>Golf</option><option>Cycling</option><option>Camping</option><option>Arts &amp; Crafts</option><option>Model Making</option><option>Collecting</option><option>Sports &amp; Leisure</option><option>Music</option><option>Gaming</option><option>Metal Detecting</option><option>Other</option></select></label><label>County<select name="county" required><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select></label><label>About your club<textarea name="description" required maxlength="3000"></textarea></label><label>Public website or social page<input name="website" type="url" maxlength="500"></label><p>Your club profile will be public. Only include information you want to share.</p><button type="submit">Save free club profile</button><button type="button" id="clubNew">New club</button></form><p id="clubStatus" role="status"></p><label>Search clubs<input id="clubSearch" type="search" placeholder="Club name or hobby"></label><label>Hobby<select id="clubCategory"><option value="">All hobbies</option><option>Fishing</option><option>Gardening</option><option>Photography</option><option>Golf</option><option>Cycling</option><option>Camping</option><option>Arts &amp; Crafts</option><option>Model Making</option><option>Collecting</option><option>Sports &amp; Leisure</option><option>Music</option><option>Gaming</option><option>Metal Detecting</option><option>Other</option></select></label><label>County<select id="clubCounty"><option value="">All counties</option><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select></label><div id="clubResults"></div></section>
 <section id="businessShops" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border:1px solid #ddd;border-radius:12px">
 <h2>Irish Hobby Shops</h2><p>Discover independent hobby retailers across Ireland.</p>
-<button type="button" id="shopRegister">Register / Manage Your Business</button>
+<button type="button" id="shopRegister">Register / Manage Your Business — 3 months free for first 20</button>
 <p id="shopStatus" role="status"></p><div id="shopDashboard" hidden></div>
 <form id="shopForm" hidden>
 <h3>Your business page</h3>
@@ -1206,70 +1206,12 @@ body{background:#f5f7f5}
     action('Close dashboard',()=>{shopDashboard.hidden=true;shopForm.hidden=true;});
     const membership=shopNode('section','',shopDashboard);
     membership.style.cssText='margin:18px 0;padding:16px;border:1px solid #ccd9d0;border-radius:12px;background:#f5f7f5';
-    shopNode('h3','Founding Shop Membership — test checkout',membership);
-    shopNode('p','30 days free, then €9.99 per month or €99 per year. No real payment in test mode.',membership);
-    const plans=shopNode('div','',membership);plans.className='storefront-products';
+    shopNode('h3','Founding Shop Membership — launch offer',membership);
+    shopNode('p','First 20 hobby shops: three months free. No card required. Product publishing is not yet available. Paid memberships will be available later.',membership);
+    const claim=shopNode('button','Claim your 3 months FREE',membership);claim.type='button';
     const feedback=shopNode('p','',membership);feedback.setAttribute('role','status');
-    const buttons=[];
-    for(const [plan,label] of [['monthly','€9.99 monthly — test trial'],['annual','€99 yearly — test trial']]){
-      const b=shopNode('button',label,plans);b.type='button';buttons.push(b);
-      b.onclick=async()=>{
-        if(currentUser?.id!==shop.owner_id)return;
-        buttons.forEach(x=>x.disabled=true);feedback.textContent='Opening secure test checkout…';
-        try{
-          const {data,error}=await supabase.functions.invoke('create-business-checkout',{body:{plan}});
-          if(error||!data?.url)throw new Error('Checkout unavailable');
-          const url=new URL(data.url);
-          if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw new Error('Invalid checkout link');
-          location.assign(url.href);
-        }catch{feedback.textContent='Could not open test checkout. Please try again.';buttons.forEach(x=>x.disabled=false);}
-      };
-    }
-    const result=new URLSearchParams(location.search).get('membership');
-    if(result==='test-success')feedback.textContent='Returned from test checkout. Checking membership…';
-    buttons.forEach(b=>b.disabled=true);
-    const membershipStatus=shopNode('p','Checking membership status…',membership);
-    membershipStatus.setAttribute('role','status');
-    async function refreshMembership(){
-      addProduct.disabled=true;
-      try{
-        const {data,error}=await supabase.from('business_subscriptions').select('status,trial_end,cancel_at').eq('shop_id',shop.id).eq('livemode',false);
-        if(error)throw error;
-        if(!membership.isConnected||currentUser?.id!==shop.owner_id)return;
-        const now=Date.now();
-        const active=(data||[]).find(s=>(s.status==='active'||(s.status==='trialing'&&Date.parse(s.trial_end)>now))&&(!s.cancel_at||Date.parse(s.cancel_at)>now));
-        const overdue=!active&&(data||[]).some(s=>['past_due','unpaid'].includes(s.status));
-        membershipStatus.style.color=overdue?'#b91c1c':'';
-        membershipStatus.style.fontWeight=overdue?'700':'';
-        feedback.style.color=overdue?'#b91c1c':'';
-        addProduct.disabled=!active;
-        addProduct.title=active?'Test membership verified — publishing coming soon':'Active membership required';
-        if(active){
-          membershipStatus.textContent=active.status==='trialing'?'Test free trial active — ends '+new Date(active.trial_end).toLocaleDateString('en-IE'):'Test membership active';
-          feedback.textContent='Test membership verified. No real payment has been taken.';
-          buttons.forEach(b=>b.disabled=true);
-        }else if((data||[]).some(s=>['past_due','unpaid'].includes(s.status))){
-          membershipStatus.textContent='Payment failed — membership inactive.';
-          feedback.textContent='Please use Manage Subscription to update your payment details and restore your membership.';
-          buttons.forEach(b=>b.disabled=true);
-        }else{
-          membershipStatus.textContent='No active test membership found.';
-          if(result==='test-success')feedback.textContent='Membership confirmation may still be processing. Refresh membership status before trying again.';
-          buttons.forEach(b=>b.disabled=result==='test-success');
-        }
-      }catch{
-        membershipStatus.style.color='';membershipStatus.style.fontWeight='';feedback.style.color='';
-        membershipStatus.textContent='Unable to verify membership. Please refresh membership status.';
-        buttons.forEach(b=>b.disabled=true);
-      }
-    }
-    const refresh=shopNode('button','Refresh membership status',membership);refresh.type='button';refresh.onclick=refreshMembership;
-    const manage=shopNode('button','Manage Subscription — test',membership);
-    manage.type='button';
-    manage.onclick=()=>{if(currentUser?.id===shop.owner_id)location.assign('https://billing.stripe.com/p/login/test_9B6fZjc5E5s15SQ75fcwg00');};
-    shopNode('p','Stripe will ask you to verify your billing email address.',membership);
-    refreshMembership();
-    if(result==='test-cancel')feedback.textContent='Test checkout cancelled.';
+    claim.onclick=async()=>{if(currentUser?.id!==shop.owner_id)return;claim.disabled=true;try{const {data,error}=await supabase.rpc('claim_launch_shop');if(error)throw error;if(!data){feedback.textContent='All free shop memberships have been claimed, or this account has already used its offer.';return;}const expiry=new Date(data);feedback.textContent=expiry.getTime()>Date.now()?'Your free membership expires on '+expiry.toLocaleDateString('en-IE')+'. Save your storefront as published to make it visible. Product publishing is coming soon.':'Your free membership has expired.';await loadBusinessShops();}catch(e){feedback.textContent=e.message||'Unable to claim membership.';claim.disabled=false;}};
+    addProduct.disabled=true;
 
   }
   const shopFields=['name','slug','county','description','website','contact_email','logo_url','cover_url','category'];
