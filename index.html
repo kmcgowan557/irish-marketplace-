@@ -1291,7 +1291,7 @@ body{background:#f5f7f5}
     }catch(err){shopStatus.textContent='Could not load your business page: '+(err.message||'Please try again.');}
     finally{button.disabled=false;}
   };
-  document.getElementById('shopRegisterNew').onclick=()=>document.getElementById('shopRegister').click();
+  document.getElementById('shopRegisterNew').onclick=async()=>{const b=document.getElementById('shopRegisterNew');b.disabled=true;try{const {data:{user},error}=await supabase.auth.getUser();if(error||!user){alert('Please create an account or sign in to register your hobby shop.');$('authPanel').classList.remove('hidden');$('authPanel').scrollIntoView({behavior:'smooth'});return;}const {data:existing,error:lookupError}=await supabase.from('business_shops').select('id').eq('owner_id',user.id).maybeSingle();if(lookupError)throw lookupError;if(existing){alert('You already have a registered hobby shop. Use Manage My Hobby Shop to manage your business.');return;}document.getElementById('shopRegister').click();}catch(e){alert(e.message||'Unable to open registration.');}finally{b.disabled=false;}};
   shopForm.onsubmit=async(e)=>{
     e.preventDefault();const button=shopForm.querySelector('button[type=submit]');button.disabled=true;
     try{const {data:{user}}=await supabase.auth.getUser();if(!user)throw Error('Please sign in again.');
