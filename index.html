@@ -289,7 +289,7 @@ body{background:#f5f7f5}
     <label for="photo">Photo (optional)</label>
     <input id="photo" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
     <p class="small field-hint">Add up to 6 photos, maximum 15 MB each, included in your €2 advert. Adverts publish after verified payment.</p>
-    <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="advertRulesAgree" style="width:auto;flex:none"> <span>I confirm this advert complies with the <a href="#prohibitedItems">Marketplace Rules</a> and contains no prohibited items.</span></label><button id="publish" type="button">Pay €2 — test checkout</button><button id="showPendingAdverts" type="button" class="secondary">My unpaid adverts / Resume payment</button><div id="pendingAdverts" hidden></div>
+    <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="advertRulesAgree" style="width:auto;flex:none"> <span>I confirm this advert complies with the <a href="#prohibitedItems">Marketplace Rules</a> and contains no prohibited items.</span></label><button id="publish" type="button">Publish advert — free launch offer or €2</button><button id="showPendingAdverts" type="button" class="secondary">My unpaid adverts / Resume payment</button><div id="pendingAdverts" hidden></div>
   </section>
 
   <section id="messagesPanel" class="panel hidden" aria-labelledby="messagesHeading">
@@ -1047,6 +1047,8 @@ body{background:#f5f7f5}
         photo_url:gallery[0]||null,photo_gallery:gallery,status:'pending_payment'
       }).select('id').single();
       if(draftError||!draft?.id)throw new Error(draftError?.message||'Could not save advert.');
+      const promo=await supabase.rpc('claim_launch_advert',{p_listing:draft.id}); if(promo.error)throw promo.error; if(promo.data===true){alert('Your free launch advert has been published!');location.assign(location.pathname);return;}
+      if(!confirm('The free launch offer is fully claimed. Continue to the €2 checkout?'))return;
       const { data, error } = await supabase.functions.invoke('create-advert-checkout', { body: {listing_id:draft.id} });
       if (error) {
         let detail = error.message;
@@ -1061,7 +1063,7 @@ body{background:#f5f7f5}
       setStatus(error.message || 'Could not open checkout. Please try again.', 'error');
     } finally {
       $('publish').disabled = false;
-      $('publish').textContent = 'Pay €2 — test checkout';
+      $('publish').textContent = 'Publish advert — free launch offer or €2';
     }
   });
 
