@@ -288,7 +288,7 @@ body{background:#f5f7f5}
     <textarea id="description" rows="4" maxlength="2000" placeholder="Describe the item and its condition"></textarea>
     <label for="photo">Photo (optional)</label>
     <input id="photo" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
-    <p class="small field-hint">Add up to 6 photos, maximum 5 MB each, included in your €2 advert. Test mode: adverts publish after verified test payment.</p>
+    <p class="small field-hint">Add up to 6 photos, maximum 15 MB each, included in your €2 advert. Adverts publish after verified payment.</p>
     <label style="display:flex;align-items:flex-start;gap:8px;margin:12px 0"><input type="checkbox" id="advertRulesAgree" style="width:auto;flex:none"> <span>I confirm this advert complies with the <a href="#prohibitedItems">Marketplace Rules</a> and contains no prohibited items.</span></label><button id="publish" type="button">Pay €2 — test checkout</button><button id="showPendingAdverts" type="button" class="secondary">My unpaid adverts / Resume payment</button><div id="pendingAdverts" hidden></div>
   </section>
 
@@ -1028,7 +1028,7 @@ body{background:#f5f7f5}
     if (files.some(file=>!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))) {
       return setStatus('Please choose a JPG, PNG, WEBP or GIF photo.', 'error');
     }
-    if (files.some(file=>file.size > 5 * 1024 * 1024)) return setStatus('Your photo must be smaller than 5 MB.', 'error');
+    if (files.some(file=>file.size > 15 * 1024 * 1024)) return setStatus('Each photo must be 15 MB or smaller.', 'error');
 
     $('publish').disabled = true;
     $('publish').textContent = 'Opening secure checkout...';
