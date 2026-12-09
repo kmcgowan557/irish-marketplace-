@@ -114,7 +114,8 @@ body{background:#f5f7f5}
     <p>Buy, sell and discover everything connected to the hobbies you love</p>
   </div>
   <div class="row" style="flex:0 1 auto">
-    <button id="loginToggle" class="secondary" type="button">Sign in / Register</button>
+    <button id="loginToggle" class="secondary" type="button" style="background:transparent;color:white;border:1px solid white">Sign in</button>
+    <button id="registerToggle" type="button" style="background:#f58220;color:#18231f">Register</button>
     <button id="messagesToggle" class="secondary hidden" type="button">Messages</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
@@ -448,6 +449,7 @@ body{background:#f5f7f5}
   function updateAccountUI() {
     $('authPanel').classList.toggle('hidden', !!currentUser);
     $('loginToggle').classList.toggle('hidden', !!currentUser);
+    $('registerToggle').classList.toggle('hidden', !!currentUser);
     $('logout').classList.toggle('hidden', !currentUser);
     $('createPanel').classList.toggle('hidden', !currentUser);
     $('showCreate').classList.toggle('hidden', !currentUser);
@@ -796,10 +798,15 @@ body{background:#f5f7f5}
     }
   }
 
-  $('loginToggle').addEventListener('click', () => {
-    $('authPanel').classList.toggle('hidden');
-    if (!$('authPanel').classList.contains('hidden')) $('email').focus();
-  });
+  function openAccount(mode) {
+    $('authPanel').classList.remove('hidden');
+    $('accountHeading').textContent = mode === 'register' ? 'Create your account' : 'Sign in to your account';
+    $('password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+    $('authPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    $('email').focus({preventScroll:true});
+  }
+  $('loginToggle').addEventListener('click', () => openAccount('signin'));
+  $('registerToggle').addEventListener('click', () => openAccount('register'));
 
   $('headerBrowseAdverts').addEventListener('click', () => {
     $('latestHeading').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
