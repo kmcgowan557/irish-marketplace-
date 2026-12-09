@@ -556,7 +556,7 @@ body{background:#f5f7f5}
           <strong>${escapeHtml(item.title || 'Untitled advert')}</strong>
           <p class="muted">${escapeHtml(item.county || 'County not specified')} · ${escapeHtml(item.category || 'Other')}</p>
           <p>${escapeHtml(item.description || '')}</p>
-          ${Number.isFinite(price) && price > 0 && item.user_id && item.user_id !== currentUser?.id ? `<button type="button" class="buy-now" data-buy="${escapeHtml(String(item.id))}">Buy Now</button>` : ''}
+          ${Number.isFinite(price) && price > 0 && item.user_id && item.user_id !== currentUser?.id ? `<button type="button" class="buy-now" data-buy="${escapeHtml(String(item.id))}">Buy Now</button><button type="button" class="secondary" style="border:1px solid #f58220;margin-top:6px" data-offer="${escapeHtml(String(item.id))}">Make an Offer</button>` : ''}
           <div class="listing-actions">
             <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
               ${saved ? '♥ Saved' : '♡ Save advert'}
@@ -572,6 +572,25 @@ body{background:#f5f7f5}
       if(!Array.isArray(photos)||photos.length<2)return;
       let index=0;const count=Math.min(photos.length,6);
       card.querySelectorAll('[data-photo-step]').forEach(b=>b.onclick=()=>{index=(index+Number(b.dataset.photoStep)+count)%count;card.querySelector('img').src=photos[index];card.querySelector('[data-photo-count]').textContent=(index+1)+' / '+count;});
+    });
+    $('listings').querySelectorAll('[data-offer]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (!currentUser) {
+          $('authPanel').classList.remove('hidden');
+          $('authPanel').scrollIntoView({behavior:'smooth',block:'start'});
+          return setStatus('Please sign in to make an offer.', 'error');
+        }
+        const item=allListings.find(row=>String(row.id)===button.dataset.offer);
+        if(!item||!item.user_id||item.user_id===currentUser.id||!(Number(item.price)>0))return;
+        const raw=prompt('Enter your offer in euros. Asking price: '+euro(Number(item.price))+' (no payment will be taken).');
+        if(raw===null)return;
+        const value=raw.trim().replace(',','.');
+        if(!/^\\d{1,8}(?:\\.\\d{1,2})?$/.test(value)||!(Number(value)>0))return setStatus('Please enter a valid positive euro amount.','error');
+        openThread({listingId:String(item.id),listingTitle:item.title||'Advert',otherUserId:item.user_id});
+        $('messageText').value='Hi, I would like to offer '+euro(Number(value))+' for this item. Would you consider this offer?';
+        $('messageText').focus({preventScroll:true});
+        setStatus('Review your offer and press Send to message the seller. No payment is taken.','success');
+      });
     });
     $('listings').querySelectorAll('[data-buy]').forEach(button => {
       button.addEventListener('click', () => openPurchase(button.dataset.buy));
