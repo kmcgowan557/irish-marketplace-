@@ -574,7 +574,7 @@ body{background:#f5f7f5}
       card.querySelectorAll('[data-photo-step]').forEach(b=>b.onclick=()=>{index=(index+Number(b.dataset.photoStep)+count)%count;card.querySelector('img').src=photos[index];card.querySelector('[data-photo-count]').textContent=(index+1)+' / '+count;});
     });
     $('listings').querySelectorAll('[data-offer]').forEach(button => {
-      button.addEventListener('click', () => {
+      button.addEventListener('click', async () => {
         if (!currentUser) {
           $('authPanel').classList.remove('hidden');
           $('authPanel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -585,11 +585,23 @@ body{background:#f5f7f5}
         const raw=prompt('Enter your offer in euros. Asking price: '+euro(Number(item.price))+' (no payment will be taken).');
         if(raw===null)return;
         const value=raw.trim().replace(',','.');
-        if(!/^\\d{1,8}(?:\\.\\d{1,2})?$/.test(value)||!(Number(value)>0))return setStatus('Please enter a valid positive euro amount.','error');
-        openThread({listingId:String(item.id),listingTitle:item.title||'Advert',otherUserId:item.user_id});
-        $('messageText').value='Hi, I would like to offer '+euro(Number(value))+' for this item. Would you consider this offer?';
-        $('messageText').focus({preventScroll:true});
-        setStatus('Review your offer and press Send to message the seller. No payment is taken.','success');
+        if(!/^[0-9]{1,8}(?:[.][0-9]{1,2})?$/.test(value)||!(Number(value)>0))return alert('Please enter a valid positive euro amount.');
+        const amount=euro(Number(value));
+        if(!confirm('Send your offer of '+amount+' to the seller? No payment will be taken.'))return;
+        button.disabled=true;
+        try {
+          const {error}=await supabase.from('marketplace_messages').insert({
+            listing_id:String(item.id),listing_title:item.title||'Advert',
+            sender_id:currentUser.id,recipient_id:item.user_id,
+            body:'Hi, I would like to offer '+amount+' for this item. Would you consider this offer?'
+          });
+          if(error)throw error;
+          alert('Your offer of '+amount+' has been sent to the seller privately.');
+          setStatus('Offer sent successfully. Check Messages for replies.','success');
+        } catch(error) {
+          alert('Your offer could not be sent. Please try again or contact support.');
+          setStatus('Offer could not be sent: '+error.message,'error');
+        } finally {button.disabled=false;}
       });
     });
     $('listings').querySelectorAll('[data-buy]').forEach(button => {
