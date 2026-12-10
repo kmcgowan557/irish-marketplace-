@@ -1378,7 +1378,17 @@ body{background:#f5f7f5}
     form.onsubmit=async e=>{e.preventDefault();const payload={};for(const k in fields){const v=fields[k].value.trim();payload[k]=['latitude','longitude'].includes(k)?(v?Number(v):null):v||null;}if(payload.website&&!/^https?:\/\//i.test(payload.website)){status.textContent='Use an https:// or http:// website URL.';return;}if(payload.latitude===null&&payload.longitude===null&&!confirm('This entry has no map location and will appear only in the directory. Save anyway?'))return;if((payload.latitude===null)!==(payload.longitude===null)){status.textContent='Enter both coordinates or leave both blank.';return;}save.disabled=true;try{const {error,data}=await (editing?supabase.from('hobby_directory').update(payload).eq('id',editing):supabase.from('hobby_directory').insert(payload)).select('id');if(error||!data?.length)throw error||new Error('Not saved');status.textContent='Directory entry saved.';reset.click();await load();}catch(e){status.textContent=e.message;}finally{save.disabled=false;}};
     await load();
   }
+  async function renderServiceAdmin(){
+    let panel=document.getElementById('serviceAdmin');if(!panel){panel=document.createElement('section');panel.id='serviceAdmin';$('adminPanel').prepend(panel);}panel.replaceChildren();
+    shopNode('h2','Manage Hobby Services',panel);
+    const status=shopNode('p','Loading services…',panel);
+    const {data,error}=await supabase.from('hobby_service_providers').select('id,name,category,county,published').order('name');
+    if(error){status.textContent='Unable to load services.';return;}status.textContent=data.length+' service profiles';
+    for(const row of data){const item=shopNode('div','',panel);shopNode('p',row.name+' · '+row.category+' · '+row.county+' · '+(row.published?'Published':'Unpublished'),item);
+    if(row.published){const hide=shopNode('button','Unpublish',item);hide.type='button';hide.onclick=async()=>{if(!confirm('Unpublish this service?'))return;const {error}=await supabase.rpc('moderate_hobby_service',{provider_id:row.id,hide:true});if(error){status.textContent='Unable to unpublish.';return;}await renderServiceAdmin();};}
+    const del=shopNode('button','Delete profile',item);del.type='button';del.onclick=async()=>{if(!confirm('Permanently delete this service profile?'))return;const {error}=await supabase.from('hobby_service_providers').delete().eq('id',row.id);if(error){status.textContent='Unable to delete.';return;}await renderServiceAdmin();};}}
   $('adminOpen').onclick=async()=>{
+    await renderServiceAdmin();
     await renderDirectoryAdmin();
     $('adminPanel').hidden=false;$('adminReports').replaceChildren();$('adminStatus').textContent='Loading reports…';
     const {data,error}=await supabase.from('advert_reports').select('id,listing_id,reason,created_at,listings(title,description,price,moderation_hidden)').order('created_at',{ascending:false}).limit(100);
