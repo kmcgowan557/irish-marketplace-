@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "MyHobbySpace",
+  "short_name": "MyHobbySpace",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7f5",
+  "theme_color": "#123d2c",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
