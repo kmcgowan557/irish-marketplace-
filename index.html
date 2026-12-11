@@ -1418,6 +1418,25 @@ body{background:#f5f7f5}
     $('adminOpen').click();
     if(typeof loadListings==='function')await loadListings();
   }
+  const shopAdminBox=shopNode('section','',$('adminPanel'));
+  $('adminPanel').prepend(shopAdminBox);
+  const shopAdminButton=shopNode('button','New Shop Registrations',shopAdminBox);shopAdminButton.type='button';
+  const shopAdminResults=shopNode('div','',shopAdminBox);
+  shopAdminButton.onclick=async()=>{
+    shopAdminResults.textContent='Loading registrations…';
+    const {data,error}=await supabase.from('business_shops').select('id,name,county,category,contact_email,created_at,published').order('created_at',{ascending:false}).limit(100);
+    shopAdminResults.replaceChildren();
+    if(error){shopAdminResults.textContent='Unable to load registrations.';return;}
+    const rows=data||[];
+    shopNode('p',rows.length+' most recent registrations (newest first)',shopAdminResults);
+    for(const s of rows){
+      const card=shopNode('article','',shopAdminResults);card.className='storefront-product';
+      shopNode('h3',s.name,card);
+      shopNode('p',[s.county,s.category,s.published?'Published':'Unpublished',new Date(s.created_at).toLocaleString('en-IE')].filter(Boolean).join(' · '),card);
+      if(s.contact_email)shopNode('p',s.contact_email,card);
+    }
+  };
+  supabase.auth.onAuthStateChange(()=>{shopAdminResults.replaceChildren();});
   const memberBox=shopNode('section','',$('adminPanel'));
   const memberButton=shopNode('button','Manage Members',memberBox);memberButton.type='button';
   const memberSearch=shopNode('input','',memberBox);memberSearch.placeholder='Search by email';memberSearch.hidden=true;
