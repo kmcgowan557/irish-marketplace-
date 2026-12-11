@@ -1450,9 +1450,32 @@ body{background:#f5f7f5}
     shopNode('p',rows.length+' most recent registrations (newest first)',shopAdminResults);
     for(const s of rows){
       const card=shopNode('article','',shopAdminResults);card.className='storefront-product';
-      shopNode('h3',s.name,card);
+      const heading=shopNode('h3','',card);
+      const view=shopNode('button',s.name,heading);view.type='button';view.setAttribute('aria-expanded','false');
       shopNode('p',[s.county,s.category,s.published?'Published':'Unpublished',new Date(s.created_at).toLocaleString('en-IE')].filter(Boolean).join(' · '),card);
       if(s.contact_email)shopNode('p',s.contact_email,card);
+      const detail=shopNode('section','',card);detail.hidden=true;
+      view.onclick=async()=>{
+        detail.hidden=!detail.hidden;view.setAttribute('aria-expanded',String(!detail.hidden));if(detail.hidden)return;
+        detail.textContent='Loading shop details…';
+        const {data:shop,error}=await supabase.from('business_shops').select('id,owner_id,name,slug,description,website,logo_url,cover_url,published').eq('id',s.id).single();
+        if(!detail.isConnected||detail.hidden)return;
+        detail.replaceChildren();
+        if(error||!shop){detail.textContent='Unable to load shop details.';return;}
+        for(const [label,raw] of [['Shop logo',shop.logo_url],['Shop banner',shop.cover_url]]){const url=shopSafeUrl(raw);if(url){shopNode('p',label,detail);const img=shopNode('img','',detail);img.src=url;img.alt=label;img.style.cssText='max-width:100%;max-height:180px;object-fit:contain';}}
+        shopNode('p',shop.description||'No description provided.',detail);
+        const website=shopSafeUrl(shop.website);if(website){const a=shopNode('a','Visit business website',detail);a.href=website;a.target='_blank';a.rel='noopener noreferrer';}
+        if(shop.published&&shop.slug){const p=shopNode('p','',detail);const a=shopNode('a','View public shop page',p);a.href=shopLink(shop.slug);a.target='_blank';a.rel='noopener noreferrer';}
+        else shopNode('p','This shop is not publicly visible.',detail);
+        shopNode('h4','Products and adverts',detail);
+        const products=shopNode('div','Loading products…',detail);
+        const {data:items,error:productError}=await supabase.from('listings').select('id,title,price,status,description,photo_url,photo_gallery').eq('shop_id',shop.id).eq('user_id',shop.owner_id).order('created_at',{ascending:false}).limit(100);
+        if(!products.isConnected)return;
+        products.replaceChildren();
+        if(productError){products.textContent='Products could not be loaded.';return;}
+        if(!items?.length){products.textContent='No products visible to this admin account.';return;}
+        for(const item of items){const row=shopNode('article','',products);row.className='storefront-product';shopNode('strong',item.title,row);shopNode('p','€'+Number(item.price).toFixed(2)+' · '+item.status,row);shopNode('p',item.description||'',row);for(const raw of (Array.isArray(item.photo_gallery)&&item.photo_gallery.length?item.photo_gallery:[item.photo_url])){const url=shopSafeUrl(raw);if(url){const img=shopNode('img','',row);img.src=url;img.alt=item.title;img.loading='lazy';img.className='storefront-product-photo';}}}
+      };
     }
   };
   supabase.auth.onAuthStateChange(()=>{shopAdminResults.replaceChildren();shopAdminResults.hidden=true;shopAdminButton.setAttribute('aria-expanded','false');});
