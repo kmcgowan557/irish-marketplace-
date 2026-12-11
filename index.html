@@ -1437,6 +1437,28 @@ body{background:#f5f7f5}
     $('adminOpen').click();
     if(typeof loadListings==='function')await loadListings();
   }
+  const advertAdminBox=shopNode('section','',$('adminPanel'));
+  $('adminPanel').prepend(advertAdminBox);
+  const advertAdminButton=shopNode('button','Manage All Adverts',advertAdminBox);
+  advertAdminButton.type='button';
+  const advertAdminResults=shopNode('div','',advertAdminBox);
+  advertAdminResults.hidden=true;
+  async function loadAdminAdverts(){
+    advertAdminResults.textContent='Loading adverts…';
+    const {data,error}=await supabase.from('listings').select('id,title,price,status,moderation_hidden').order('id',{ascending:false}).limit(100);
+    advertAdminResults.replaceChildren();
+    if(error){advertAdminResults.textContent='Unable to load adverts.';return;}
+    if(!data.length)advertAdminResults.textContent='No adverts.';
+    for(const item of data){
+      const card=shopNode('article','',advertAdminResults);
+      shopNode('h3',item.title,card);
+      shopNode('p','€'+item.price+' · '+(item.moderation_hidden?'Removed':item.status),card);
+      const b=shopNode('button',item.moderation_hidden?'Restore advert':'Delete from public view',card);
+      b.type='button';
+      b.onclick=async()=>{await moderateAdvert(item.id,!item.moderation_hidden);await loadAdminAdverts();};
+    }
+  }
+  advertAdminButton.onclick=async()=>{advertAdminResults.hidden=!advertAdminResults.hidden;if(!advertAdminResults.hidden)await loadAdminAdverts();};
   const shopAdminBox=shopNode('section','',$('adminPanel'));
   $('adminPanel').prepend(shopAdminBox);
   const shopAdminButton=shopNode('button','Shop Subscribers',shopAdminBox);shopAdminButton.type='button';
