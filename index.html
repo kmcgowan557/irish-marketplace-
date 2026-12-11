@@ -1462,7 +1462,7 @@ body{background:#f5f7f5}
     if(error){adminMembers=[];memberResults.textContent='Unable to load members.';return;}
     adminMembers=data||[];memberSearch.hidden=false;renderAdminMembers();
   }
-  memberButton.onclick=loadAdminMembers;memberSearch.oninput=renderAdminMembers;
+  memberButton.onclick=async()=>{if(!memberSearch.hidden){memberSearch.hidden=true;memberResults.replaceChildren();memberButton.textContent='Manage Members';return;}await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.length+')';};memberSearch.oninput=renderAdminMembers;
   supabase.auth.onAuthStateChange(()=>{adminMembers=[];memberResults.replaceChildren();memberSearch.value='';memberSearch.hidden=true;});
   if(supabase){checkAdminAccess();supabase.auth.onAuthStateChange(()=>{setTimeout(checkAdminAccess,0);});}
  
