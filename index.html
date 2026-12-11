@@ -1366,12 +1366,12 @@ body{background:#f5f7f5}
   }
   async function renderDirectoryAdmin(){
     let panel=document.getElementById('directoryAdmin');if(!panel){panel=document.createElement('section');panel.id='directoryAdmin';$('adminPanel').prepend(panel);}panel.replaceChildren();
-    shopNode('h2','Manage Hobby Directory',panel);
-    const form=document.createElement('form');panel.append(form);let editing=null;const fields={};
+    const mapToggle=shopNode('button','Map Management',panel);mapToggle.type='button';mapToggle.setAttribute('aria-expanded','false');const mapContent=shopNode('div','',panel);mapContent.hidden=true;mapToggle.onclick=()=>{mapContent.hidden=!mapContent.hidden;mapToggle.setAttribute('aria-expanded',String(!mapContent.hidden));};
+    const form=document.createElement('form');mapContent.append(form);let editing=null;const fields={};
     const options={category:['Clubs','Fishing tackle shops','Golf shops','Model shops','Bike shops','Sports shops'],county:'Antrim,Armagh,Carlow,Cavan,Clare,Cork,Derry,Donegal,Down,Dublin,Fermanagh,Galway,Kerry,Kildare,Kilkenny,Laois,Leitrim,Limerick,Longford,Louth,Mayo,Meath,Monaghan,Offaly,Roscommon,Sligo,Tipperary,Tyrone,Waterford,Westmeath,Wexford,Wicklow'.split(',')};
     for(const [key,label] of Object.entries({name:'Shop or club name',category:'Category',county:'County',address:'Public address or Eircode',website:'Website or Facebook URL',phone:'Public phone number',latitude:'Latitude (optional)',longitude:'Longitude (optional)'})){const l=document.createElement('label');l.textContent=label;const f=document.createElement(options[key]?'select':'input');if(options[key])for(const v of options[key])f.add(new Option(v,v));else if(key==='website')f.type='url';else if(['latitude','longitude'].includes(key)){f.type='number';f.step='any';}f.required=['name','category','county','address'].includes(key);l.append(f);form.append(l);fields[key]=f;}
     const save=shopNode('button','Add to Hobby Ireland Map',form);save.type='submit';const reset=shopNode('button','Cancel edit',form);reset.type='button';reset.onclick=()=>{editing=null;form.reset();mapBox.hidden=true;if(pin){pin.remove();pin=null;}save.textContent='Add to Hobby Ireland Map';};
-    const status=shopNode('p','',panel),list=shopNode('div','',panel);status.setAttribute('role','status');
+    const status=shopNode('p','',mapContent),list=shopNode('div','',mapContent);status.setAttribute('role','status');
     const locate=shopNode('button','Find map location',form);locate.type='button';const matches=document.createElement('div');form.append(matches);locate.onclick=async()=>{const address=fields.address.value.trim();if(!address){status.textContent='Enter the public shop or club address first.';return;}locate.disabled=true;matches.replaceChildren();status.textContent='Finding public map locations…';try{const u=new URL('https://nominatim.openstreetmap.org/search');u.searchParams.set('q',address+', '+fields.county.value);u.searchParams.set('format','jsonv2');u.searchParams.set('countrycodes','ie,gb');u.searchParams.set('limit','5');const res=await fetch(u);if(!res.ok)throw new Error('Location service unavailable.');const rows=(await res.json()).filter(x=>Number(x.lat)>=51&&Number(x.lat)<=56&&Number(x.lon)>=-11&&Number(x.lon)<=-5);status.textContent=rows.length?'Choose the correct location below. Map data © OpenStreetMap contributors.':'No match. Try a street address and town, or enter coordinates manually.';for(const x of rows){const b=shopNode('button',x.display_name,matches);b.type='button';b.onclick=()=>{fields.latitude.value=x.lat;fields.longitude.value=x.lon;matches.replaceChildren();status.textContent='Coordinates filled. Check the location before saving.';};}}catch(e){status.textContent='Unable to find location. Enter coordinates manually or try again later.';}finally{locate.disabled=false;}};
     const pick=shopNode('button','Choose location on map',form);pick.type='button';const mapBox=document.createElement('div');mapBox.style.cssText='height:340px;width:100%;margin:12px 0';mapBox.hidden=true;form.append(mapBox);let picker,pin;pick.onclick=async()=>{pick.disabled=true;try{if(!window.L){if(!document.querySelector('link[data-directory-map]')){const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.dataset.directoryMap='1';document.head.append(css);}await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});}mapBox.hidden=false;const lat=Number(fields.latitude.value),lng=Number(fields.longitude.value),valid=lat>=51&&lat<=56&&lng>=-11&&lng<=-5;if(!picker){picker=L.map(mapBox);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(picker);picker.on('click',e=>{const {lat,lng}=e.latlng;if(lat<51||lat>56||lng< -11||lng> -5){status.textContent='Choose a location in Ireland.';return;}fields.latitude.value=lat.toFixed(6);fields.longitude.value=lng.toFixed(6);if(pin)pin.setLatLng(e.latlng);else pin=L.marker(e.latlng).addTo(picker);status.textContent='Map location selected. Save to confirm.';});}if(pin){pin.remove();pin=null;}picker.invalidateSize();picker.setView(valid?[lat,lng]:[53.45,-7.8],valid?16:7);if(valid)pin=L.marker([lat,lng]).addTo(picker);status.textContent='Zoom in and tap the exact shop or club location.';mapBox.scrollIntoView({block:'center'});}catch(e){status.textContent='Map unavailable. Try again or enter coordinates manually.';}finally{pick.disabled=false;}};
     async function load(){const {data,error}=await supabase.from('hobby_directory').select('*').order('name');list.replaceChildren();if(error){status.textContent=error.message;return;}for(const item of data){const row=shopNode('article','',list);shopNode('p',item.name+' — '+item.category+' · '+item.county,row);const edit=shopNode('button','Edit',row);edit.type='button';edit.onclick=()=>{editing=item.id;mapBox.hidden=true;if(pin){pin.remove();pin=null;}for(const k in fields)fields[k].value=item[k]??'';save.textContent='Save changes';form.scrollIntoView({behavior:'smooth'});};const del=shopNode('button','Remove',row);del.type='button';del.onclick=async()=>{if(!confirm('Remove '+item.name+' from the directory?'))return;const {error,data}=await supabase.from('hobby_directory').delete().eq('id',item.id).select('id');status.textContent=error?.message||(!data?.length?'Not removed.':'Removed.');await load();};}}
@@ -1420,9 +1420,9 @@ body{background:#f5f7f5}
   }
   const shopAdminBox=shopNode('section','',$('adminPanel'));
   $('adminPanel').prepend(shopAdminBox);
-  const shopAdminButton=shopNode('button','New Shop Registrations',shopAdminBox);shopAdminButton.type='button';
-  const shopAdminResults=shopNode('div','',shopAdminBox);
-  shopAdminButton.onclick=async()=>{
+  const shopAdminButton=shopNode('button','Shop Subscribers',shopAdminBox);shopAdminButton.type='button';
+  const shopAdminResults=shopNode('div','',shopAdminBox);shopAdminResults.hidden=true;shopAdminButton.setAttribute('aria-expanded','false');
+  shopAdminButton.onclick=async()=>{shopAdminResults.hidden=!shopAdminResults.hidden;shopAdminButton.setAttribute('aria-expanded',String(!shopAdminResults.hidden));if(shopAdminResults.hidden)return;
     shopAdminResults.textContent='Loading registrations…';
     const {data,error}=await supabase.from('business_shops').select('id,name,county,category,contact_email,created_at,published').order('created_at',{ascending:false}).limit(100);
     shopAdminResults.replaceChildren();
@@ -1436,11 +1436,11 @@ body{background:#f5f7f5}
       if(s.contact_email)shopNode('p',s.contact_email,card);
     }
   };
-  supabase.auth.onAuthStateChange(()=>{shopAdminResults.replaceChildren();});
+  supabase.auth.onAuthStateChange(()=>{shopAdminResults.replaceChildren();shopAdminResults.hidden=true;shopAdminButton.setAttribute('aria-expanded','false');});
   const memberBox=shopNode('section','',$('adminPanel'));
-  const memberButton=shopNode('button','Manage Members',memberBox);memberButton.type='button';
+  const memberButton=shopNode('button','Registered Members',memberBox);memberButton.type='button';
   const memberSearch=shopNode('input','',memberBox);memberSearch.placeholder='Search by email';memberSearch.hidden=true;
-  const memberResults=shopNode('div','',memberBox);
+  const memberResults=shopNode('div','',memberBox);memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');
   let adminMembers=[];
   function renderAdminMembers(){
     memberResults.replaceChildren();
@@ -1462,8 +1462,8 @@ body{background:#f5f7f5}
     if(error){adminMembers=[];memberResults.textContent='Unable to load members.';return;}
     adminMembers=data||[];memberSearch.hidden=false;renderAdminMembers();
   }
-  memberButton.onclick=async()=>{if(!memberSearch.hidden){memberSearch.hidden=true;memberResults.replaceChildren();memberButton.textContent='Manage Members';return;}await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.length+')';};memberSearch.oninput=renderAdminMembers;
-  supabase.auth.onAuthStateChange(()=>{adminMembers=[];memberResults.replaceChildren();memberSearch.value='';memberSearch.hidden=true;});
+  memberButton.onclick=async()=>{if(!memberResults.hidden){memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');memberSearch.hidden=true;memberResults.replaceChildren();memberButton.textContent='Registered Members';return;}memberResults.hidden=false;memberButton.setAttribute('aria-expanded','true');await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.length+')';};memberSearch.oninput=renderAdminMembers;
+  supabase.auth.onAuthStateChange(()=>{adminMembers=[];memberResults.replaceChildren();memberSearch.value='';memberSearch.hidden=true;memberResults.hidden=true;memberButton.textContent='Registered Members';memberButton.setAttribute('aria-expanded','false');});
   if(supabase){checkAdminAccess();supabase.auth.onAuthStateChange(()=>{setTimeout(checkAdminAccess,0);});}
  
   let clubRows=[],clubEditId=null,committeeIds=new Set();
