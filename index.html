@@ -1555,7 +1555,14 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     memberResults.replaceChildren();
     for(const m of adminMembers.filter(m=>(m.email||'').toLowerCase().includes(memberSearch.value.toLowerCase()))){
       const card=shopNode('article','',memberResults);
-      shopNode('h3',m.email||'Member',card);
+      const memberHeading=shopNode('h3','',card);
+      if(typeof m.email==='string' && /^[^\s@,;<>?&#%]+@[^\s@,;<>?&#%]+$/.test(m.email)){
+        const subject='Welcome to MyHobbySpace!';
+        const body="Hi there,\r\n\r\nWelcome to MyHobbySpace.ie! We're delighted to have you join Ireland's growing hobby community. Discover hobbies, buy and sell equipment, find local clubs and support Irish hobby shops.\r\n\r\nThank you for being part of our journey.\r\n\r\nFind your passion. Meet your people.\r\n\r\nhttps://myhobbyspace.ie\r\n\r\nHappy hobbying!\r\nKevin\r\nFounder of MyHobbySpace.ie";
+        const href='mailto:'+encodeURIComponent(m.email).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+        const link=shopNode('a',m.email,memberHeading);link.href=href;link.style.cssText='color:#145c3c;text-decoration:underline;overflow-wrap:anywhere';
+        if(!m.is_admin){const welcome=shopNode('a','✉ Send welcome email',card);welcome.href=href;welcome.style.cssText='display:inline-block;padding:10px 14px;margin:6px 8px 6px 0;background:#123d2c;color:white;border-radius:8px;text-decoration:none;font-weight:600';}
+      }else memberHeading.textContent=m.email||'Member';
       shopNode('p',(m.is_admin?'Administrator · Protected':m.suspended?'Suspended':'Active')+' · Joined '+new Date(m.registered_at).toLocaleDateString('en-IE'),card);
       if(m.is_admin)continue;
       const b=shopNode('button',m.suspended?'Reinstate member':'Suspend member',card);b.type='button';
