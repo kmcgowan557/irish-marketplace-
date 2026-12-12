@@ -1445,8 +1445,23 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     shopNode('h2','Removed adverts',$('adminReports'));
     if(removedError){shopNode('p','Unable to load removed adverts.',$('adminReports'));return;}
     if(!removed.length)shopNode('p','No removed adverts.',$('adminReports'));
-    for(const item of removed){const card=shopNode('article','',$('adminReports'));shopNode('h3',item.title,card);const restore=shopNode('button','Restore advert',card);restore.type='button';restore.onclick=()=>moderateAdvert(item.id,false);}
+    for(const item of removed){const card=shopNode('article','',$('adminReports'));shopNode('h3',item.title,card);const restore=shopNode('button','Restore advert',card);restore.type='button';restore.onclick=()=>moderateAdvert(item.id,false);addPermanentDelete(card,item);}
   };
+  function addPermanentDelete(card,item){
+    const del=shopNode('button','Delete advert permanently',card);
+    del.type='button';del.style.cssText='display:block;margin-top:8px;background:#b91c1c;color:white;border:1px solid #991b1b';
+    del.onclick=async()=>{
+      if(!confirm('Permanently delete "'+item.title+'"? Associated messages and reports will also be deleted. Payment records are retained. This cannot be undone.'))return;
+      del.disabled=true;
+      try{
+        const {data,error}=await supabase.from('listings').delete().eq('id',item.id).eq('moderation_hidden',true).select('id');
+        if(error||!data?.length){alert('Advert was not deleted. Check administrator permissions or whether the advert is still removed.');return;}
+        $('adminOpen').click();
+        if(!advertAdminResults.hidden)await loadAdminAdverts();
+        if(typeof loadListings==='function')await loadListings();
+      }catch(e){alert('Unable to complete deletion or refresh. Please reload and check the advert.');}finally{del.disabled=false;}
+    };
+  }
   async function moderateAdvert(id,hidden){
     if(!confirm(hidden?'Hide this advert from the marketplace?':'Restore this advert?'))return;
     const {data,error}=await supabase.from('listings').update({moderation_hidden:hidden}).eq('id',id).select('id').single();
@@ -1472,7 +1487,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
       shopNode('p','€'+item.price+' · '+(item.moderation_hidden?'Removed':item.status),card);
       const b=shopNode('button',item.moderation_hidden?'Restore advert':'Delete from public view',card);
       b.type='button';
-      b.onclick=async()=>{await moderateAdvert(item.id,!item.moderation_hidden);await loadAdminAdverts();};
+      b.onclick=async()=>{await moderateAdvert(item.id,!item.moderation_hidden);await loadAdminAdverts();};if(item.moderation_hidden)addPermanentDelete(card,item);
     }
   }
   advertAdminButton.onclick=async()=>{advertAdminResults.hidden=!advertAdminResults.hidden;if(!advertAdminResults.hidden)await loadAdminAdverts();};
