@@ -1553,9 +1553,9 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
   let adminMembers=[];
   const selectedMembers=new Set();
   const validMemberEmail=e=>typeof e==='string' && /^[^\s@,;<>?&#%]+@[^\s@,;<>?&#%]+$/.test(e);
-  const bulkWelcome=shopNode('button','Send welcome email to selected (0)',memberResults);
+  const bulkWelcome=shopNode('button','✉ Send Email (0)',memberResults);
   bulkWelcome.type='button';
-  function refreshBulkWelcome(){bulkWelcome.disabled=!selectedMembers.size;bulkWelcome.textContent='Send welcome email to selected ('+selectedMembers.size+')';}
+  function refreshBulkWelcome(){bulkWelcome.disabled=!selectedMembers.size;bulkWelcome.textContent='✉ Send Email ('+selectedMembers.size+')';}
   bulkWelcome.onclick=()=>{
     const emails=[...new Set(adminMembers.filter(m=>selectedMembers.has(m.user_id)&&!m.is_admin&&!m.suspended&&validMemberEmail(m.email)).map(m=>m.email))];
     if(!emails.length)return;
