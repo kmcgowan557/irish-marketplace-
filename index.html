@@ -1518,6 +1518,34 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     }
   };
   supabase.auth.onAuthStateChange(()=>{shopAdminResults.replaceChildren();shopAdminResults.hidden=true;shopAdminButton.setAttribute('aria-expanded','false');});
+  const clubAdminBox=shopNode('section','',$('adminPanel'));
+  shopAdminBox.after(clubAdminBox);
+  const clubAdminButton=shopNode('button','Registered Clubs',clubAdminBox);clubAdminButton.type='button';clubAdminButton.setAttribute('aria-expanded','false');
+  const clubAdminResults=shopNode('div','',clubAdminBox);clubAdminResults.hidden=true;
+  let clubAdminRequest=0;
+  clubAdminButton.onclick=async()=>{
+    clubAdminResults.hidden=!clubAdminResults.hidden;clubAdminButton.setAttribute('aria-expanded',String(!clubAdminResults.hidden));
+    const request=++clubAdminRequest;if(clubAdminResults.hidden)return;
+    clubAdminResults.textContent='Loading clubs…';
+    const {data,error,count}=await supabase.from('hobby_clubs').select('id,name,category,county,description,website,logo_url,photo_urls',{count:'exact'}).order('name').limit(1000);
+    if(request!==clubAdminRequest)return;
+    clubAdminResults.replaceChildren();
+    if(error){clubAdminResults.textContent='Unable to load registered clubs.';return;}
+    const rows=data||[];
+    shopNode('p',(count??rows.length)+' registered clubs'+(count>rows.length?' (first '+rows.length+' shown)':''),clubAdminResults);
+    const search=shopNode('input','',clubAdminResults);search.type='search';search.placeholder='Search clubs';search.setAttribute('aria-label','Search registered clubs');
+    const list=shopNode('div','',clubAdminResults);
+    const render=()=>{list.replaceChildren();const q=search.value.trim().toLowerCase();const matches=rows.filter(c=>[c.name,c.category,c.county].some(v=>String(v||'').toLowerCase().includes(q)));
+      if(!matches.length)shopNode('p','No matching clubs.',list);
+      for(const c of matches){const card=shopNode('article','',list);card.className='storefront-product';const view=shopNode('button',c.name,card);view.type='button';view.setAttribute('aria-expanded','false');shopNode('p',[c.category,c.county].filter(Boolean).join(' · '),card);
+        const detail=shopNode('div','',card);detail.hidden=true;shopNode('p',c.description||'No description provided.',detail);
+        const website=shopSafeUrl(c.website);if(website){const a=shopNode('a','Visit club website',detail);a.href=website;a.target='_blank';a.rel='noopener noreferrer';}
+        for(const raw of [c.logo_url,...(Array.isArray(c.photo_urls)?c.photo_urls:[])])if(raw)clubImage(raw,detail,c.name);
+        view.onclick=()=>{detail.hidden=!detail.hidden;view.setAttribute('aria-expanded',String(!detail.hidden));};
+      }
+    };search.oninput=render;render();
+  };
+  supabase.auth.onAuthStateChange(()=>{++clubAdminRequest;clubAdminResults.replaceChildren();clubAdminResults.hidden=true;clubAdminButton.setAttribute('aria-expanded','false');});
   const memberBox=shopNode('section','',$('adminPanel'));
   const memberButton=shopNode('button','Registered Members',memberBox);memberButton.type='button';
   const memberSearch=shopNode('input','',memberBox);memberSearch.placeholder='Search by email';memberSearch.hidden=true;
