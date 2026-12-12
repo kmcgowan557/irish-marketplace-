@@ -1646,6 +1646,17 @@ function clearEventFilters(){for(const id of ['eventSearch','eventCounty','event
 $('eventClear').onclick=clearEventFilters;
 for(const id of ['eventSearch','eventCounty','eventCategory'])$(id).addEventListener('input',renderEvents);
 supabase.auth.onAuthStateChange(()=>{ef.hidden=true;eventEditId=null;});
+async function loadCommunitySpotlight(){
+ const hobby=$('weeklyHobby');if(!hobby||$('communitySpotlight'))return;
+ const root=shopNode('section','',document.createDocumentFragment());root.id='communitySpotlight';root.hidden=true;root.style.cssText='margin:20px 0;padding:18px;background:white;border:1px solid #e6e3d8;border-radius:16px';
+ shopNode('h2','Community spotlight',root);const grid=shopNode('div','',root);grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px';hobby.after(root);
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=t=>Number(parts.find(p=>p.type===t).value);const week=Math.floor((Date.UTC(part('year'),part('month')-1,part('day'))-Date.UTC(2026,11,7))/604800000);
+ const results=await Promise.allSettled([supabase.from('business_shops').select('id,name,slug,county,category,logo_url,cover_url').eq('published',true).order('id').limit(1000),supabase.from('hobby_clubs').select('id,name,county,category,logo_url,photo_urls').order('id').limit(1000)]);
+ for(const [i,result] of results.entries()){if(result.status!=='fulfilled'||result.value.error||!result.value.data?.length)continue;const rows=result.value.data;const item=rows[((week%rows.length)+rows.length)%rows.length];const card=shopNode('article','',grid);card.className='listing';const url=shopSafeUrl(i===0?(item.cover_url||item.logo_url):(item.photo_urls?.[0]||item.logo_url));if(url){const img=shopNode('img','',card);img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();}const body=shopNode('div','',card);body.className='body';shopNode('strong',i===0?'Shop of the Week':'Club of the Week',body);shopNode('h3',item.name,body);shopNode('p',[item.category,item.county].filter(Boolean).join(' · '),body);if(i===0&&item.slug){const a=shopNode('a','Visit shop',body);a.href=shopLink(item.slug);}else{const b=shopNode('button','Explore clubs',body);b.type='button';b.onclick=()=>{$('clubsBrowse').click();$('clubSearch').value=item.name;renderClubs();};}}
+ root.hidden=!grid.children.length;
+}
+loadCommunitySpotlight().catch(()=>{});
+
 </script>
 <section id="mhsAnalyticsNotice" hidden aria-label="Analytics cookie preferences" style="position:fixed;bottom:0;left:0;right:0;z-index:10000;background:#fff;color:#18231f;padding:16px;box-shadow:0 -2px 12px #0003"><strong>Optional analytics cookies</strong><p>With your permission, Google Analytics helps us understand visits to MyHobbySpace. Google receives usage and device information. You can decline and still use the website, or change your choice anytime.</p><button type="button" id="mhsAnalyticsYes">Accept analytics</button> <button type="button" id="mhsAnalyticsNo" style="background:#123d2c;color:white">Reject analytics</button> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a></section>
 <div style="padding:12px;text-align:center"><button type="button" id="mhsAnalyticsSettings" class="secondary">Analytics cookie settings</button></div>
