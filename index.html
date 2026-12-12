@@ -1552,6 +1552,11 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
   const memberResults=shopNode('div','',memberBox);memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');
   let adminMembers=[];
   const selectedMembers=new Set();
+  const welcomeStorageKey='mhs_welcome_sent_v1';
+  let welcomeSent={};
+  try{welcomeSent=JSON.parse(localStorage.getItem(welcomeStorageKey)||'{}')||{};}catch{}
+  function saveWelcomeSent(){try{localStorage.setItem(welcomeStorageKey,JSON.stringify(welcomeSent));return true;}catch{alert('Unable to save email status on this browser.');return false;}}
+
   const validMemberEmail=e=>typeof e==='string' && /^[^\s@,;<>?&#%]+@[^\s@,;<>?&#%]+$/.test(e);
   const bulkWelcome=shopNode('button','✉ Send Email (0)',memberResults);
   bulkWelcome.type='button';
@@ -1569,8 +1574,12 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     memberResults.replaceChildren(bulkWelcome);
     const clear=shopNode('button','Clear selection',memberResults);clear.type='button';clear.onclick=()=>{selectedMembers.clear();renderAdminMembers();};
     refreshBulkWelcome();
+    const mark=shopNode('button','Mark selected as emailed',memberResults);mark.type='button';mark.onclick=()=>{if(!selectedMembers.size){alert('Select members first.');return;}if(!confirm('Confirm you have sent the welcome email to the selected members?'))return;const previous={...welcomeSent};for(const id of selectedMembers)welcomeSent[id]=new Date().toISOString();if(!saveWelcomeSent()){welcomeSent=previous;return;}selectedMembers.clear();renderAdminMembers();};
+    shopNode('p','Email status is saved on this browser only. Mark members after sending.',memberResults);
     for(const m of adminMembers.filter(m=>(m.email||'').toLowerCase().includes(memberSearch.value.toLowerCase()))){
       const card=shopNode('article','',memberResults);
+      if(!m.is_admin){const sent=welcomeSent[m.user_id];card.style.cssText='background:'+(sent?'#e2f2e5':'#fff0db')+';border-radius:10px;padding:12px;margin:8px 0';shopNode('strong',sent?'✓ Welcome email sent · '+new Date(sent).toLocaleDateString('en-IE'):'Not yet emailed',card);if(sent){const undo=shopNode('button','Reset email status',card);undo.type='button';undo.onclick=()=>{if(!confirm('Reset this member’s email status?'))return;const previous=welcomeSent[m.user_id];delete welcomeSent[m.user_id];if(!saveWelcomeSent())welcomeSent[m.user_id]=previous;renderAdminMembers();};}}
+
       if(!m.is_admin&&!m.suspended&&validMemberEmail(m.email)){
         const label=shopNode('label','',card);label.style.cssText='display:flex;align-items:center;gap:8px';
         const check=shopNode('input','',label);check.type='checkbox';check.style.width='auto';check.checked=selectedMembers.has(m.user_id);shopNode('span','Select for welcome email',label);
