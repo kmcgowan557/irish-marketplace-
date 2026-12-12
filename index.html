@@ -1551,10 +1551,31 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
   const memberSearch=shopNode('input','',memberBox);memberSearch.placeholder='Search by email';memberSearch.hidden=true;
   const memberResults=shopNode('div','',memberBox);memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');
   let adminMembers=[];
+  const selectedMembers=new Set();
+  const validMemberEmail=e=>typeof e==='string' && /^[^\s@,;<>?&#%]+@[^\s@,;<>?&#%]+$/.test(e);
+  const bulkWelcome=shopNode('button','Send welcome email to selected (0)',memberResults);
+  bulkWelcome.type='button';
+  function refreshBulkWelcome(){bulkWelcome.disabled=!selectedMembers.size;bulkWelcome.textContent='Send welcome email to selected ('+selectedMembers.size+')';}
+  bulkWelcome.onclick=()=>{
+    const emails=[...new Set(adminMembers.filter(m=>selectedMembers.has(m.user_id)&&!m.is_admin&&!m.suspended&&validMemberEmail(m.email)).map(m=>m.email))];
+    if(!emails.length)return;
+    const body="Hi there,\r\n\r\nWelcome to MyHobbySpace.ie! We're delighted to have you join Ireland's growing hobby community. Discover hobbies, buy and sell equipment, find local clubs and support Irish hobby shops.\r\n\r\nThank you for being part of our journey.\r\n\r\nFind your passion. Meet your people.\r\n\r\nhttps://myhobbyspace.ie\r\n\r\nHappy hobbying!\r\nKevin\r\nFounder of MyHobbySpace.ie";
+    const href='mailto:?bcc='+emails.map(e=>encodeURIComponent(e).replace(/%40/g,'@')).join(',')+'&subject='+encodeURIComponent('Welcome to MyHobbySpace!')+'&body='+encodeURIComponent(body);
+    if(href.length>1800){alert('Please select fewer members for this email.');return;}
+    location.href=href;
+  };
   function renderAdminMembers(){
-    memberResults.replaceChildren();
+    for(const id of selectedMembers)if(!adminMembers.some(m=>m.user_id===id&&!m.is_admin&&!m.suspended&&validMemberEmail(m.email)))selectedMembers.delete(id);
+    memberResults.replaceChildren(bulkWelcome);
+    const clear=shopNode('button','Clear selection',memberResults);clear.type='button';clear.onclick=()=>{selectedMembers.clear();renderAdminMembers();};
+    refreshBulkWelcome();
     for(const m of adminMembers.filter(m=>(m.email||'').toLowerCase().includes(memberSearch.value.toLowerCase()))){
       const card=shopNode('article','',memberResults);
+      if(!m.is_admin&&!m.suspended&&validMemberEmail(m.email)){
+        const label=shopNode('label','',card);label.style.cssText='display:flex;align-items:center;gap:8px';
+        const check=shopNode('input','',label);check.type='checkbox';check.style.width='auto';check.checked=selectedMembers.has(m.user_id);shopNode('span','Select for welcome email',label);
+        check.onchange=()=>{if(check.checked)selectedMembers.add(m.user_id);else selectedMembers.delete(m.user_id);refreshBulkWelcome();};
+      }
       const memberHeading=shopNode('h3','',card);
       if(typeof m.email==='string' && /^[^\s@,;<>?&#%]+@[^\s@,;<>?&#%]+$/.test(m.email)){
         const subject='Welcome to MyHobbySpace!';
@@ -1578,8 +1599,8 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     if(error){adminMembers=[];memberResults.textContent='Unable to load members.';return;}
     adminMembers=data||[];memberSearch.hidden=false;renderAdminMembers();
   }
-  memberButton.onclick=async()=>{if(!memberResults.hidden){memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');memberSearch.hidden=true;memberResults.replaceChildren();memberButton.textContent='Registered Members';return;}memberResults.hidden=false;memberButton.setAttribute('aria-expanded','true');await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.length+')';};memberSearch.oninput=renderAdminMembers;
-  supabase.auth.onAuthStateChange(()=>{adminMembers=[];memberResults.replaceChildren();memberSearch.value='';memberSearch.hidden=true;memberResults.hidden=true;memberButton.textContent='Registered Members';memberButton.setAttribute('aria-expanded','false');});
+  memberButton.onclick=async()=>{if(!memberResults.hidden){memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');memberSearch.hidden=true;selectedMembers.clear();memberResults.replaceChildren();memberButton.textContent='Registered Members';return;}memberResults.hidden=false;memberButton.setAttribute('aria-expanded','true');await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.length+')';};memberSearch.oninput=renderAdminMembers;
+  supabase.auth.onAuthStateChange(()=>{adminMembers=[];selectedMembers.clear();memberResults.replaceChildren();memberSearch.value='';memberSearch.hidden=true;memberResults.hidden=true;memberButton.textContent='Registered Members';memberButton.setAttribute('aria-expanded','false');});
   if(supabase){checkAdminAccess();supabase.auth.onAuthStateChange(()=>{setTimeout(checkAdminAccess,0);});}
  
   let clubRows=[],clubEditId=null,committeeIds=new Set();
