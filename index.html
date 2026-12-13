@@ -573,6 +573,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
         <div class="body">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="price">${formattedPrice}</div><span class="muted" style="font-size:.8rem" data-view-count>👁 ${Number(item.view_count||0)} views</span></div>
           <button type="button" class="secondary" data-view-advert>View advert</button>
+          <button type="button" class="secondary" data-share-advert>↗ Share advert</button>
           <strong>${escapeHtml(item.title || 'Untitled advert')}</strong>
           <p class="muted">${escapeHtml(item.county || 'County not specified')} · ${escapeHtml(item.category || 'Other')}</p>
           <p>${escapeHtml(item.description || '')}</p>
@@ -600,6 +601,24 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
         if(data!=null){item.view_count=data;card.querySelector('[data-view-count]').textContent='👁 '+data+' views';}
       };
       const viewButton=card.querySelector('[data-view-advert]');
+      card.querySelector('[data-share-advert]').onclick=()=>{
+        const url=new URL(location.pathname,location.origin);url.searchParams.set('advert',String(item.id));
+        const link=url.href, title=item.title||'Advert', price=Number(item.price);
+        const message=title+(Number.isFinite(price)?' — '+new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(price):'')+' on MyHobbySpace.ie';
+        const dialog=document.createElement('dialog');
+        dialog.setAttribute('aria-label','Share advert');
+        dialog.innerHTML='<h3>Share advert</h3><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="button" data-fb target="_blank" rel="noopener noreferrer">Facebook</a><a class="button" data-wa target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="button" data-email>Email</a><button type="button" data-copy>Copy link</button><button type="button" data-native>More options</button><button type="button" data-close>Close</button></div><p role="status"></p><input readonly aria-label="Advert link" style="width:100%">';
+        dialog.querySelector('[data-fb]').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link);
+        dialog.querySelector('[data-wa]').href='https://wa.me/?text='+encodeURIComponent(message+' '+link);
+        dialog.querySelector('[data-email]').href='mailto:?subject='+encodeURIComponent(message)+'&body='+encodeURIComponent(message+'\n'+link);
+        const field=dialog.querySelector('input');field.value=link;
+        const status=dialog.querySelector('[role=status]');
+        dialog.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(link);status.textContent='Link copied';}catch{field.focus();field.select();status.textContent='Select and copy the link above.';}};
+        const native=dialog.querySelector('[data-native]');native.hidden=!navigator.share;
+        native.onclick=async()=>{try{await navigator.share({title,text:message,url:link});}catch(e){if(e.name!=='AbortError')status.textContent='Use one of the sharing options above.';}};
+        dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+        dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+      };
       const actions=card.querySelector('.listing-actions');
       const body=card.querySelector('.body');
       const detailNodes=[...body.querySelectorAll('[data-buy],[data-offer]'),...actions.children].filter(el=>!el.matches('[data-favourite],[data-message-seller],[href^="tel:"]'));
