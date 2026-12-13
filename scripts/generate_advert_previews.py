@@ -20,7 +20,14 @@ for row in rows:
     image_tag='<meta property="og:image" content="'+e(image)+'">' if image.startswith('https://') else ''
     target='https://myhobbyspace.ie/?advert='+id
     canonical='https://myhobbyspace.ie/share/'+id+'.html'
-    page=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title><meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="MyHobbySpace.ie">{image_tag}</head><body><h1>{title}</h1><p>{desc}</p><a href="{target}">View advert on MyHobbySpace.ie</a><script>location.replace("{target}")</script></body></html>'
+    page=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}"><title>{title}</title><meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="MyHobbySpace.ie">{image_tag}</head><body><h1>{title}</h1><p>{desc}</p><a href="{target}">View advert on MyHobbySpace.ie</a></body></html>'
     path=folder/(id+'.html');path.write_text(page,encoding='utf-8');keep.add(path)
 for path in folder.glob('*.html'):
     if path.stem.isdigit() and path not in keep: path.unlink()
+
+# Publish only currently public advert pages in the sitemap.
+import xml.etree.ElementTree as ET
+root=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+for address in ['https://myhobbyspace.ie/','https://myhobbyspace.ie/hobby-services.html']+['https://myhobbyspace.ie/share/'+p.name for p in sorted(keep)]:
+    ET.SubElement(ET.SubElement(root,'url'),'loc').text=address
+ET.ElementTree(root).write('sitemap.xml',encoding='utf-8',xml_declaration=True)
