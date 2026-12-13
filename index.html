@@ -138,6 +138,38 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
 .advert-contact-modern .contact-option input[type=checkbox]:focus-visible{outline:3px solid #f58220;outline-offset:3px}
 .advert-contact-modern .contact-privacy{font-size:.8rem;line-height:1.45;color:#52675b;margin:12px 0 0}
 </style>
+<style id="mhs-modern-refresh">
+:root{--mhs-green:#123d2c;--mhs-orange:#f58220}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main .panel{border-radius:18px;box-shadow:0 4px 18px #123d2c08}
+main h2{letter-spacing:-.025em;color:var(--mhs-green)}
+header .mhs-nav button{border-radius:12px}
+#listings{gap:16px}
+#listings .listing{border-radius:16px;box-shadow:0 3px 12px #123d2c0a}
+#listings .listing .body{padding:14px;gap:7px}
+#listings .listing .price{font-size:23px;letter-spacing:-.03em;margin:0}
+#listings .listing .body>strong{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+#listings .listing [data-view-advert]{background:#123d2c;color:white;border-radius:10px}
+#listings .listing [data-share-advert]{background:#f2f6f3;border:1px solid #d5e1d8;border-radius:10px}
+#listings .listing .favourite{flex:0 0 44px;border-radius:50%;font-size:20px}
+#listings .listing img{object-fit:contain}
+#createPanel{max-width:760px;margin-inline:auto;padding:clamp(16px,4vw,28px)}
+#createPanel label{font-size:14px}
+#createPanel input:not([type=checkbox]),#createPanel select,#createPanel textarea{border-radius:12px;padding:12px;min-width:0}
+#createPanel .row>div{min-width:0;flex:1 1 42%}
+#createPanel #photo{border:2px dashed #b5cbbd;background:#f7faf8;padding:16px 10px}
+#createPanel #photo::file-selector-button{border:0;border-radius:8px;background:#e1eee5;color:#123d2c;padding:10px;font-weight:700;margin-right:8px}
+#createPanel #publish{width:100%;background:#123d2c;border-radius:12px;min-height:50px}
+#createPanel #showPendingAdverts{width:100%;margin-top:8px;border-radius:12px}
+.quick-categories button{border-radius:24px}
+.search-tools input,.search-tools select{border-radius:12px}
+#messagesPanel .conversation-item{border-radius:12px;padding:12px}
+#messagesPanel .message-thread{border-radius:16px;background:#f5f8f6}
+#messagesPanel .message-bubble{border-radius:15px 15px 15px 4px}
+#messagesPanel .message-bubble.mine{border-radius:15px 15px 4px 15px}
+#messagesPanel .message-compose textarea{border-radius:16px}
+@media(max-width:480px){#createPanel .row>div{flex-basis:100%}#createPanel .row{gap:0}main .panel{padding:16px}#listings .listing .body{padding:12px}}
+</style>
 </head>
 <body>
 <header>
@@ -292,7 +324,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     <div id="wantedList" class="grid"></div>
   </section>
   <section id="createPanel" class="panel hidden" aria-labelledby="createHeading">
-    <h2 id="createHeading">Place an advert</h2>
+    <h2 id="createHeading">Place an advert</h2><p class="muted" style="margin:0 0 20px">Add your item details, choose how buyers can contact you and upload your photos.</p>
     <label for="title">Title</label>
     <input id="title" maxlength="90" placeholder="What are you selling?">
     <div class="row">
