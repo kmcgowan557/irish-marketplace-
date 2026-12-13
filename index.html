@@ -599,7 +599,19 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
         if(error){try{sessionStorage.removeItem(key);}catch{}return;}
         if(data!=null){item.view_count=data;card.querySelector('[data-view-count]').textContent='👁 '+data+' views';}
       };
-      card.querySelector('[data-view-advert]').onclick=()=>{recordView();const dlg=document.createElement('dialog');dlg.innerHTML='<h3></h3><p></p><button type="button">Close</button>';dlg.querySelector('h3').textContent=item.title;dlg.querySelector('p').textContent=item.description||'';dlg.querySelector('button').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal();};
+      const viewButton=card.querySelector('[data-view-advert]');
+      const actions=card.querySelector('.listing-actions');
+      const body=card.querySelector('.body');
+      const detailNodes=[...body.querySelectorAll('[data-buy],[data-offer]'),...actions.children].filter(el=>!el.matches('[data-favourite],[data-message-seller],[href^="tel:"]'));
+      const detail=document.createElement('div');detail.hidden=true;detail.style.cssText='margin-top:10px;display:none';
+      detailNodes.forEach(el=>detail.append(el));body.append(detail);
+      const description=Array.from(body.children).find(el=>el.tagName==='P'&&!el.classList.contains('muted'));if(description)description.hidden=true;
+      viewButton.setAttribute('aria-expanded','false');
+      viewButton.onclick=()=>{recordView();const open=detail.hidden;detail.hidden=!open;detail.style.display=open?'flex':'none';detail.style.flexWrap='wrap';detail.style.gap='8px';if(description)description.hidden=!open;viewButton.textContent=open?'Close advert details':'View advert';viewButton.setAttribute('aria-expanded',String(open));};
+      actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+      const favourite=actions.querySelector('[data-favourite]');if(favourite){favourite.setAttribute('aria-label',favourite.textContent.trim());favourite.textContent=item.id&&favourite.classList.contains('saved')?'♥':'♡';}
+      const call=actions.querySelector('[href^="tel:"]');if(call)call.textContent='📞 Call';
+      const msg=actions.querySelector('[data-message-seller]');if(msg)msg.textContent='💬 Message';
       card.addEventListener('click',e=>{if(e.target.closest('img,[data-message-seller],[data-buy],[data-offer],a[href^="tel:"],a[href^="sms:"],a[href^="https://wa.me/"]'))recordView();});
       const img=card.querySelector('img');if(!img||!photos.length)return;
       let index=0,viewer=null;const count=photos.length;
