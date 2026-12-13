@@ -305,6 +305,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     </div>
     <label for="description">Description</label>
     <textarea id="description" rows="4" maxlength="2000" placeholder="Describe the item and its condition"></textarea>
+    <fieldset style="margin:12px 0"><legend>Optional phone contact</legend><label for="advertContactPhone">Mobile number (optional)</label><input id="advertContactPhone" type="tel" autocomplete="tel" placeholder="087 123 4567"><p class="small">Only enter your number if you want it shared publicly with buyers. Website messages remain available.</p><label><input type="checkbox" id="advertContactCall"> Allow phone calls</label><label><input type="checkbox" id="advertContactSms"> Allow text messages (SMS)</label><label><input type="checkbox" id="advertContactWhatsapp"> Allow WhatsApp</label></fieldset>
     <label for="photo">Photo (optional)</label>
     <input id="photo" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
     <p class="small field-hint">Add up to 6 photos, maximum 15 MB each, included in your €2 advert. Adverts publish after verified payment.</p>
@@ -579,6 +580,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
             <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
               ${saved ? '♥ Saved' : '♡ Save advert'}
             </button>
+            ${/^\+[1-9][0-9]{7,14}$/.test(item.contact_phone||'') ? `${item.contact_call?'<a class="button" href="tel:'+item.contact_phone+'">📞 Ring seller</a>':''} ${item.contact_sms?'<a class="button" href="sms:'+item.contact_phone+'">💬 Text seller</a>':''} ${item.contact_whatsapp?'<a class="button" href="https://wa.me/'+item.contact_phone.slice(1)+'" target="_blank" rel="noopener noreferrer">WhatsApp seller</a>':''}` : ''}
             <button type="button" data-message-seller="${escapeHtml(String(item.user_id || ''))}" data-listing-id="${escapeHtml(String(item.id ?? ''))}" data-listing-title="${escapeHtml(item.title || 'Advert')}">Message seller</button><button type="button" class="secondary" data-report-advert="${escapeHtml(String(item.id ?? ''))}">⚑ Report advert</button>
           </div>
         </div>
@@ -1092,6 +1094,12 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     const priceText = $('price').value.trim();
     const price = Number(priceText);
     const description = $('description').value.trim();
+    const contact_call=$('advertContactCall').checked,contact_sms=$('advertContactSms').checked,contact_whatsapp=$('advertContactWhatsapp').checked;
+    let contact_phone=null;
+    if(contact_call||contact_sms||contact_whatsapp){
+      contact_phone=$('advertContactPhone').value.trim().replace(/[\s()-]/g,'').replace(/^00/,'+').replace(/^0/,'+353');
+      if(!/^\+[1-9][0-9]{7,14}$/.test(contact_phone))return setStatus('Enter a valid phone number, including country code if outside Ireland.','error');
+    }
     const files = Array.from($('photo').files); if(files.length>6)return setStatus('Choose up to 6 photos.','error');
 
     const prohibited=prohibitedAdvert(title,description); if(prohibited)return setStatus(prohibited,'error');
@@ -1118,7 +1126,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
       const {data:draft,error:draftError}=await supabase.from('listings').insert({
         user_id:currentUser.id,title,price,description,county:$('newCounty').value,
         category:$('newCategory').value+' — '+$('newSubcategory').value,
-        photo_url:gallery[0]||null,photo_gallery:gallery,status:'pending_payment'
+        photo_url:gallery[0]||null,photo_gallery:gallery,status:'pending_payment',contact_phone,contact_call,contact_sms,contact_whatsapp
       }).select('id').single();
       if(draftError||!draft?.id)throw new Error(draftError?.message||'Could not save advert.');
       const promo=await supabase.rpc('claim_launch_advert',{p_listing:draft.id}); if(promo.error)throw promo.error; if(promo.data===true){alert('Your free launch advert has been published!');location.assign(location.pathname);return;}
