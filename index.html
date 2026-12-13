@@ -571,8 +571,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
         ${photo}
         ${photos.length>1?`<div style="display:flex;gap:6px;align-items:center;padding:8px"><button type="button" data-photo-step="-1" aria-label="Previous photo">‹</button><span data-photo-count>1 / ${photos.length}</span><button type="button" data-photo-step="1" aria-label="Next photo">›</button></div>`:""}
         <div class="body">
-          <div class="price">${formattedPrice}</div>
-          <p class="muted" data-view-count>👁 ${Number(item.view_count||0)} views</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="price">${formattedPrice}</div><span class="muted" style="font-size:.8rem" data-view-count>👁 ${Number(item.view_count||0)} views</span></div>
           <button type="button" class="secondary" data-view-advert>View advert</button>
           <strong>${escapeHtml(item.title || 'Untitled advert')}</strong>
           <p class="muted">${escapeHtml(item.county || 'County not specified')} · ${escapeHtml(item.category || 'Other')}</p>
@@ -583,8 +582,8 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
             <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
               ${saved ? '♥ Saved' : '♡ Save advert'}
             </button>
-            ${/^\+[1-9][0-9]{7,14}$/.test(item.contact_phone||'') ? `${item.contact_call?'<a class="button" href="tel:'+item.contact_phone+'">📞 Ring seller</a>':''} ${item.contact_sms?'<a class="button" href="sms:'+item.contact_phone+'">💬 Text seller</a>':''} ${item.contact_whatsapp?'<a class="button" href="https://wa.me/'+item.contact_phone.slice(1)+'" target="_blank" rel="noopener noreferrer">WhatsApp seller</a>':''}` : ''}
-            <button type="button" data-message-seller="${escapeHtml(String(item.user_id || ''))}" data-listing-id="${escapeHtml(String(item.id ?? ''))}" data-listing-title="${escapeHtml(item.title || 'Advert')}">Message seller</button><button type="button" class="secondary" data-report-advert="${escapeHtml(String(item.id ?? ''))}">⚑ Report advert</button>
+            <details style="width:100%;margin:4px 0"><summary style="cursor:pointer;background:#123d2c;color:white;border-radius:8px;padding:10px;text-align:center;font-weight:600">Contact seller</summary><div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0">            ${/^\+[1-9][0-9]{7,14}$/.test(item.contact_phone||'') ? `${item.contact_call?'<a class="button" href="tel:'+item.contact_phone+'">📞 Ring seller</a>':''} ${item.contact_sms?'<a class="button" href="sms:'+item.contact_phone+'">💬 Text seller</a>':''} ${item.contact_whatsapp?'<a class="button" href="https://wa.me/'+item.contact_phone.slice(1)+'" target="_blank" rel="noopener noreferrer">WhatsApp seller</a>':''}` : ''}
+            <button type="button" data-message-seller="${escapeHtml(String(item.user_id || ''))}" data-listing-id="${escapeHtml(String(item.id ?? ''))}" data-listing-title="${escapeHtml(item.title || 'Advert')}">Message seller</button></div></details><button type="button" class="secondary" data-report-advert="${escapeHtml(String(item.id ?? ''))}">⚑ Report advert</button>
           </div>
         </div>
       </article>`;
