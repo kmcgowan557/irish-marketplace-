@@ -133,7 +133,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
   <div class="row" style="flex:0 1 auto">
     <button id="loginToggle" class="secondary" type="button" style="background:transparent;color:white;border:1px solid white">Sign in</button>
     <button id="registerToggle" type="button" style="background:#f58220;color:#18231f">Register</button>
-    <button id="messagesToggle" class="secondary hidden" type="button">Messages</button>
+    <button id="messagesToggle" class="secondary hidden" type="button">✉ Messages</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
 <nav class="mhs-nav" aria-label="Hobby navigation"><button id="headerPlaceAdvert" type="button" style="grid-column:1/-1;background:#f58220;color:#18231f;border:1px solid #f58220">+ Place an advert</button><button id="headerBrowseAdverts" type="button" class="secondary" style="grid-column:1/-1;border:1px solid #f58220">Browse adverts</button><button id="shopBrowse" type="button" class="secondary">Shops</button>
@@ -723,11 +723,23 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     return escapeHtml(value).replace(/\n/g, '<br>');
   }
 
+  async function refreshUnreadMessages() {
+    const user=currentUser?.id;
+    if(!user){$('messagesToggle').textContent='✉ Messages';return;}
+    const {count,error}=await supabase.from('marketplace_messages').select('id',{count:'exact',head:true}).eq('recipient_id',user).is('read_at',null);
+    if(error||currentUser?.id!==user)return;
+    $('messagesToggle').textContent='✉ Messages';
+    if(count){const badge=document.createElement('span');badge.textContent=String(count);badge.style.cssText='background:#c91d29;color:white;border-radius:20px;padding:2px 7px;margin-left:6px;font-weight:bold';$('messagesToggle').append(badge);}
+    $('messagesToggle').setAttribute('aria-label','Messages, '+(count||0)+' unread');
+  }
+  setInterval(()=>{if(currentUser&&!document.hidden){refreshUnreadMessages();if(!$('messagesPanel').classList.contains('hidden'))loadConversations();}},20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshUnreadMessages();});
   async function loadConversations() {
+    refreshUnreadMessages();
     if (!currentUser) return;
     $('conversationList').innerHTML = '<p class="muted">Loading conversations...</p>';
     const { data, error } = await supabase.from('marketplace_messages')
-      .select('id, listing_id, listing_title, sender_id, recipient_id, body, created_at')
+      .select('id, listing_id, listing_title, sender_id, recipient_id, body, created_at, read_at')
       .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
       .order('created_at', { ascending:false });
     if (error) {
@@ -739,7 +751,8 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     (data || []).forEach(message => {
       const otherUserId = message.sender_id === currentUser.id ? message.recipient_id : message.sender_id;
       const key = `${message.listing_id}::${otherUserId}`;
-      if (!grouped.has(key)) grouped.set(key, { listingId:message.listing_id, listingTitle:message.listing_title, otherUserId, latest:message });
+      if (!grouped.has(key)) grouped.set(key, { listingId:message.listing_id, listingTitle:message.listing_title, otherUserId, latest:message, unread:0 });
+      if(message.recipient_id===currentUser.id&&!message.read_at)grouped.get(key).unread++;
     });
     if (!grouped.size) {
       $('conversationList').innerHTML = '<p class="muted">No messages yet. Choose “Message seller” on an advert to start a conversation.</p>';
@@ -749,7 +762,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
       const key = `${thread.listingId}::${thread.otherUserId}`;
       const active = activeThread && activeThread.key === key;
       return `<button type="button" class="conversation-item ${active ? 'active' : ''}" data-open-thread="${escapeHtml(key)}" data-thread-listing="${escapeHtml(thread.listingId)}" data-thread-title="${escapeHtml(thread.listingTitle)}" data-thread-user="${escapeHtml(thread.otherUserId)}">
-        <strong>${escapeHtml(thread.listingTitle || 'Advert conversation')}</strong><br>
+        <strong>${escapeHtml(thread.listingTitle || 'Advert conversation')}${thread.unread ? ' 🔴 '+thread.unread+' unread' : ''}</strong><br>
         <span class="small">${escapeHtml(thread.latest.body.slice(0,75))}${thread.latest.body.length > 75 ? '…' : ''}</span><br>
         <span class="message-meta">${messageTime(thread.latest.created_at)}</span>
       </button>`;
@@ -768,6 +781,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     $('messageText').disabled = false;
     $('sendMessage').disabled = false;
     await loadThreadMessages();
+    await supabase.rpc('mark_marketplace_thread_read',{p_listing:String(thread.listingId),p_other:thread.otherUserId});
     await loadConversations();
   }
 
