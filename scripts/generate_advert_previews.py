@@ -62,3 +62,31 @@ for kind,table,fields,filter_query in [
 for path in directory.glob('*.html'):
     if re.fullmatch(r'(shop|club)-[a-zA-Z0-9-]+',path.stem) and path not in directory_keep: path.unlink()
 ET.ElementTree(root).write('sitemap.xml',encoding='utf-8',xml_declaration=True)
+
+# Index upcoming public events only.
+from datetime import datetime
+from zoneinfo import ZoneInfo
+today=datetime.now(ZoneInfo('Europe/Dublin')).date().isoformat()
+event_keep=set()
+for offset in range(0,100000,500):
+    req=urllib.request.Request(base+'/rest/v1/hobby_events?select=id,title,event_date,county,venue,description,club_id&event_date=gte.'+today+'&order=id.asc',headers={'apikey':key,'Range':f'{offset}-{offset+499}'})
+    with urllib.request.urlopen(req,timeout=30) as res: batch=json.load(res)
+    for item in batch:
+        identifier=str(item['id'])
+        if not re.fullmatch(r'[a-zA-Z0-9-]+',identifier): continue
+        path=directory/('event-'+identifier+'.html')
+        canonical='https://myhobbyspace.ie/'+path.as_posix()
+        target='https://myhobbyspace.ie/?club='+quote(str(item['club_id']),safe='')
+        title=e(item['title'])+' | '+e(item.get('county') or 'Ireland')
+        desc=e(' '.join(str(item.get('description') or '').split())[:1000])
+        date=e(item['event_date'])
+        venue=e(item.get('venue') or '')
+        page=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}"></head><body style="font:16px system-ui;max-width:760px;margin:40px auto;padding:20px;color:#123d2c"><a href="https://myhobbyspace.ie/">MyHobbySpace.ie</a><h1>{title}</h1><p>Date: {date}</p><p>Venue: {venue}</p><p>{desc}</p><a href="{e(target)}">View organising club and events</a></body></html>'
+        path.write_text(page,encoding='utf-8')
+        event_keep.add(path)
+        ET.SubElement(ET.SubElement(root,'url'),'loc').text=canonical
+    if len(batch)<500: break
+else: raise RuntimeError('Event limit exceeded')
+for path in directory.glob('event-*.html'):
+    if path not in event_keep: path.unlink()
+ET.ElementTree(root).write('sitemap.xml',encoding='utf-8',xml_declaration=True)
