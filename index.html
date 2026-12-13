@@ -31,7 +31,7 @@
     #status.success{background:#eaf6ed;color:#1c613b}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:15px}
     .listing{border:1px solid #e2e8e4;border-radius:12px;overflow:hidden;background:#fff;min-width:0}
-    .listing img,.no-photo{width:100%;height:175px;object-fit:cover;background:#edf1ee}
+    .listing img,.no-photo{width:100%;height:clamp(175px,55vw,300px);object-fit:contain;background:#edf1ee}.listing img{display:block;cursor:zoom-in;touch-action:pan-y}.advert-photo-viewer{border:0;border-radius:12px;padding:12px;background:#fff;max-width:95vw;max-height:95vh}.advert-photo-viewer::backdrop{background:#000c}.advert-photo-viewer img{display:block;max-width:85vw;max-height:75vh;object-fit:contain;margin:auto;touch-action:pan-y}
     .no-photo{display:grid;place-items:center;color:#728077;font-size:14px}
     .listing .body{padding:13px}
     .price{font-weight:800;font-size:20px;color:#145c3c;margin-bottom:7px}
@@ -586,10 +586,14 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
     }).join('');
 
     $('listings').querySelectorAll('article.listing').forEach((card,i)=>{
-      const item=filtered[i], photos=item.photo_gallery;
-      if(!Array.isArray(photos)||photos.length<2)return;
-      let index=0;const count=Math.min(photos.length,6);
-      card.querySelectorAll('[data-photo-step]').forEach(b=>b.onclick=()=>{index=(index+Number(b.dataset.photoStep)+count)%count;card.querySelector('img').src=photos[index];card.querySelector('[data-photo-count]').textContent=(index+1)+' / '+count;});
+      const item=filtered[i], photos=Array.isArray(item.photo_gallery)&&item.photo_gallery.length?item.photo_gallery.slice(0,6):item.photo_url?[item.photo_url]:[];
+      const img=card.querySelector('img');if(!img||!photos.length)return;
+      let index=0,viewer=null;const count=photos.length;
+      const step=n=>{index=(index+n+count)%count;img.src=photos[index];const label=card.querySelector('[data-photo-count]');if(label)label.textContent=(index+1)+' / '+count;if(viewer){viewer.querySelector('img').src=photos[index];viewer.querySelector('span').textContent=(index+1)+' / '+count;}};
+      card.querySelectorAll('[data-photo-step]').forEach(b=>b.onclick=()=>step(Number(b.dataset.photoStep)));
+      const swipe=el=>{let x=0,y=0;el.addEventListener('touchstart',e=>{x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY;},{passive:true});el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(count>1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);},{passive:true});};
+      const open=()=>{if(viewer)return;viewer=document.createElement('dialog');viewer.className='advert-photo-viewer';viewer.setAttribute('aria-label','Advert photographs');viewer.innerHTML='<button type="button" data-close>Close ×</button><img alt=""><div style="display:flex;align-items:center;justify-content:center;gap:12px"><button type="button" data-prev aria-label="Previous photo">‹</button><span></span><button type="button" data-next aria-label="Next photo">›</button></div>';const full=viewer.querySelector('img');full.src=photos[index];full.alt=img.alt;viewer.querySelector('span').textContent=(index+1)+' / '+count;viewer.querySelector('[data-close]').onclick=()=>viewer.close();viewer.querySelector('[data-prev]').onclick=()=>step(-1);viewer.querySelector('[data-next]').onclick=()=>step(1);viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);});viewer.addEventListener('close',()=>{viewer.remove();viewer=null;img.focus();});swipe(full);document.body.append(viewer);viewer.showModal();};
+      img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Enlarge photograph: '+img.alt);img.onclick=open;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};swipe(img);
     });
     $('listings').querySelectorAll('[data-offer]').forEach(button => {
       button.addEventListener('click', async () => {
