@@ -90,3 +90,20 @@ else: raise RuntimeError('Event limit exceeded')
 for path in directory.glob('event-*.html'):
     if path not in event_keep: path.unlink()
 ET.ElementTree(root).write('sitemap.xml',encoding='utf-8',xml_declaration=True)
+
+# Starter guides with practical buying advice and direct hobby search links.
+guides=[
+('fishing','Fishing','Fishing','Choose tackle for the type of fishing you enjoy. Shore anglers should check rod casting ratings and reel condition; inspect rod rings for cracks and reels for corrosion. Freshwater and sea fishing have different equipment and local rules.'),
+('cycling','Cycling','Cycling','Choose a bike that fits your height and riding style. When buying used, inspect the frame, brakes, tyres and drivetrain, and ask about service history and proof of ownership.'),
+('photography','Photography','Photography','Check lens mount compatibility before buying a camera or lens. Inspect glass for scratches or fungus, test autofocus and controls, and ask about battery condition and included accessories.'),
+('gardening','Gardening','Garden','Start with plants suited to your soil, light and available space. Inspect used tools for loose handles, rust and damaged blades. Check whether powered tools include compatible batteries or chargers.'),
+('camping','Camping','Camping','Choose shelter and sleeping equipment suited to Irish weather. Check tent seams, poles and waterproofing, and inspect sleeping bags for damage or damp before buying used.')]
+for slug,name,search,advice in guides:
+    path=directory/('guide-'+slug+'.html')
+    canonical='https://myhobbyspace.ie/'+path.as_posix()
+    target='https://myhobbyspace.ie/?hobby='+quote(search,safe='')
+    title=name+' equipment and hobbies in Ireland | MyHobbySpace'
+    page=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{e(advice)}"><link rel="canonical" href="{canonical}"></head><body style="font:16px system-ui;max-width:760px;margin:40px auto;padding:20px;color:#123d2c"><a href="/">MyHobbySpace.ie</a><h1>{name} in Ireland</h1><h2>Choosing equipment</h2><p>{e(advice)}</p><p><a href="{e(target)}">Browse {name.lower()} adverts</a></p><p><a href="/hobby-services.html">Explore hobby services</a> or <a href="/">find shops and clubs on MyHobbySpace</a>.</p></body></html>'
+    path.write_text(page,encoding='utf-8')
+    ET.SubElement(ET.SubElement(root,'url'),'loc').text=canonical
+ET.ElementTree(root).write('sitemap.xml',encoding='utf-8',xml_declaration=True)
