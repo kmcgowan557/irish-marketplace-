@@ -572,6 +572,8 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
         ${photos.length>1?`<div style="display:flex;gap:6px;align-items:center;padding:8px"><button type="button" data-photo-step="-1" aria-label="Previous photo">‹</button><span data-photo-count>1 / ${photos.length}</span><button type="button" data-photo-step="1" aria-label="Next photo">›</button></div>`:""}
         <div class="body">
           <div class="price">${formattedPrice}</div>
+          <p class="muted" data-view-count>👁 ${Number(item.view_count||0)} views</p>
+          <button type="button" class="secondary" data-view-advert>View advert</button>
           <strong>${escapeHtml(item.title || 'Untitled advert')}</strong>
           <p class="muted">${escapeHtml(item.county || 'County not specified')} · ${escapeHtml(item.category || 'Other')}</p>
           <p>${escapeHtml(item.description || '')}</p>
@@ -590,6 +592,16 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
 
     $('listings').querySelectorAll('article.listing').forEach((card,i)=>{
       const item=filtered[i], photos=Array.isArray(item.photo_gallery)&&item.photo_gallery.length?item.photo_gallery.slice(0,6):item.photo_url?[item.photo_url]:[];
+      const recordView=async()=>{
+        if(item.user_id===currentUser?.id)return;
+        const key='advert-view-'+item.id;
+        try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');}catch{}
+        const {data,error}=await supabase.rpc('record_advert_view',{p_id:String(item.id)});
+        if(error){try{sessionStorage.removeItem(key);}catch{}return;}
+        if(data!=null){item.view_count=data;card.querySelector('[data-view-count]').textContent='👁 '+data+' views';}
+      };
+      card.querySelector('[data-view-advert]').onclick=()=>{recordView();const dlg=document.createElement('dialog');dlg.innerHTML='<h3></h3><p></p><button type="button">Close</button>';dlg.querySelector('h3').textContent=item.title;dlg.querySelector('p').textContent=item.description||'';dlg.querySelector('button').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal();};
+      card.addEventListener('click',e=>{if(e.target.closest('img,[data-message-seller],[data-buy],[data-offer],a[href^="tel:"],a[href^="sms:"],a[href^="https://wa.me/"]'))recordView();});
       const img=card.querySelector('img');if(!img||!photos.length)return;
       let index=0,viewer=null;const count=photos.length;
       const step=n=>{index=(index+n+count)%count;img.src=photos[index];const label=card.querySelector('[data-photo-count]');if(label)label.textContent=(index+1)+' / '+count;if(viewer){viewer.querySelector('img').src=photos[index];viewer.querySelector('span').textContent=(index+1)+' / '+count;}};
