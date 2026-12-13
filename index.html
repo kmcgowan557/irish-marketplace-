@@ -608,7 +608,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
         const dialog=document.createElement('dialog');
         dialog.setAttribute('aria-label','Share advert');
         dialog.innerHTML='<h3>Share advert</h3><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="button" data-fb target="_blank" rel="noopener noreferrer">Facebook</a><a class="button" data-wa target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="button" data-email>Email</a><button type="button" data-copy>Copy link</button><button type="button" data-native>More options</button><button type="button" data-close>Close</button></div><p role="status"></p><input readonly aria-label="Advert link" style="width:100%">';
-        dialog.querySelector('[data-fb]').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link);
+        dialog.querySelector('[data-fb]').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(new URL('/share/'+encodeURIComponent(String(item.id))+'.html',location.origin).href);
         dialog.querySelector('[data-wa]').href='https://wa.me/?text='+encodeURIComponent(message+' '+link);
         dialog.querySelector('[data-email]').href='mailto:?subject='+encodeURIComponent(message)+'&body='+encodeURIComponent(message+'\n'+link);
         const field=dialog.querySelector('input');field.value=link;
