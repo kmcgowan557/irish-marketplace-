@@ -577,6 +577,7 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
           <p>${escapeHtml(item.description || '')}</p>
           ${Number.isFinite(price) && price > 0 && item.user_id && item.user_id !== currentUser?.id ? `<button type="button" class="buy-now" data-buy="${escapeHtml(String(item.id))}">Buy Now</button><button type="button" class="secondary" style="border:1px solid #f58220;margin-top:6px" data-offer="${escapeHtml(String(item.id))}">Make an Offer</button>` : ''}
           <div class="listing-actions">
+            ${item.user_id===currentUser?.id?'<button type="button" class="secondary" data-manage-contact="'+escapeHtml(String(item.id))+'">Manage contact options</button>':''}
             <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
               ${saved ? '♥ Saved' : '♡ Save advert'}
             </button>
@@ -596,6 +597,27 @@ section[aria-labelledby="shopWelcomeHeading"] p:last-child{font-size:12px!import
       const swipe=el=>{let x=0,y=0;el.addEventListener('touchstart',e=>{x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY;},{passive:true});el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(count>1&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);},{passive:true});};
       const open=()=>{if(viewer)return;viewer=document.createElement('dialog');viewer.className='advert-photo-viewer';viewer.setAttribute('aria-label','Advert photographs');viewer.innerHTML='<button type="button" data-close>Close ×</button><img alt=""><div style="display:flex;align-items:center;justify-content:center;gap:12px"><button type="button" data-prev aria-label="Previous photo">‹</button><span></span><button type="button" data-next aria-label="Next photo">›</button></div>';const full=viewer.querySelector('img');full.src=photos[index];full.alt=img.alt;viewer.querySelector('span').textContent=(index+1)+' / '+count;viewer.querySelector('[data-close]').onclick=()=>viewer.close();viewer.querySelector('[data-prev]').onclick=()=>step(-1);viewer.querySelector('[data-next]').onclick=()=>step(1);viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);});viewer.addEventListener('close',()=>{viewer.remove();viewer=null;img.focus();});swipe(full);document.body.append(viewer);viewer.showModal();};
       img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Enlarge photograph: '+img.alt);img.onclick=open;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};swipe(img);
+    });
+    $('listings').querySelectorAll('[data-manage-contact]').forEach(button=>{
+      button.onclick=()=>{
+        const item=allListings.find(x=>String(x.id)===button.dataset.manageContact);
+        if(!currentUser||item?.user_id!==currentUser.id)return;
+        const dialog=document.createElement('dialog');
+        dialog.innerHTML='<form><h3>Manage contact options</h3><p>Your number will be public if you enable any phone contact option. Website messages remain available.</p><label>Mobile number <input type="tel" name="phone"></label><p><label><input type="checkbox" name="call"> Ring seller</label></p><p><label><input type="checkbox" name="sms"> Text seller</label></p><p><label><input type="checkbox" name="wa"> WhatsApp seller</label></p><p role="status"></p><button type="submit">Save contact options</button> <button type="button" data-cancel>Cancel</button></form>';
+        const form=dialog.querySelector('form'),f=form.elements,status=dialog.querySelector('[role=status]');
+        f.phone.value=item.contact_phone||'';f.call.checked=!!item.contact_call;f.sms.checked=!!item.contact_sms;f.wa.checked=!!item.contact_whatsapp;
+        dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+        dialog.addEventListener('close',()=>dialog.remove());
+        form.onsubmit=async e=>{
+          e.preventDefault();if(currentUser?.id!==item.user_id)return;
+          const enabled=f.call.checked||f.sms.checked||f.wa.checked;
+          const phone=enabled?f.phone.value.trim().replace(/[\s()-]/g,'').replace(/^00/,'+').replace(/^0/,'+353'):null;
+          if(enabled&&!/^\+[1-9][0-9]{7,14}$/.test(phone)){status.textContent='Enter a valid phone number.';return;}
+          const save=form.querySelector('[type=submit]');save.disabled=true;
+          try{const {data,error}=await supabase.rpc('manage_advert_contact',{p_id:String(item.id),p_phone:phone,p_call:f.call.checked,p_sms:f.sms.checked,p_whatsapp:f.wa.checked});if(error||data!==true)throw Error(error?.message||'Unable to save');dialog.close();await loadListings();}catch(e){status.textContent=e.message;save.disabled=false;}
+        };
+        document.body.append(dialog);dialog.showModal();
+      };
     });
     $('listings').querySelectorAll('[data-offer]').forEach(button => {
       button.addEventListener('click', async () => {
