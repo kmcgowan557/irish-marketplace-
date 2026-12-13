@@ -31,3 +31,34 @@ root=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
 for address in ['https://myhobbyspace.ie/','https://myhobbyspace.ie/hobby-services.html']+['https://myhobbyspace.ie/share/'+p.name for p in sorted(keep)]:
     ET.SubElement(ET.SubElement(root,'url'),'loc').text=address
 ET.ElementTree(root).write('sitemap.xml',encoding='utf-8',xml_declaration=True)
+
+# Public directory profiles only; never export owner IDs or contact details.
+import re
+from urllib.parse import quote
+directory=pathlib.Path('directory');directory.mkdir(exist_ok=True)
+directory_keep=set()
+for kind,table,fields,filter_query in [
+    ('shop','business_shops','id,name,slug,county,category,description','&published=eq.true'),
+    ('club','hobby_clubs','id,name,county,category,description','')]:
+    records=[]
+    for offset in range(0,100000,500):
+        req=urllib.request.Request(base+'/rest/v1/'+table+'?select='+fields+filter_query+'&order=id.asc',headers={'apikey':key,'Range':f'{offset}-{offset+499}'})
+        with urllib.request.urlopen(req,timeout=30) as res: batch=json.load(res)
+        records.extend(batch)
+        if len(batch)<500: break
+    else: raise RuntimeError('Directory limit exceeded')
+    for item in records:
+        identifier=str(item['id'])
+        if not re.fullmatch(r'[a-zA-Z0-9-]+',identifier): continue
+        path=directory/(kind+'-'+identifier+'.html')
+        canonical='https://myhobbyspace.ie/'+path.as_posix()
+        target='https://myhobbyspace.ie/?'+kind+'='+quote(str(item.get('slug') or identifier),safe='')
+        title=e(item['name'])+' | '+e(item.get('category') or 'Hobbies')+' | '+e(item.get('county') or 'Ireland')
+        desc=e(' '.join(str(item.get('description') or '').split())[:1000])
+        page=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}"></head><body style="font:16px system-ui;max-width:760px;margin:40px auto;padding:20px;color:#123d2c"><a href="https://myhobbyspace.ie/">MyHobbySpace.ie</a><h1>{title}</h1><p>{desc}</p><a href="{e(target)}">View full {kind} profile</a></body></html>'
+        path.write_text(page,encoding='utf-8')
+        directory_keep.add(path)
+        ET.SubElement(ET.SubElement(root,'url'),'loc').text=canonical
+for path in directory.glob('*.html'):
+    if re.fullmatch(r'(shop|club)-[a-zA-Z0-9-]+',path.stem) and path not in directory_keep: path.unlink()
+ET.ElementTree(root).write('sitemap.xml',encoding='utf-8',xml_declaration=True)
