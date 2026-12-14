@@ -39,7 +39,7 @@ directory=pathlib.Path('directory');directory.mkdir(exist_ok=True)
 directory_keep=set()
 for kind,table,fields,filter_query in [
     ('shop','business_shops','id,name,slug,county,category,description','&published=eq.true'),
-    ('club','hobby_clubs','id,name,county,category,description','')]:
+    ('club','hobby_clubs','id,name,county,category,description,logo_url,photo_urls','')]:
     records=[]
     for offset in range(0,100000,500):
         req=urllib.request.Request(base+'/rest/v1/'+table+'?select='+fields+filter_query+'&order=id.asc',headers={'apikey':key,'Range':f'{offset}-{offset+499}'})
@@ -55,7 +55,12 @@ for kind,table,fields,filter_query in [
         target='https://myhobbyspace.ie/?'+kind+'='+quote(str(item.get('slug') or identifier),safe='')
         title=e(item['name'])+' | '+e(item.get('category') or 'Hobbies')+' | '+e(item.get('county') or 'Ireland')
         desc=e(' '.join(str(item.get('description') or '').split())[:1000])
-        page=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}"></head><body style="font:16px system-ui;max-width:760px;margin:40px auto;padding:20px;color:#123d2c"><a href="https://myhobbyspace.ie/">MyHobbySpace.ie</a><h1>{title}</h1><p>{desc}</p><a href="{e(target)}">View full {kind} profile</a></body></html>'
+        og=''
+        if kind=='club':
+            image=next((v for v in [item.get('logo_url'),*(item.get('photo_urls') or [])] if isinstance(v,str) and v.startswith(base+'/storage/v1/object/public/club-photos/')), '')
+            og=f'<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="MyHobbySpace.ie">'
+            if image: og+=f'<meta property="og:image" content="{e(image)}">'
+        page=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{og}</head><body style="font:16px system-ui;max-width:760px;margin:40px auto;padding:20px;color:#123d2c"><a href="https://myhobbyspace.ie/">MyHobbySpace.ie</a><h1>{title}</h1><p>{desc}</p><a href="{e(target)}">View full {kind} profile</a></body></html>'
         path.write_text(page,encoding='utf-8')
         directory_keep.add(path)
         ET.SubElement(ET.SubElement(root,'url'),'loc').text=canonical
