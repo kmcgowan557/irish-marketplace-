@@ -433,7 +433,7 @@ header .mhs-nav button{border-radius:12px}
       <h2 id="latestHeading">Latest adverts</h2>
       <button id="showCreate" class="hidden" type="button">+ Place an advert</button>
     </div>
-    <p id="resultsNote" class="results-note" aria-live="polite"></p>
+    <div id="fishingShopShortcut" hidden style="margin:12px 0;padding:14px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><button id="fishingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">🎣 Fishing Tackle Shops</button><p style="margin:8px 0 0">Find registered fishing tackle shops across Ireland.</p></div><p id="resultsNote" class="results-note" aria-live="polite"></p>
     <div id="listings" class="grid" style="margin-top:16px">
       <p class="muted">Loading adverts...</p>
     </div>
@@ -1092,6 +1092,7 @@ header .mhs-nav button{border-radius:12px}
   $('sortOrder').addEventListener('change', renderListings);
   $('showMode').addEventListener('change', renderListings);
   $('clearSearch').addEventListener('click', () => {
+    $('fishingShopShortcut').hidden=true;
     $('search').value = '';
     $('county').value = '';
     $('category').value = '';
@@ -1101,6 +1102,7 @@ header .mhs-nav button{border-radius:12px}
   });
   document.querySelectorAll('.category-chip').forEach(button => {
     button.addEventListener('click', () => {
+      $('fishingShopShortcut').hidden = button.dataset.hobbySearch !== 'Fishing';
       $('category').value = button.dataset.category;
       $('search').value = button.dataset.hobbySearch || '';
       $('county').value = '';
@@ -1498,6 +1500,7 @@ header .mhs-nav button{border-radius:12px}
       }
     }
   }
+  $('fishingShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Fishing';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('shopSearchForm').onsubmit=e=>{e.preventDefault();loadBusinessShops();};
   $('shopClear').onclick=()=>{$('shopSearchForm').reset();loadBusinessShops();};
   document.getElementById('shopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth'});};
