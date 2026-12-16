@@ -433,7 +433,7 @@ header .mhs-nav button{border-radius:12px}
       <h2 id="latestHeading">Latest adverts</h2>
       <button id="showCreate" class="hidden" type="button">+ Place an advert</button>
     </div>
-    <div id="fishingShopShortcut" hidden style="margin:12px 0;padding:14px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><button id="fishingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">🎣 Fishing Tackle Shops</button><p style="margin:8px 0 0">Find registered fishing tackle shops across Ireland.</p></div><div id="golfShopShortcut" hidden style="margin:12px 0"><button id="golfShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">⛳ Golf Shops</button></div><div id="antiquesShopShortcut" hidden style="margin:12px 0"><button id="antiquesShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Antiques &amp; Vintage Shops</button></div><div id="photoShopShortcut" hidden style="margin:12px 0"><button id="photoShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Photography &amp; Camera Shops</button></div><p id="resultsNote" class="results-note" aria-live="polite"></p>
+    <div id="fishingShopShortcut" hidden style="margin:12px 0;padding:14px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><button id="fishingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">🎣 Fishing Tackle Shops</button><p style="margin:8px 0 0">Find registered fishing tackle shops across Ireland.</p></div><div id="golfShopShortcut" hidden style="margin:12px 0"><button id="golfShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">⛳ Golf Shops</button></div><div id="antiquesShopShortcut" hidden style="margin:12px 0"><button id="antiquesShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Antiques &amp; Vintage Shops</button></div><div id="photoShopShortcut" hidden style="margin:12px 0"><button id="photoShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Photography &amp; Camera Shops</button></div><div id="cyclingShopShortcut" hidden style="margin:12px 0"><button id="cyclingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Bicycle Shops</button></div><p id="resultsNote" class="results-note" aria-live="polite"></p>
     <div id="listings" class="grid" style="margin-top:16px">
       <p class="muted">Loading adverts...</p>
     </div>
@@ -1092,7 +1092,7 @@ header .mhs-nav button{border-radius:12px}
   $('sortOrder').addEventListener('change', renderListings);
   $('showMode').addEventListener('change', renderListings);
   $('clearSearch').addEventListener('click', () => {
-    $('fishingShopShortcut').hidden=true;$('golfShopShortcut').hidden=true;$('photoShopShortcut').hidden=true;$('antiquesShopShortcut').hidden=true;
+    $('fishingShopShortcut').hidden=true;$('golfShopShortcut').hidden=true;$('cyclingShopShortcut').hidden=true;$('photoShopShortcut').hidden=true;$('antiquesShopShortcut').hidden=true;
     $('search').value = '';
     $('county').value = '';
     $('category').value = '';
@@ -1104,6 +1104,7 @@ header .mhs-nav button{border-radius:12px}
     button.addEventListener('click', () => {
       $('fishingShopShortcut').hidden = button.dataset.hobbySearch !== 'Fishing';
       $('golfShopShortcut').hidden = button.dataset.hobbySearch !== 'Golf';
+      $('cyclingShopShortcut').hidden = button.dataset.hobbySearch !== 'Cycling';
       $('photoShopShortcut').hidden = button.dataset.hobbySearch !== 'Photography';
       $('antiquesShopShortcut').hidden = !['Collectables','Antiques & Vintage Collecting'].includes(button.dataset.hobbySearch);
       $('category').value = button.dataset.category;
@@ -1504,6 +1505,7 @@ header .mhs-nav button{border-radius:12px}
     }
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Fishing')) renderFishingDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Golf')) renderGolfDirectory(data);
+    if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Cycling')) renderCyclingDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Photography')) renderPhotographyDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Antiques & Vintage Collecting')) renderAntiquesDirectory(data);
   }
@@ -1525,6 +1527,16 @@ header .mhs-nav button{border-radius:12px}
     if(!matches.length)return;
     if(!registered.length)shopStatus.textContent='';
     const root=shopNode('section','',shopResults);shopNode('h3','Golf shop directory',root);shopNode('p','Public business listings, not registered storefronts. Contact shops directly.',root);
+    for(const [name,c,address,phone,email,website] of matches){const card=shopNode('article','',root);card.className='storefront-product';shopNode('h3',name,card);shopNode('p','Directory listing · '+c,card);shopNode('p',address,card);if(phone){const a=shopNode('a',phone,card);a.href='tel:'+phone;}if(email){const a=shopNode('a',email,card);a.href='mailto:'+email;a.style.display='block';}if(website){const a=shopNode('a','Official store information',card);a.href=website;a.style.display='block';a.rel='noopener noreferrer';}}
+  }
+  function renderCyclingDirectory(registered){
+    const rows=[["Cycle Superstore","Dublin","Airton Road, Tallaght","+35314632270","sales@cyclesuperstore.ie","https://www.cyclesuperstore.ie"],["360 Cycles","Dublin","360 Clontarf Road","+35318533107","info@360cycles.ie","https://www.360cycles.ie"],["The Bike Institute","Dublin","22 Lower Dorset Street","+353831537861","info@thebikeinstitute.ie","https://www.thebikeinstitute.ie"],["CycleBike","Dublin","4 Mary’s Abbey","+3538747474","","https://www.cyclebike.ie"],["Cycleways","Dublin","31 Ormond Quay Lower","+35318734748","","https://cycleways.com"],["Pennyfarthing Cycles","Dublin","82 Camden Street Lower","+35314780174","","https://www.pennyfarthingcycles.com"],["Hennessy Cycles","Cork","Lower Patrick Street, Fermoy","+3532530913"],["Mike’s Bike Shop","Cork","Blackwater Centre, Fermoy","+353872022506","","https://www.mikesbikeshop.ie"],["Pi Cycles","Cork","152 West End, Mallow","+3532231717","","https://www.picycles.ie"],["Velocity Cycles","Cork","1 Coolroe West Village, Ballincollig","+353214873804"],["Douglas Cycles","Cork","4 St Anthony’s Villas, Douglas West","+353214364340","douglascycles@hotmail.com"],["Cyclescene","Cork","396 Blarney Street","+353214301183","cyclescene@gmail.com"],["Kilgrews Cycles","Cork","6 Kyle Street","+353214276255","sales@kilgrewscycles.ie"],["McCarthy Cycles","Cork","NOF Commercial Centre, Mallow Road","+353214308951","mccarthycycles@gmail.com"],["Rothar Cycles","Cork","55 Barrack Street","+353214313133","info@rotharcycles.ie"],["The Bike Shed","Cork","College Commercial Park, Magazine Road","+353866028228","corkbikeshed@gmail.com"],["Victoria Cycles","Cork","Victoria Cross","+353214342240"],["Jim Caball Himself","Kerry","Staughton’s Row, Tralee","+353667121654","","https://jimcaballhimself.ie"],["Casey Cycles","Kerry","New Street, Cahersiveen","+353669472474","","https://www.bikehirekerry.com"],["McConvey Cycles","Antrim","183 Ormeau Road, Belfast","+442890330322","shop@mcconveycycles.com"],["Slane Cycles","Antrim","171 Andersonstown Road, Belfast","+442890600040","info@slanecycles.com"],["Cycleology","Armagh","3 College Street, Armagh","+442837528223"],["Feel Good Bicycles","Cavan","Virginia Shopping Centre","+353498547886","info@feelgoodbicycles.ie"],["The Bike Doc","Clare","Ballycasey Craft & Design Centre, Shannon","+353871617175"],["Top Bike Ennis","Clare","Cornmarket Street, Ennis","+353656891226"],["Mourne Cycles","Down","9 Dundrum Road, Newcastle","+442843727272"],["Revolution Bike Store","Down","Loughway Business Park, Newry","+442830832829","info@revolutionbikestore.com"],["Coleman Cycles","Carlow","Charlotte Street","+353599131273","","https://colemancycles.com"],["Cycletrax","Carlow","Dolmen Retail Park, Tullow Road","+353599174618","","https://www.cycletrax.net"],["GP Cycles","Carlow","Unit 3 Main Street, Ballon","+353894587672","gpcycles@eircom.net"],["Altitude – The Bicycle People","Waterford","Waterford","+35351870356"],["Adrenalin Sports and Cycles","Limerick","County Limerick","+3536977027"],["Ballymahon Greenway Cycles","Longford","Ballymahon","+353906438608"],["All Things Connemara","Galway","Clifden","+3539522630"],["Apex Cycles","Kildare","County Kildare","+353894140401"]];
+    const county=$('shopCounty').value.toLowerCase(),keyword=$('shopKeyword').value.trim().toLowerCase();
+    const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const matches=rows.filter(([name,c,address,phone,email])=>(!county||c.toLowerCase()===county)&&(!keyword||[name,c,address].join(' ').toLowerCase().includes(keyword))&&!registered.some(r=>norm(r.name)===norm(name)||(email&&email!=='customerservice@halpennygolf.com'&&r.contact_email?.toLowerCase()===email)));
+    if(!matches.length)return;
+    if(!registered.length)shopStatus.textContent='';
+    const root=shopNode('section','',shopResults);shopNode('h3','Bicycle Shops directory',root);shopNode('p','Public business listings, not registered storefronts. Contact shops directly.',root);
     for(const [name,c,address,phone,email,website] of matches){const card=shopNode('article','',root);card.className='storefront-product';shopNode('h3',name,card);shopNode('p','Directory listing · '+c,card);shopNode('p',address,card);if(phone){const a=shopNode('a',phone,card);a.href='tel:'+phone;}if(email){const a=shopNode('a',email,card);a.href='mailto:'+email;a.style.display='block';}if(website){const a=shopNode('a','Official store information',card);a.href=website;a.style.display='block';a.rel='noopener noreferrer';}}
   }
   function renderPhotographyDirectory(registered){
@@ -1549,6 +1561,7 @@ header .mhs-nav button{border-radius:12px}
   }
   $('antiquesShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Antiques & Vintage Collecting';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('photoShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Photography';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
+  $('cyclingShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Cycling';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('golfShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Golf';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('fishingShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Fishing';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('shopSearchForm').onsubmit=e=>{e.preventDefault();loadBusinessShops();};
