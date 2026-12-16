@@ -433,7 +433,7 @@ header .mhs-nav button{border-radius:12px}
       <h2 id="latestHeading">Latest adverts</h2>
       <button id="showCreate" class="hidden" type="button">+ Place an advert</button>
     </div>
-    <div id="fishingShopShortcut" hidden style="margin:12px 0;padding:14px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><button id="fishingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">🎣 Fishing Tackle Shops</button><p style="margin:8px 0 0">Find registered fishing tackle shops across Ireland.</p></div><div id="golfShopShortcut" hidden style="margin:12px 0"><button id="golfShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">⛳ Golf Shops</button></div><div id="antiquesShopShortcut" hidden style="margin:12px 0"><button id="antiquesShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Antiques &amp; Vintage Shops</button></div><div id="photoShopShortcut" hidden style="margin:12px 0"><button id="photoShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Photography &amp; Camera Shops</button></div><div id="cyclingShopShortcut" hidden style="margin:12px 0"><button id="cyclingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Bicycle Shops</button></div><div id="gardenShopShortcut" hidden style="margin:12px 0"><button id="gardenShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Garden Centres &amp; Nurseries</button></div><p id="resultsNote" class="results-note" aria-live="polite"></p>
+    <div id="fishingShopShortcut" hidden style="margin:12px 0;padding:14px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><button id="fishingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">🎣 Fishing Tackle Shops</button><p style="margin:8px 0 0">Find registered fishing tackle shops across Ireland.</p></div><div id="golfShopShortcut" hidden style="margin:12px 0"><button id="golfShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">⛳ Golf Shops</button></div><div id="antiquesShopShortcut" hidden style="margin:12px 0"><button id="antiquesShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Antiques &amp; Vintage Shops</button></div><div id="photoShopShortcut" hidden style="margin:12px 0"><button id="photoShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Photography &amp; Camera Shops</button></div><div id="cyclingShopShortcut" hidden style="margin:12px 0"><button id="cyclingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Bicycle Shops</button></div><div id="gardenShopShortcut" hidden style="margin:12px 0"><button id="gardenShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Garden Centres &amp; Nurseries</button></div><div id="campShopShortcut" hidden style="margin:12px 0"><button id="campShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Camping &amp; Outdoor Shops</button></div><p id="resultsNote" class="results-note" aria-live="polite"></p>
     <div id="listings" class="grid" style="margin-top:16px">
       <p class="muted">Loading adverts...</p>
     </div>
@@ -1092,7 +1092,7 @@ header .mhs-nav button{border-radius:12px}
   $('sortOrder').addEventListener('change', renderListings);
   $('showMode').addEventListener('change', renderListings);
   $('clearSearch').addEventListener('click', () => {
-    $('fishingShopShortcut').hidden=true;$('golfShopShortcut').hidden=true;$('gardenShopShortcut').hidden=true;$('cyclingShopShortcut').hidden=true;$('photoShopShortcut').hidden=true;$('antiquesShopShortcut').hidden=true;
+    $('fishingShopShortcut').hidden=true;$('golfShopShortcut').hidden=true;$('campShopShortcut').hidden=true;$('gardenShopShortcut').hidden=true;$('cyclingShopShortcut').hidden=true;$('photoShopShortcut').hidden=true;$('antiquesShopShortcut').hidden=true;
     $('search').value = '';
     $('county').value = '';
     $('category').value = '';
@@ -1104,6 +1104,7 @@ header .mhs-nav button{border-radius:12px}
     button.addEventListener('click', () => {
       $('fishingShopShortcut').hidden = button.dataset.hobbySearch !== 'Fishing';
       $('golfShopShortcut').hidden = button.dataset.hobbySearch !== 'Golf';
+      $('campShopShortcut').hidden = !['Camping','Outdoor & Camping'].includes(button.dataset.hobbySearch);
       $('gardenShopShortcut').hidden = button.dataset.hobbySearch !== 'Gardening';
       $('cyclingShopShortcut').hidden = button.dataset.hobbySearch !== 'Cycling';
       $('photoShopShortcut').hidden = button.dataset.hobbySearch !== 'Photography';
@@ -1506,6 +1507,7 @@ header .mhs-nav button{border-radius:12px}
     }
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Fishing')) renderFishingDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Golf')) renderGolfDirectory(data);
+    if(!slug && (!$('shopCategory').value || ['Camping','Outdoor & Camping'].includes($('shopCategory').value))) renderCampingDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Gardening')) renderGardeningDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Cycling')) renderCyclingDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Photography')) renderPhotographyDirectory(data);
@@ -1529,6 +1531,16 @@ header .mhs-nav button{border-radius:12px}
     if(!matches.length)return;
     if(!registered.length)shopStatus.textContent='';
     const root=shopNode('section','',shopResults);shopNode('h3','Golf shop directory',root);shopNode('p','Public business listings, not registered storefronts. Contact shops directly.',root);
+    for(const [name,c,address,phone,email,website] of matches){const card=shopNode('article','',root);card.className='storefront-product';shopNode('h3',name,card);shopNode('p','Directory listing · '+c,card);shopNode('p',address,card);if(phone){const a=shopNode('a',phone,card);a.href='tel:'+phone;}if(email){const a=shopNode('a',email,card);a.href='mailto:'+email;a.style.display='block';}if(website){const a=shopNode('a','Official store information',card);a.href=website;a.style.display='block';a.rel='noopener noreferrer';}}
+  }
+  function renderCampingDirectory(registered){
+    const rows=[["Great Outdoors","Dublin","53–54 South Great George’s Street","+35316794293","orders@greatoutdoors.ie","https://www.greatoutdoors.ie/pages/store-locator"],["Columbia Dublin","Dublin","7–9 Trinity Street","+35315253610","","https://www.greatoutdoors.ie/pages/store-locator"],["53 Degrees North – Carrickmines","Dublin","Unit 3 The Park, Carrickmines","+35312149352","","https://www.53degreesnorth.ie/pages/our-stores"],["53 Degrees North – Blanchardstown","Dublin","Unit 416 Blanchardstown Centre","+35318249156","","https://www.53degreesnorth.ie/pages/our-stores"],["53 Degrees North – Cork","Cork","Unit 7 Cornmarket Centre","+353212439756","","https://www.53degreesnorth.ie/pages/our-stores"],["53 Degrees North – Arnotts","Dublin","12 Henry Street","+35318249159","","https://www.53degreesnorth.ie/pages/our-stores"],["Radar Stores","Limerick","7 Foxes Bow","+35361417262"],["Landers Outdoor World","Kerry","Mile Height Retail Park, Tralee","+353667126644"],["O’Sullivan’s Outdoor Store","Kerry","New Street, Killarney","+353646626927"],["Venture Out","Clare","19 Parnell Street, Ennis","+353656820826"],["Wild Side Sports","Cork","N71, Bandon","+353238829706"],["Outdoor Adventure Store","Cork","23–24 Paul Street","+353214276382","","https://www.outdooradventurestore.ie"],["Portwest Outdoor Shop","Kerry","94 New Street, Killarney","+353647764200"],["Trespass – Mahon Point","Cork","Unit 33 Mahon Point Shopping Centre","+353214515339"],["Outback Jacks","Galway","Ballybane Industrial Estate","+35391761841"],["Padmore & Barnes","Kilkenny","Wolfe Tone Street","+353567721037"],["O’Meara Camping","Dublin","Unit 5, Drimnagh, D12 YK06","+35314534070"],["The Scout Shop","Wicklow","Bray South Business Park, Killarney Road","+35312764426"],["booley","Galway","Eglinton Street","+35391562869"]];
+    const county=$('shopCounty').value.toLowerCase(),keyword=$('shopKeyword').value.trim().toLowerCase();
+    const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const matches=rows.filter(([name,c,address,phone,email])=>(!county||c.toLowerCase()===county)&&(!keyword||[name,c,address].join(' ').toLowerCase().includes(keyword))&&!registered.some(r=>norm(r.name)===norm(name)||(email&&email!=='customerservice@halpennygolf.com'&&r.contact_email?.toLowerCase()===email)));
+    if(!matches.length)return;
+    if(!registered.length)shopStatus.textContent='';
+    const root=shopNode('section','',shopResults);shopNode('h3','Camping & Outdoor Shops',root);shopNode('p','Public business listings, not registered storefronts. Contact shops directly.',root);
     for(const [name,c,address,phone,email,website] of matches){const card=shopNode('article','',root);card.className='storefront-product';shopNode('h3',name,card);shopNode('p','Directory listing · '+c,card);shopNode('p',address,card);if(phone){const a=shopNode('a',phone,card);a.href='tel:'+phone;}if(email){const a=shopNode('a',email,card);a.href='mailto:'+email;a.style.display='block';}if(website){const a=shopNode('a','Official store information',card);a.href=website;a.style.display='block';a.rel='noopener noreferrer';}}
   }
   function renderGardeningDirectory(registered){
@@ -1575,6 +1587,7 @@ header .mhs-nav button{border-radius:12px}
   $('photoShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Photography';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('cyclingShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Cycling';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('gardenShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Gardening';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
+  $('campShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();const select=$('shopCategory');select.value=Array.from(select.options).some(o=>o.value==='Camping')?'Camping':'Outdoor & Camping';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('golfShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Golf';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('fishingShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Fishing';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('shopSearchForm').onsubmit=e=>{e.preventDefault();loadBusinessShops();};
