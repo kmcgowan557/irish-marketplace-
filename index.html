@@ -257,7 +257,7 @@ header .mhs-nav button{border-radius:12px}
     <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
     <label for="password">Password</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-    <div class="row">
+    <div id="registrationConsent" style="margin:12px 0"><label style="display:flex;align-items:flex-start;gap:10px;font-weight:400"><input id="acceptLegalTerms" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms and Conditions</a> and acknowledge the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a> (required to create an account).</span></label><label style="display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-weight:400"><input id="acceptMarketing" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I would like to receive promotional emails from MyHobbySpace (optional).</span></label></div><div class="row">
       <button id="register" type="button">Create account</button>
       <button id="signIn" class="secondary" type="button">Sign in</button>
     </div>
@@ -1163,9 +1163,10 @@ header .mhs-nav button{border-radius:12px}
     const password = $('password').value;
     if (!email || !password) return setStatus('Enter your email address and password.', 'error');
     if (password.length < 6) return setStatus('Your password must be at least 6 characters.', 'error');
+    if (!$('acceptLegalTerms').checked) return setStatus('Please accept the Terms and Conditions before creating an account.', 'error');
     $('register').disabled = true;
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { terms_version: '2026-12-16', terms_accepted_at: new Date().toISOString(), marketing_opt_in: $('acceptMarketing').checked } } });
       if (error) throw error;
       if (data.session) {
         setStatus('Your account has been created and you are signed in.', 'success');
@@ -2455,8 +2456,8 @@ async function loadCommunitySpotlight(){
 loadCommunitySpotlight().catch(()=>{});
 
 </script>
-<section id="mhsAnalyticsNotice" hidden aria-label="Analytics cookie preferences" style="position:fixed;bottom:0;left:0;right:0;z-index:10000;background:#fff;color:#18231f;padding:16px;box-shadow:0 -2px 12px #0003"><strong>Optional analytics cookies</strong><p>With your permission, Google Analytics helps us understand visits to MyHobbySpace. Google receives usage and device information. You can decline and still use the website, or change your choice anytime.</p><button type="button" id="mhsAnalyticsYes">Accept analytics</button> <button type="button" id="mhsAnalyticsNo" style="background:#123d2c;color:white">Reject analytics</button> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a></section>
-<div style="padding:12px;text-align:center"><button type="button" id="mhsAnalyticsSettings" class="secondary">Analytics cookie settings</button></div>
+<section id="mhsAnalyticsNotice" hidden aria-label="Analytics cookie preferences" style="position:fixed;bottom:0;left:0;right:0;z-index:10000;background:#fff;color:#18231f;padding:16px;box-shadow:0 -2px 12px #0003"><strong>Optional analytics cookies</strong><p>With your permission, Google Analytics helps us understand visits to MyHobbySpace. Google receives usage and device information. You can decline and still use the website, or change your choice anytime.</p><button type="button" id="mhsAnalyticsYes">Accept analytics</button> <button type="button" id="mhsAnalyticsNo" style="background:#123d2c;color:white">Reject analytics</button> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a> · <a href="legal.html#cookies">Cookie policy</a></section>
+<div style="padding:12px;text-align:center"><button type="button" id="mhsAnalyticsSettings" class="secondary">Manage cookie preferences</button></div>
 <script>
 (function(){
 const id='G-V2DC8H2JRT', key='mhs_analytics_choice_v1', notice=document.getElementById('mhsAnalyticsNotice');
