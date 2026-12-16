@@ -433,7 +433,7 @@ header .mhs-nav button{border-radius:12px}
       <h2 id="latestHeading">Latest adverts</h2>
       <button id="showCreate" class="hidden" type="button">+ Place an advert</button>
     </div>
-    <div id="fishingShopShortcut" hidden style="margin:12px 0;padding:14px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><button id="fishingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">🎣 Fishing Tackle Shops</button><p style="margin:8px 0 0">Find registered fishing tackle shops across Ireland.</p></div><div id="golfShopShortcut" hidden style="margin:12px 0"><button id="golfShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">⛳ Golf Shops</button></div><div id="antiquesShopShortcut" hidden style="margin:12px 0"><button id="antiquesShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Antiques &amp; Vintage Shops</button></div><div id="photoShopShortcut" hidden style="margin:12px 0"><button id="photoShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Photography &amp; Camera Shops</button></div><div id="cyclingShopShortcut" hidden style="margin:12px 0"><button id="cyclingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Bicycle Shops</button></div><p id="resultsNote" class="results-note" aria-live="polite"></p>
+    <div id="fishingShopShortcut" hidden style="margin:12px 0;padding:14px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><button id="fishingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">🎣 Fishing Tackle Shops</button><p style="margin:8px 0 0">Find registered fishing tackle shops across Ireland.</p></div><div id="golfShopShortcut" hidden style="margin:12px 0"><button id="golfShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">⛳ Golf Shops</button></div><div id="antiquesShopShortcut" hidden style="margin:12px 0"><button id="antiquesShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Antiques &amp; Vintage Shops</button></div><div id="photoShopShortcut" hidden style="margin:12px 0"><button id="photoShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Photography &amp; Camera Shops</button></div><div id="cyclingShopShortcut" hidden style="margin:12px 0"><button id="cyclingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Bicycle Shops</button></div><div id="gardenShopShortcut" hidden style="margin:12px 0"><button id="gardenShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Garden Centres &amp; Nurseries</button></div><p id="resultsNote" class="results-note" aria-live="polite"></p>
     <div id="listings" class="grid" style="margin-top:16px">
       <p class="muted">Loading adverts...</p>
     </div>
@@ -1092,7 +1092,7 @@ header .mhs-nav button{border-radius:12px}
   $('sortOrder').addEventListener('change', renderListings);
   $('showMode').addEventListener('change', renderListings);
   $('clearSearch').addEventListener('click', () => {
-    $('fishingShopShortcut').hidden=true;$('golfShopShortcut').hidden=true;$('cyclingShopShortcut').hidden=true;$('photoShopShortcut').hidden=true;$('antiquesShopShortcut').hidden=true;
+    $('fishingShopShortcut').hidden=true;$('golfShopShortcut').hidden=true;$('gardenShopShortcut').hidden=true;$('cyclingShopShortcut').hidden=true;$('photoShopShortcut').hidden=true;$('antiquesShopShortcut').hidden=true;
     $('search').value = '';
     $('county').value = '';
     $('category').value = '';
@@ -1104,6 +1104,7 @@ header .mhs-nav button{border-radius:12px}
     button.addEventListener('click', () => {
       $('fishingShopShortcut').hidden = button.dataset.hobbySearch !== 'Fishing';
       $('golfShopShortcut').hidden = button.dataset.hobbySearch !== 'Golf';
+      $('gardenShopShortcut').hidden = button.dataset.hobbySearch !== 'Gardening';
       $('cyclingShopShortcut').hidden = button.dataset.hobbySearch !== 'Cycling';
       $('photoShopShortcut').hidden = button.dataset.hobbySearch !== 'Photography';
       $('antiquesShopShortcut').hidden = !['Collectables','Antiques & Vintage Collecting'].includes(button.dataset.hobbySearch);
@@ -1505,6 +1506,7 @@ header .mhs-nav button{border-radius:12px}
     }
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Fishing')) renderFishingDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Golf')) renderGolfDirectory(data);
+    if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Gardening')) renderGardeningDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Cycling')) renderCyclingDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Photography')) renderPhotographyDirectory(data);
     if(!slug && (!$('shopCategory').value || $('shopCategory').value==='Antiques & Vintage Collecting')) renderAntiquesDirectory(data);
@@ -1527,6 +1529,16 @@ header .mhs-nav button{border-radius:12px}
     if(!matches.length)return;
     if(!registered.length)shopStatus.textContent='';
     const root=shopNode('section','',shopResults);shopNode('h3','Golf shop directory',root);shopNode('p','Public business listings, not registered storefronts. Contact shops directly.',root);
+    for(const [name,c,address,phone,email,website] of matches){const card=shopNode('article','',root);card.className='storefront-product';shopNode('h3',name,card);shopNode('p','Directory listing · '+c,card);shopNode('p',address,card);if(phone){const a=shopNode('a',phone,card);a.href='tel:'+phone;}if(email){const a=shopNode('a',email,card);a.href='mailto:'+email;a.style.display='block';}if(website){const a=shopNode('a','Official store information',card);a.href=website;a.style.display='block';a.rel='noopener noreferrer';}}
+  }
+  function renderGardeningDirectory(registered){
+    const rows=[["Future Forests","Cork","Kealkil, Bantry","+3532766176","info@futureforests.ie","https://futureforests.ie"],["Arboretum","Carlow","Leighlinbridge","+353599721558","info@arboretum.ie","https://arboretum.ie"],["Milltown Garden Centre","Offaly","Shinrone","+353879720310","milltowngc@gmail.com"],["Boyne Garden Centre","Meath","Ardcalf, Slane","+353419824350","Aileen@boynegardencentre.ie","https://www.boynegardencentre.ie"],["Camolin Potting Shed","Wexford","Camolin, Enniscorthy","+353866045715","","https://www.camolinpottingshed.com"],["Coldblow Nursery","Offaly","Shinrone, Birr","+353871906174","","https://www.coldblownursery.com"],["Crooked Boot Farm and Nursery","Cork","Ballydehob","+353858300075","","https://www.crookedbootfarm.ie"],["Esker Farm Daffodils","Tyrone","Dromore","+447890634423","","https://www.eskerfarmdaffodils.com"],["Altamont Plants","Carlow","Ballon","+353879822135","","https://altamontplants.com"],["Ardcarne Garden Centre","Roscommon","Boyle","+353719667091","","https://www.ardcarne.ie"],["Ballyrobert Gardens","Antrim","154 Ballyrobert Road, Ballyclare","+442893440101","","https://www.ballyrobertgardens.com"],["Beechwood Nurseries","Down","32 Greyabbey Road, Ballywalter","","","https://3fatpigs.co.uk"],["Caherhurley Nursery","Clare","Bodyke","+35361640958","","https://www.facebook.com/CaherhurleyNursery"],["Abbeylara Garden Centre","Longford","Abbeylara","+353436686125"],["Alcorn's Flower and Garden Centre","Donegal","Letterkenny","+353749121541"],["Ballinasloe Garden Centre","Galway","Ballinasloe","+353909643787"],["Ballyseedy Garden Centre","Kerry","Tralee","+353667122305"],["Hanley's of Cork","Cork","Cork","","","https://hanleysofcork.com"],["The Pavilion Garden Centre","Cork","Cork","","","https://www.thepavilion.ie"],["Fernhill Garden Centre","Westmeath","Athlone","","","https://www.fernhill.ie"],["Johnstown Garden Centre","Kildare","Naas","","","https://johnstowngardencentre.ie"],["Joly's Garden Centre","Wicklow","Glenealy","","","https://www.jolysgardencentre.ie"],["The Garden House","Dublin","Malahide","","","https://thegardenhouse.ie"],["Kilmurry Nursery","Wexford","Gorey","","","https://www.kilmurrynursery.com"],["Windyridge Garden Centre","Dublin","Dun Laoghaire","","","https://www.windyridgegardencentre.ie"],["Stam Bamboo Nursery","Waterford","Lismore","","","https://www.stambamboo.com"],["An Grianan Garden Centre","Louth","Termonfeckin","+353892682695"]];
+    const county=$('shopCounty').value.toLowerCase(),keyword=$('shopKeyword').value.trim().toLowerCase();
+    const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const matches=rows.filter(([name,c,address,phone,email])=>(!county||c.toLowerCase()===county)&&(!keyword||[name,c,address].join(' ').toLowerCase().includes(keyword))&&!registered.some(r=>norm(r.name)===norm(name)||(email&&email!=='customerservice@halpennygolf.com'&&r.contact_email?.toLowerCase()===email)));
+    if(!matches.length)return;
+    if(!registered.length)shopStatus.textContent='';
+    const root=shopNode('section','',shopResults);shopNode('h3','Garden centres and plant nurseries',root);shopNode('p','Public business listings, not registered storefronts. Contact shops directly.',root);
     for(const [name,c,address,phone,email,website] of matches){const card=shopNode('article','',root);card.className='storefront-product';shopNode('h3',name,card);shopNode('p','Directory listing · '+c,card);shopNode('p',address,card);if(phone){const a=shopNode('a',phone,card);a.href='tel:'+phone;}if(email){const a=shopNode('a',email,card);a.href='mailto:'+email;a.style.display='block';}if(website){const a=shopNode('a','Official store information',card);a.href=website;a.style.display='block';a.rel='noopener noreferrer';}}
   }
   function renderCyclingDirectory(registered){
@@ -1562,6 +1574,7 @@ header .mhs-nav button{border-radius:12px}
   $('antiquesShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Antiques & Vintage Collecting';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('photoShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Photography';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('cyclingShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Cycling';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
+  $('gardenShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Gardening';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('golfShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Golf';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('fishingShopBrowse').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u);$('shopSearchForm').reset();$('shopCategory').value='Fishing';loadBusinessShops();shopSection.scrollIntoView({behavior:'smooth',block:'start'});};
   $('shopSearchForm').onsubmit=e=>{e.preventDefault();loadBusinessShops();};
