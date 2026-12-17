@@ -261,8 +261,18 @@ header .mhs-nav button{border-radius:12px}
       <button id="register" type="button">Create account</button>
       <button id="signIn" class="secondary" type="button">Sign in</button>
     </div>
+    <p><button id="forgotPassword" type="button" class="secondary">Forgot password?</button></p><p id="resetRequestStatus" role="status" aria-live="polite"></p>
     <p class="small">If email confirmation is enabled, Supabase will send you a confirmation email after registration.</p>
   </section>
+  <dialog id="passwordRecoveryDialog" aria-labelledby="recoveryHeading">
+    <form id="passwordRecoveryForm">
+      <h2 id="recoveryHeading">Choose a new password</h2>
+      <label for="recoveryPassword">New password</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="recoveryConfirm">Confirm new password</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="12" required>
+      <p id="recoveryStatus" role="status" aria-live="polite"></p>
+      <button id="saveRecoveryPassword" type="submit">Save new password</button>
+    </form>
+  </dialog>
 
   <section class="panel" aria-labelledby="searchHeading">
     <h2 id="searchHeading">Find something</h2>
@@ -1180,6 +1190,35 @@ header .mhs-nav button{border-radius:12px}
     }
   });
 
+  $('forgotPassword').addEventListener('click', async () => {
+    const email=$('email').value.trim(), status=$('resetRequestStatus'), button=$('forgotPassword');
+    if(!supabase || !email || !$('email').checkValidity()){status.textContent='Enter your registered email address first.';return;}
+    button.disabled=true;
+    try {
+      const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://myhobbyspace.ie/'});
+      status.textContent=error?'Unable to request a reset right now. Please try again later.':'If an account exists for this address, a password reset email will be sent. Check your inbox and spam folder.';
+    }catch{status.textContent='Unable to request a reset right now. Please try again later.';}finally{button.disabled=false;}
+  });
+  let recoveryActive=false;
+  $('passwordRecoveryDialog').addEventListener('cancel',e=>e.preventDefault());
+  $('passwordRecoveryForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!recoveryActive)return;
+    const password=$('recoveryPassword').value, status=$('recoveryStatus'), button=$('saveRecoveryPassword');
+    if(password.length<12 || password!==$('recoveryConfirm').value){status.textContent='Use at least 12 characters and ensure both passwords match.';return;}
+    button.disabled=true;
+    try{
+      const {error}=await supabase.auth.updateUser({password});
+      if(error){status.textContent='Could not update password. Request a new reset link or choose a stronger password.';return;}
+      recoveryActive=false;
+      $('passwordRecoveryForm').reset();
+      $('passwordRecoveryDialog').close();
+      await supabase.auth.signOut();
+      openAccount('signin');
+      setStatus('Password updated. Sign in with your new password.','success');
+    }catch{status.textContent='Unable to complete the request. Please try again.';}finally{button.disabled=false;}
+  });
+
   $('signIn').addEventListener('click', async () => {
     const email = $('email').value.trim();
     const password = $('password').value;
@@ -1378,6 +1417,13 @@ header .mhs-nav button{border-radius:12px}
     $('listings').innerHTML = '<div class="empty-state">Marketplace connection has not been configured.</div>';
   } else {
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    supabase.auth.onAuthStateChange((event,session)=>{
+      if(event==='PASSWORD_RECOVERY' && session){
+        recoveryActive=true;
+        const dialog=$('passwordRecoveryDialog');
+        if(!dialog.open)dialog.showModal();
+      }
+    });
     initialise();
     const payment = new URLSearchParams(location.search).get('payment');
     if (payment === 'success') setStatus('Returned from checkout. Your advert will appear after Stripe verifies the payment. Refresh the listings shortly to check.', 'success');
