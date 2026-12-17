@@ -2424,8 +2424,9 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     adminMembers=data||[];memberSearch.hidden=false;renderAdminMembers();
   }
   memberButton.onclick=async()=>{if(!memberResults.hidden){memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');memberSearch.hidden=true;selectedMembers.clear();memberResults.replaceChildren();memberButton.textContent='Registered Members';return;}memberResults.hidden=false;memberButton.setAttribute('aria-expanded','true');await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.length+')';};memberSearch.oninput=renderAdminMembers;
-  supabase.auth.onAuthStateChange(()=>{adminMembers=[];selectedMembers.clear();memberResults.replaceChildren();memberSearch.value='';memberSearch.hidden=true;memberResults.hidden=true;memberButton.textContent='Registered Members';memberButton.setAttribute('aria-expanded','false');});
-  if(supabase){checkAdminAccess();supabase.auth.onAuthStateChange(()=>{setTimeout(checkAdminAccess,0);});}
+  let memberSessionId=currentUser?.id||null;
+  supabase.auth.onAuthStateChange((event,session)=>{const nextId=session?.user?.id||null;if(nextId===memberSessionId&&event!=='SIGNED_OUT')return;memberSessionId=nextId;adminMembers=[];selectedMembers.clear();memberResults.replaceChildren();memberSearch.value='';memberSearch.hidden=true;memberResults.hidden=true;memberButton.textContent='Registered Members';memberButton.setAttribute('aria-expanded','false');});
+  if(supabase){let adminSessionId=currentUser?.id||null;checkAdminAccess();supabase.auth.onAuthStateChange((event,session)=>{const nextId=session?.user?.id||null;if(nextId===adminSessionId&&event!=='SIGNED_OUT')return;adminSessionId=nextId;setTimeout(checkAdminAccess,0);});}
  
   let clubRows=[],clubEditId=null,committeeIds=new Set();
 const canManageClub=c=>!!currentUser&&(c?.owner_id===currentUser.id||committeeIds.has(c?.id));
