@@ -1484,6 +1484,7 @@ header .mhs-nav button{border-radius:12px}
   function shopSafeUrl(v){try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}}
   function shopLink(slug){const u=new URL(location.pathname,location.origin);u.searchParams.set('shop',slug);return u.href;}
   const verifiedTargets = configured ? supabase.rpc('claim_badges').then(({data})=>new Set(data||[]),()=>new Set()) : Promise.resolve(new Set());
+  const pendingTargets = configured ? supabase.rpc('claim_pending_targets').then(({data})=>new Set(data||[]),()=>new Set()) : Promise.resolve(new Set());
   async function sendClaim(body){
     try{
       const {data,error}=await supabase.functions.invoke('listing-claims',{body});
@@ -1498,6 +1499,11 @@ header .mhs-nav button{border-radius:12px}
     if((await verifiedTargets).has(target)){
       const badge=shopNode('span','✓ Verified owner',parent);
       badge.style.cssText='display:inline-block;background:#def6e6;color:#105637;border-radius:20px;padding:5px 12px;font-weight:700';
+      return;
+    }
+    if((await pendingTargets).has(target)){
+      const badge=shopNode('span','Verification pending',parent);
+      badge.style.cssText='display:inline-block;background:#fff0d6;color:#805000;border-radius:20px;padding:5px 12px;font-weight:700';
       return;
     }
     if(record && currentUser?.id!==record.owner_id)return;
@@ -1527,6 +1533,9 @@ header .mhs-nav button{border-radius:12px}
         const result=await sendClaim({action:'submit',target,evidence:field.value.trim()});
         submit.disabled=false;
         if(result){
+          (await pendingTargets).add(target);
+          button.disabled=true;
+          button.textContent='Verification pending';
           dialog.close();
           alert('Claim submitted for admin review.'+(result.sent?'':' Email delivery is pending.'));
         }
