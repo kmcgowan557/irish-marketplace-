@@ -1554,9 +1554,14 @@ header .mhs-nav button{border-radius:12px}
     shopNode('h3','Listing claims',root);
     const result=await sendClaim({action:'queue'});
     if(!result)return;
-    if(!result.rows.length)shopNode('p','No claims awaiting review.',root);
-    for(const row of result.rows){
-      const card=shopNode('article','',root);
+    const pending=result.rows.filter(row=>row.status==='pending');
+    const emailRetries=result.rows.filter(row=>row.status!=='pending' && row.notified!==row.status);
+    if(!pending.length)shopNode('p','No claims awaiting review.',root);
+    const retrySection=shopNode('details','',root);
+    retrySection.hidden=!emailRetries.length;
+    shopNode('summary','Email delivery issues ('+emailRetries.length+')',retrySection);
+    for(const row of [...pending,...emailRetries]){
+      const card=shopNode('article','',row.status==='pending'?root:retrySection);
       shopNode('h4',JSON.parse(row.target).filter((_,i)=>i!==3).join(' · ')+' · '+row.status,card);
       shopNode('p',row.email+' — '+row.evidence,card);
       const actions=row.status==='pending'?['approve','reject']:[];
@@ -1575,7 +1580,7 @@ header .mhs-nav button{border-radius:12px}
           const response=await sendClaim({action,id:row.id,check});
           button.disabled=false;
           if(response){
-            if(!response.sent)alert('Saved. Retry email from the review panel.');
+            if(!response.sent)alert('Saved. If needed, retry the notification under Email delivery issues.');
             await reviewClaims();
           }
         };
