@@ -1593,15 +1593,17 @@ header .mhs-nav button{border-radius:12px}
   async function reviewClaims(){
     let root=$('claimReviews');
     if(!root){
-      root=shopNode('section','',$('adminPanel'));
+      root=shopNode('details','',$('adminPanel'));
       root.id='claimReviews';
     }
     root.replaceChildren();
-    shopNode('h3','Listing claims',root);
+    const heading=shopNode('summary','Listing claims — loading…',root);
+    heading.style.cssText='cursor:pointer;font-weight:700;padding:12px 0;color:#123d2c';
     const result=await sendClaim({action:'queue'});
-    if(!result)return;
+    if(!result){heading.textContent='Listing claims — unavailable';return;}
     const pending=result.rows.filter(row=>row.status==='pending');
     const emailRetries=result.rows.filter(row=>row.status!=='pending' && row.notified!==row.status);
+    heading.textContent='Listing claims ('+pending.length+' pending'+(emailRetries.length?', '+emailRetries.length+' email issues':'')+')';
     if(!pending.length)shopNode('p','No claims awaiting review.',root);
     const retrySection=shopNode('details','',root);
     retrySection.hidden=!emailRetries.length;
