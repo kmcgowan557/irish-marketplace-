@@ -4,6 +4,13 @@
   "label": "Saturday 19 and Sunday 20 December 2026",
   "events": [
     [
+      "Antrim",
+      "Belfast Christmas Market",
+      "City Hall",
+      "https://www.whatsonireland.com/christmas-markets-ireland",
+      "19–20 December"
+    ],
+    [
       "Cork",
       "Bishop Lucey Park Christmas Market",
       "Grand Parade",
@@ -16,6 +23,104 @@
       "St Fin Barre’s Cathedral",
       "https://www.corkcity.ie/en/a-cork-christmas-celebration/news/christmas-in-cork-unveils-the-city-s-full-festive-programme/",
       "19 December"
+    ],
+    [
+      "Dublin",
+      "Christmas Courtyard",
+      "O’Connell Street",
+      "https://dublin.ie/whats-on/christmas-in-dublin/",
+      "19–20 December"
+    ],
+    [
+      "Dublin",
+      "Merchmas",
+      "The Grand Social",
+      "https://dublin.ie/whats-on/christmas-in-dublin/",
+      "19–20 December"
+    ],
+    [
+      "Dublin",
+      "Hark, Hear the Bells",
+      "Pepper Canister Church",
+      "https://dublin.ie/whats-on/christmas-in-dublin/",
+      "20 December"
+    ],
+    [
+      "Dublin",
+      "Hallelujah Christmas in Concert",
+      "Clontarf",
+      "https://dublin.ie/whats-on/christmas-in-dublin/",
+      "20 December"
+    ],
+    [
+      "Galway",
+      "Galway Christmas Market",
+      "Eyre Square",
+      "https://www.whatsonireland.com/christmas-markets-ireland",
+      "19–20 December"
+    ],
+    [
+      "Kerry",
+      "Christmas Parade",
+      "Killarney",
+      "https://www.discoverireland.ie/guides/christmas-markets",
+      "19 December"
+    ],
+    [
+      "Kilkenny",
+      "Yulefest Christmas Market",
+      "The Parade",
+      "https://yulefestkilkenny.ie/wp-content/uploads/2026/11/A4-Schedule.pdf",
+      "19–20 December"
+    ],
+    [
+      "Kilkenny",
+      "Rose Garden Light Up",
+      "Kilkenny Castle",
+      "https://yulefestkilkenny.ie/wp-content/uploads/2026/11/A4-Schedule.pdf",
+      "19–20 December"
+    ],
+    [
+      "Kilkenny",
+      "Wobbly Circus",
+      "The Parade",
+      "https://yulefestkilkenny.ie/wp-content/uploads/2026/11/A4-Schedule.pdf",
+      "19 December"
+    ],
+    [
+      "Limerick",
+      "Nicholas Street Christmas Night Market",
+      "Treaty City Brewery",
+      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=29",
+      "19–20 December"
+    ],
+    [
+      "Limerick",
+      "Christmas at the Milk Market",
+      "Cornmarket Row",
+      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=14",
+      "19–20 December"
+    ],
+    [
+      "Limerick",
+      "Christmas Characters Walkabout",
+      "City centre",
+      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=11",
+      "19–20 December"
+    ],
+    [
+      "Limerick",
+      "Daily Festive Music",
+      "Bedford Row",
+      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=11",
+      "19–20 December"
+    ],
+    [
+      "Sligo",
+      "Sligo Christmas Market",
+      "Quayside Shopping Centre",
+      "https://www.whatsonireland.com/christmas-markets-ireland",
+      "19–20 December"
     ],
     [
       "Waterford",
@@ -46,31 +151,10 @@
       "19–20 December"
     ],
     [
-      "Limerick",
-      "Nicholas Street Christmas Night Market",
-      "Treaty City Brewery",
-      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=29",
-      "19–20 December"
-    ],
-    [
-      "Limerick",
-      "Christmas at the Milk Market",
-      "Cornmarket Row",
-      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=14",
-      "19–20 December"
-    ],
-    [
-      "Limerick",
-      "Christmas Characters Walkabout",
-      "City centre",
-      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=11",
-      "19–20 December"
-    ],
-    [
-      "Limerick",
-      "Daily Festive Music",
-      "Bedford Row",
-      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=11",
+      "Wicklow",
+      "Christmas at Wicklow Gaol",
+      "Wicklow Gaol",
+      "https://www.discoverireland.ie/guides/christmas-markets",
       "19–20 December"
     ]
   ]
