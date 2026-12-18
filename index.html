@@ -2367,11 +2367,8 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   const memberResults=shopNode('div','',memberBox);memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');
   let adminMembers=[];
   const selectedMembers=new Set();
-  const welcomeStorageKey='mhs_welcome_sent_v1';
   let welcomeSent={};
-  try{welcomeSent=JSON.parse(localStorage.getItem(welcomeStorageKey)||'{}')||{};}catch{}
-  function saveWelcomeSent(){try{localStorage.setItem(welcomeStorageKey,JSON.stringify(welcomeSent));return true;}catch{alert('Unable to save email status on this browser.');return false;}}
-
+  async function markWelcome(ids){const sent_at=new Date().toISOString();const {error}=await supabase.from('member_welcome_status').upsert(ids.map(user_id=>({user_id,sent_at})));if(error){alert('Unable to save email status: '+error.message);return false;}for(const id of ids)welcomeSent[id]=sent_at;return true;}
   const validMemberEmail=e=>typeof e==='string' && /^[^\s@,;<>?&#%]+@[^\s@,;<>?&#%]+$/.test(e);
   const bulkWelcome=shopNode('button','✉ Send Email (0)',memberResults);
   bulkWelcome.type='button';
@@ -2389,11 +2386,11 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     memberResults.replaceChildren(bulkWelcome);
     const clear=shopNode('button','Clear selection',memberResults);clear.type='button';clear.onclick=()=>{selectedMembers.clear();renderAdminMembers();};
     refreshBulkWelcome();
-    const mark=shopNode('button','Mark selected as emailed',memberResults);mark.type='button';mark.onclick=()=>{if(!selectedMembers.size){alert('Select members first.');return;}if(!confirm('Confirm you have sent the welcome email to the selected members?'))return;const previous={...welcomeSent};for(const id of selectedMembers)welcomeSent[id]=new Date().toISOString();if(!saveWelcomeSent()){welcomeSent=previous;return;}selectedMembers.clear();renderAdminMembers();};
-    shopNode('p','Email status is saved on this browser only. Mark members after sending.',memberResults);
+    const mark=shopNode('button','Mark selected as emailed',memberResults);mark.type='button';mark.onclick=async()=>{if(!selectedMembers.size){alert('Select members first.');return;}if(!confirm('Confirm you have sent the welcome email to the selected members?'))return;if(!await markWelcome([...selectedMembers]))return;selectedMembers.clear();renderAdminMembers();};
+    shopNode('p','Email status is saved across devices. Mark members after sending.',memberResults);
     for(const m of adminMembers.filter(m=>(m.email||'').toLowerCase().includes(memberSearch.value.toLowerCase()))){
       const card=shopNode('article','',memberResults);
-      if(!m.is_admin){const sent=welcomeSent[m.user_id];card.style.cssText='background:'+(sent?'#e2f2e5':'#fff0db')+';border-radius:10px;padding:12px;margin:8px 0';shopNode('strong',sent?'✓ Welcome email sent · '+new Date(sent).toLocaleDateString('en-IE'):'Not yet emailed',card);if(sent){const undo=shopNode('button','Reset email status',card);undo.type='button';undo.onclick=()=>{if(!confirm('Reset this member’s email status?'))return;const previous=welcomeSent[m.user_id];delete welcomeSent[m.user_id];if(!saveWelcomeSent())welcomeSent[m.user_id]=previous;renderAdminMembers();};}}
+      if(!m.is_admin){const sent=welcomeSent[m.user_id];card.style.cssText='background:'+(sent?'#e2f2e5':'#fff0db')+';border-radius:10px;padding:12px;margin:8px 0';shopNode('strong',sent?'✓ Welcome email sent · '+new Date(sent).toLocaleDateString('en-IE'):'Not yet emailed',card);if(sent){const undo=shopNode('button','Reset email status',card);undo.type='button';undo.onclick=async()=>{if(!confirm('Reset this member’s email status?'))return;const {error}=await supabase.from('member_welcome_status').delete().eq('user_id',m.user_id);if(error){alert(error.message);return;}delete welcomeSent[m.user_id];renderAdminMembers();};}else{const done=shopNode('button','Mark as emailed',card);done.type='button';done.onclick=async()=>{if(confirm('Confirm welcome email already sent?')&&await markWelcome([m.user_id]))renderAdminMembers();};}}
 
       if(!m.is_admin&&!m.suspended&&validMemberEmail(m.email)){
         const label=shopNode('label','',card);label.style.cssText='display:flex;align-items:center;gap:8px';
@@ -2421,7 +2418,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     memberResults.textContent='Loading members…';
     const {data,error}=await supabase.rpc('admin_members');
     if(error){adminMembers=[];memberResults.textContent='Unable to load members.';return;}
-    adminMembers=data||[];memberSearch.hidden=false;renderAdminMembers();
+    const status=await supabase.from('member_welcome_status').select('user_id,sent_at');if(status.error){memberResults.textContent='Unable to load email status: '+status.error.message;return;}welcomeSent=Object.fromEntries((status.data||[]).map(x=>[x.user_id,x.sent_at]));adminMembers=data||[];memberSearch.hidden=false;renderAdminMembers();
   }
   memberButton.onclick=async()=>{if(!memberResults.hidden){memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');memberSearch.hidden=true;selectedMembers.clear();memberResults.replaceChildren();memberButton.textContent='Registered Members';return;}memberResults.hidden=false;memberButton.setAttribute('aria-expanded','true');await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.length+')';};memberSearch.oninput=renderAdminMembers;
   let memberSessionId=currentUser?.id||null;
