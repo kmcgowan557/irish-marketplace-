@@ -1515,7 +1515,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
       if(error)throw error;editingProduct=null;savedPhotos=[];renderSavedPhotos();saveProduct.textContent='Save product draft';productForm.reset();productFeedback.textContent='Product draft saved. Not published or charged.';if(!productList.hidden)await loadShopProducts();
     }catch{productFeedback.textContent='Could not save product. Check membership and try again.';}finally{saveProduct.disabled=false;}};
 
-    action('Edit storefront',()=>{shopForm.hidden=false;shopForm.scrollIntoView({behavior:'smooth'});});
+    action('Edit My Shop — logo, banner & details',()=>{shopForm.hidden=false;shopForm.scrollIntoView({behavior:'smooth',block:'start'});});
     action('Customer messages',()=>$('messagesToggle').click());
     if(shop.published)action('View my public shop',()=>location.assign(shopLink(shop.slug)));
     action('Close dashboard',()=>{shopDashboard.hidden=true;shopForm.hidden=true;});
@@ -1527,7 +1527,6 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     const feedback=shopNode('p','',membership);feedback.setAttribute('role','status');
     claim.onclick=async()=>{if(currentUser?.id!==shop.owner_id)return;claim.disabled=true;try{const {data,error}=await supabase.rpc('claim_launch_shop');if(error)throw error;if(!data){feedback.textContent='All free shop memberships have been claimed, or this account has already used its offer.';return;}const expiry=new Date(data);addProduct.disabled=expiry.getTime()<=Date.now();feedback.textContent=expiry.getTime()>Date.now()?'Your free membership expires on '+expiry.toLocaleDateString('en-IE')+'. Save your storefront as published to make it visible. You can now add products.':'Your free membership has expired.';await loadBusinessShops();}catch(e){feedback.textContent=e.message||'Unable to claim membership.';claim.disabled=false;}};
     addProduct.disabled=true;
-
   }
   const shopFields=['name','slug','county','description','website','contact_email','logo_url','cover_url','category'];
   function shopSafeUrl(v){try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch{return null;}}
@@ -1669,6 +1668,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
       shopNode('h3',shop.name,body);listingClaim(body,'shop',shop.name,shop.county,shop);shopNode('p',[shop.county,shop.category].filter(Boolean).join(' · '),body).className='storefront-county';shopNode('p',shop.description,body);
       const actions=shopNode('div','',body);actions.className='storefront-actions';
       const link=shopNode('a',slug?'Shop page link':'View shop',actions);link.href=shopLink(shop.slug);
+      if(currentUser?.id===shop.owner_id){const edit=shopNode('button','Edit My Shop',actions);edit.type='button';edit.onclick=()=>{$('shopRegister').click();};}
       const share=shopNode('button','Copy shop link',actions);share.type='button';share.onclick=async()=>{try{await navigator.clipboard.writeText(shopLink(shop.slug));share.textContent='Link copied';}catch{shopStatus.textContent=shopLink(shop.slug);}};
       const url=shopSafeUrl(shop.website);if(url){const a=shopNode('a','Visit website',actions);a.href=url;a.rel='noopener noreferrer';}
       if(shop.contact_email)shopNode('p','Business email: '+shop.contact_email,body);
