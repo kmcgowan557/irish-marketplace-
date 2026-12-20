@@ -2210,7 +2210,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     if(error)throw error;ownShop=data;shopForm.hidden=true;renderShopDashboard(data);await loadBusinessShops();refreshShopAccess();shopStatus.textContent='Business page saved. '+(data.published?'Your public link: '+shopLink(data.slug):'Your page is a private draft.');
     }catch(err){shopStatus.textContent=err.message;}finally{button.disabled=false;}
   };
-  if(new URLSearchParams(location.search).has('shop')){loadBusinessShops();shopSection.scrollIntoView();}
+  if(new URLSearchParams(location.search).has('shop')||new URLSearchParams(location.search).get('view')==='shops'){loadBusinessShops();shopSection.scrollIntoView();}
 
  
   async function checkAdminAccess(){
