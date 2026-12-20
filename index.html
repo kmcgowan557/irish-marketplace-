@@ -2394,6 +2394,9 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     };search.oninput=render;render();
   };
   supabase.auth.onAuthStateChange(()=>{++clubAdminRequest;clubAdminResults.replaceChildren();clubAdminResults.hidden=true;clubAdminButton.setAttribute('aria-expanded','false');});
+  const auditBox=shopNode('section','',$('adminPanel'));const auditButton=shopNode('button','Administrator Activity Log',auditBox);auditButton.type='button';const auditPanel=shopNode('div','',auditBox);auditPanel.hidden=true;let auditRequest=0;
+  auditButton.onclick=async()=>{auditPanel.hidden=!auditPanel.hidden;const request=++auditRequest;if(auditPanel.hidden)return;auditPanel.textContent='Loading activity…';const {data,error}=await supabase.rpc('read_admin_activity');if(request!==auditRequest)return;auditPanel.replaceChildren();if(error){shopNode('p','Unable to load activity: '+error.message,auditPanel);return;}shopNode('p','Latest '+(data||[]).length+' recorded changes',auditPanel);for(const row of data||[]){const item=shopNode('article','',auditPanel);shopNode('strong',row.area+' · '+new Date(row.occurred_at).toLocaleString('en-IE'),item);shopNode('p','Record: '+row.target_id,item);shopNode('p','Administrator: '+row.administrator,item);shopNode('p','Changed: '+(row.fields||[]).join(', '),item);}};
+  supabase.auth.onAuthStateChange(()=>{++auditRequest;auditPanel.replaceChildren();auditPanel.hidden=true;});
   const memberBox=shopNode('section','',$('adminPanel'));
   const memberButton=shopNode('button','Registered Members',memberBox);memberButton.type='button';
   const memberSearch=shopNode('input','',memberBox);memberSearch.placeholder='Search by email';memberSearch.hidden=true;
