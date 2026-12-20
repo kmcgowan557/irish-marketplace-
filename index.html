@@ -993,8 +993,12 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
         currentUser = session?.user || null;
         $('pendingAdverts').replaceChildren(); $('pendingAdverts').hidden=true;
         if (previousUserId !== currentUser?.id) {
-          document.getElementById('shopDashboard').hidden=true;
-          document.getElementById('shopForm').hidden=true;
+          const dashboard=document.getElementById('shopDashboard');
+          dashboard.hidden=true;dashboard.replaceChildren();
+          const form=document.getElementById('shopForm');
+          form.hidden=true;form.reset();
+          ownShop=null;
+          document.getElementById('shopStatus').textContent='';
         }
         updateAccountUI();
         renderListings();
