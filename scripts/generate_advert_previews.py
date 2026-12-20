@@ -139,6 +139,19 @@ guides=[
 ('photography','Photography','Photography','Check lens mount compatibility before buying a camera or lens. Inspect glass for scratches or fungus, test autofocus and controls, and ask about battery condition and included accessories.'),
 ('gardening','Gardening','Garden','Start with plants suited to your soil, light and available space. Inspect used tools for loose handles, rust and damaged blades. Check whether powered tools include compatible batteries or chargers.'),
 ('camping','Camping','Camping','Choose shelter and sleeping equipment suited to Irish weather. Check tent seams, poles and waterproofing, and inspect sleeping bags for damage or damp before buying used.')]
+# Cover every homepage hobby tile, preserving existing guide URLs.
+from html import unescape
+tile_names=list(dict.fromkeys(unescape(v) for v in re.findall(r'data-hobby-search="([^"]+)"',pathlib.Path('index.html').read_text(encoding='utf-8'))))
+existing={g[2] for g in guides}
+names={'Model':'Model Railways and Model Making','3D Print':'3D Printing','Garden':'Gardening','Crafts':'Arts and Crafts','Coins':'Coin Collecting','Collectables':'Collectables'}
+tips={'Photography':'Check camera and lens compatibility.','Model':'Check model scale, track gauge and controller compatibility.','3D Print':'Check build volume, filament compatibility and spare parts.','Golf':'Check club length, shaft flex and grip condition.','Gaming':'Check platform compatibility and controller condition.','Astronomy':'Choose a stable mount and suitable aperture.','Woodworking':'Check guards, tool condition and dust extraction.','Pottery':'Check clay and glaze firing temperatures.','Birdwatching':'Compare binocular magnification and weight.','LEGO':'Check set numbers and whether pieces are complete.','Tabletop Gaming':'Check edition, components and player count.','Vinyl Records':'Inspect records for scratches and check pressing details.','Darts':'Compare dart weight, grip and board condition.','Knitting':'Check yarn weight and needle sizes.','Coins':'Check authenticity, condition and provenance.','Music':'Test instruments and check condition and accessories.','Bonsai':'Choose species suited to your growing conditions.','Beekeeping Equipment':'Check hive dimensions and equipment hygiene.','Kayaking':'Choose equipment suited to your experience and water conditions.'}
+for search in tile_names:
+    if search in existing: continue
+    name=names.get(search,search)
+    slug=re.sub(r'[^a-z0-9]+','-',name.lower()).strip('-')
+    advice=tips.get(search,'Compare equipment condition, suitability and compatibility before buying. Ask sellers about included accessories and check relevant local rules before taking part.')
+    guides.append((slug,name,search,advice))
+
 for slug,name,search,advice in guides:
     path=directory/('guide-'+slug+'.html')
     canonical='https://myhobbyspace.ie/'+path.as_posix()
