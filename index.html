@@ -568,6 +568,8 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     $('createPanel').classList.toggle('hidden', !currentUser);
     $('showCreate').classList.toggle('hidden', !currentUser);
     $('messagesToggle').classList.toggle('hidden', !currentUser);
+    $('messagesToggle').textContent='✉ Messages';
+    setTimeout(refreshUnreadMessages,0);
     if (!currentUser) {
       $('messagesPanel').classList.add('hidden');
       activeThread = null;
@@ -890,10 +892,10 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     const {count,error}=await supabase.from('marketplace_messages').select('id',{count:'exact',head:true}).eq('recipient_id',user).is('read_at',null);
     if(error||currentUser?.id!==user)return;
     $('messagesToggle').textContent='✉ Messages';
-    if(count){const badge=document.createElement('span');badge.textContent=String(count);badge.style.cssText='background:#c91d29;color:white;border-radius:20px;padding:2px 7px;margin-left:6px;font-weight:bold';$('messagesToggle').append(badge);}
+    if(count){const badge=document.createElement('span');badge.textContent=String(count);badge.style.cssText='background:#f58220;color:#18231f;border-radius:20px;padding:2px 7px;margin-left:6px;font-weight:bold;display:inline-block;min-width:18px;text-align:center';$('messagesToggle').append(badge);}
     $('messagesToggle').setAttribute('aria-label','Messages, '+(count||0)+' unread');
   }
-  setInterval(()=>{if(currentUser&&!document.hidden){refreshUnreadMessages();if(!$('messagesPanel').classList.contains('hidden'))loadConversations();}},20000);
+  setInterval(()=>{if(currentUser&&!document.hidden){refreshUnreadMessages();if(!$('messagesPanel').classList.contains('hidden'))loadConversations();}},10000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshUnreadMessages();});
   async function loadConversations() {
     refreshUnreadMessages();
@@ -942,7 +944,8 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     $('messageText').disabled = false;
     $('sendMessage').disabled = false;
     await loadThreadMessages();
-    await supabase.rpc('mark_marketplace_thread_read',{p_listing:String(thread.listingId),p_other:thread.otherUserId});
+    const readResult=await supabase.rpc('mark_marketplace_thread_read',{p_listing:String(thread.listingId),p_other:thread.otherUserId});
+    if(!readResult.error)await refreshUnreadMessages();
     await loadConversations();
   }
 
