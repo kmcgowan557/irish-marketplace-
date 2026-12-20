@@ -2471,7 +2471,22 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   const adminHeader=shopNode('h2','Admin Control Centre',adminNav);adminHeader.className='admin-nav-header';
   const adminGrid=shopNode('div','',adminNav);adminGrid.className='admin-nav-grid';
   const adminBack=shopNode('button','← Back to Admin',adminNav);adminBack.type='button';adminBack.className='admin-back';adminBack.hidden=true;
-  const adminSections=[['Registered members',()=>memberBox,memberButton,memberResults],['Hobby shops',()=>shopAdminBox,shopAdminButton,shopAdminResults],['Hobby clubs',()=>clubAdminBox,clubAdminButton,clubAdminResults],['Service providers',()=>$('serviceAdmin')],['Manage adverts',()=>advertAdminBox,advertAdminButton,advertAdminResults],['Pending claims',()=>$('claimReviews')],['Directory management',()=>$('directoryAdmin')],['Reported adverts',()=>reportsBox],['Activity log',()=>auditBox,auditButton,auditPanel]];
+  const messageAdminBox=shopNode('section','',adminRoot);
+  shopNode('h3','Manage Messages',messageAdminBox);
+  shopNode('p','Manage your own sent and received messages. Deleting a message permanently removes it for both participants.',messageAdminBox);
+  const messageAdminRefresh=shopNode('button','Refresh messages',messageAdminBox);messageAdminRefresh.type='button';
+  const messageAdminResults=shopNode('div','',messageAdminBox);messageAdminResults.hidden=true;
+  async function loadAdminMessages(){
+    const uid=currentUser?.id;messageAdminResults.hidden=false;messageAdminResults.replaceChildren();if(!uid)return;
+    const {data,error}=await supabase.from('marketplace_messages').select('id,listing_title,body,created_at,sender_id,recipient_id').or('sender_id.eq.'+uid+',recipient_id.eq.'+uid).order('created_at',{ascending:false}).limit(100);
+    if(currentUser?.id!==uid)return;
+    if(error){shopNode('p',error.message,messageAdminResults);return;}
+    if(!data?.length){shopNode('p','No messages.',messageAdminResults);return;}
+    for(const m of data){const row=shopNode('div','',messageAdminResults);row.style.cssText='padding:12px;border-bottom:1px solid #dce5df';shopNode('strong',(m.sender_id===uid?'Sent: ':'Received: ')+(m.listing_title||'Advert'),row);shopNode('p',m.body,row);shopNode('small',new Date(m.created_at).toLocaleString('en-IE'),row);const del=shopNode('button','Delete message',row);del.type='button';del.style.cssText='background:#a32222;color:white;margin:8px';del.onclick=async()=>{if(currentUser?.id!==uid||!confirm('Permanently delete this message for both participants?'))return;del.disabled=true;const {data:removed,error}=await supabase.from('marketplace_messages').delete().eq('id',m.id).select('id');if(error||!removed?.length){alert(error?.message||'Message was not deleted.');del.disabled=false;return;}await loadAdminMessages();refreshUnreadMessages();};}
+  }
+  messageAdminRefresh.onclick=loadAdminMessages;
+  supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session){messageAdminResults.replaceChildren();messageAdminResults.hidden=true;}});
+  const adminSections=[['Manage Messages',()=>messageAdminBox,messageAdminRefresh,messageAdminResults],['Registered members',()=>memberBox,memberButton,memberResults],['Hobby shops',()=>shopAdminBox,shopAdminButton,shopAdminResults],['Hobby clubs',()=>clubAdminBox,clubAdminButton,clubAdminResults],['Service providers',()=>$('serviceAdmin')],['Manage adverts',()=>advertAdminBox,advertAdminButton,advertAdminResults],['Pending claims',()=>$('claimReviews')],['Directory management',()=>$('directoryAdmin')],['Reported adverts',()=>reportsBox],['Activity log',()=>auditBox,auditButton,auditPanel]];
   let adminSelected=null;const adminTiles=new Map();let badgeRequest=0;const adminRegistrationBaseline=new Date().toISOString();
   function adminLayout(){for(const child of adminRoot.children){if(child!==adminNav)child.classList.toggle('admin-nav-hidden',!adminSelected||child!==adminSelected[1]());}adminGrid.hidden=!!adminSelected;adminGrid.style.display=adminSelected?'none':'';adminBack.hidden=!adminSelected;}
   for(const entry of adminSections){const tile=shopNode('button',entry[0],adminGrid);tile.type='button';adminTiles.set(entry[0],tile);tile.onclick=()=>{const target=entry[1]();if(!target){alert('Section is loading. Please try again.');return;}history.pushState({...history.state,mhsAdminSection:true},'',location.href);adminSelected=entry;adminLayout();if(entry[2]&&entry[3]?.hidden)entry[2].click();if(target.tagName==='DETAILS')target.open=true;adminNav.scrollIntoView({block:'start'});};}
