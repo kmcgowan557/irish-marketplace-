@@ -2487,12 +2487,24 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
       try{await navigator.clipboard.writeText(caption);copy.textContent='Caption copied';}
       catch{window.getSelection()?.selectAllChildren(copyText);copy.textContent='Select and copy the caption above';}
     };
+    const previewUrl=new URL('/weekly-shop/'+encodeURIComponent(weeklyShop.id)+'.html',location.origin).href;
     const link=shopNode('a','Share on Facebook',weeklyShare);
-    link.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shopLink(weeklyShop.slug));
+    link.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(previewUrl);
     link.target='_blank';link.rel='noopener noreferrer';
     link.style.cssText='display:inline-block;background:#1664ce;color:white;padding:12px 16px;border-radius:10px;font-weight:700;text-decoration:none;margin:6px';
     shopNode('small','Copy the caption first, then paste it into your Facebook post before sharing.',weeklyShare).style.display='block';
     weeklyShare.hidden=false;
+    // Newly registered shops may not have a preview file yet.
+    link.hidden=true;
+    link.style.display='none';
+    fetch(previewUrl,{method:'HEAD'}).then(response=>{
+      if(!response.ok)throw Error();
+      link.hidden=false;link.style.display='inline-block';
+    }).catch(()=>{
+      link.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shopLink(weeklyShop.slug));
+      link.hidden=false;link.style.display='inline-block';
+      shopNode('p','Shop preview unavailable. Paste the caption to include the shop name.',weeklyShare);
+    });
   }
   const adminGrid=shopNode('div','',adminNav);adminGrid.className='admin-nav-grid';
   const adminBack=shopNode('button','← Back to Admin',adminNav);adminBack.type='button';adminBack.className='admin-back';adminBack.hidden=true;
@@ -2615,7 +2627,11 @@ async function loadCommunitySpotlight(){
  const root=shopNode('section','',document.createDocumentFragment());root.id='communitySpotlight';root.hidden=true;root.style.cssText='margin:20px 0;padding:18px;background:white;border:1px solid #e6e3d8;border-radius:16px';
  shopNode('h2','Community spotlight',root);const grid=shopNode('div','',root);grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px';hobby.after(root);
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=t=>Number(parts.find(p=>p.type===t).value);const week=Math.floor((Date.UTC(part('year'),part('month')-1,part('day'))-Date.UTC(2026,11,7))/604800000);
- const results=await Promise.allSettled([supabase.from('business_shops').select('id,name,slug,county,category,logo_url,cover_url').eq('published',true).order('id').limit(1000),supabase.from('hobby_clubs').select('id,name,county,category,logo_url,photo_urls').order('id').limit(1000)]);
+ // A signed-in admin can read shops that visitors cannot open.
+ const publicClient=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'mhs-public-spotlight'}
+ });
+ const results=await Promise.allSettled([publicClient.from('business_shops').select('id,name,slug,county,category,logo_url,cover_url').eq('published',true).not('slug','is',null).neq('slug','').order('id').limit(1000),supabase.from('hobby_clubs').select('id,name,county,category,logo_url,photo_urls').order('id').limit(1000)]);
  for(const [i,result] of results.entries()){if(result.status!=='fulfilled'||result.value.error||!result.value.data?.length)continue;const rows=result.value.data;const item=rows[((week%rows.length)+rows.length)%rows.length];const card=shopNode('article','',grid);card.className='listing';const url=shopSafeUrl(i===0?(item.cover_url||item.logo_url):(item.photo_urls?.[0]||item.logo_url));if(url){const img=shopNode('img','',card);img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();}const body=shopNode('div','',card);body.className='body';shopNode('strong',i===0?'Shop of the Week':'Club of the Week',body);shopNode('h3',item.name,body);shopNode('p',[item.category,item.county].filter(Boolean).join(' · '),body);if(i===0&&item.slug){weeklyShop=item;renderWeeklyShare();const a=shopNode('a','Visit shop',body);a.href=shopLink(item.slug);}else{const b=shopNode('button','Explore clubs',body);b.type='button';b.onclick=()=>{$('clubsBrowse').click();$('clubSearch').value=item.name;renderClubs();};}}
  root.hidden=!grid.children.length;
 }
