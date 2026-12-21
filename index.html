@@ -1033,6 +1033,13 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     }
   }
 
+  const activityEntry=new URLSearchParams(location.search).get('activities');
+  if(['register','signin'].includes(activityEntry)){
+    openAccount(activityEntry);
+    if(supabase) supabase.auth.onAuthStateChange((event,session)=>{
+      if(session?.user && !session.user.is_anonymous && ['SIGNED_IN','INITIAL_SESSION'].includes(event)) location.replace('./hobby-services.html');
+    });
+  }
   function openAccount(mode) {
     $('authPanel').classList.remove('hidden');
     $('accountHeading').textContent = mode === 'register' ? 'Create your account' : 'Sign in to your account';
