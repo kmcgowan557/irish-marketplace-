@@ -2215,11 +2215,12 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
  
   async function checkAdminAccess(){
     $('claimReviews')?.remove();
-    $('adminArea').hidden=true;$('adminPanel').hidden=true;$('adminReports').replaceChildren();
+    $('adminArea').hidden=true;renderWeeklyShare();$('adminPanel').hidden=true;$('adminReports').replaceChildren();
     const {data:{user}}=await supabase.auth.getUser();
     if(!user)return;
     const {data,error}=await supabase.from('marketplace_admins').select('user_id').eq('user_id',user.id).maybeSingle();
     if(!error&&data)$('adminArea').hidden=false;
+    renderWeeklyShare();
   }
   async function renderDirectoryAdmin(){
     let panel=document.getElementById('directoryAdmin');if(!panel){panel=document.createElement('section');panel.id='directoryAdmin';$('adminPanel').prepend(panel);}panel.replaceChildren();
@@ -2469,6 +2470,30 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   const adminNav=document.createElement('section');adminRoot.prepend(adminNav);
   const adminStyle=document.createElement('style');adminStyle.textContent='#adminPanel .admin-nav-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0} #adminPanel .admin-nav-grid button,#adminPanel .admin-back{background:#123d2c;color:white;border:0;border-radius:12px;padding:15px 10px;min-height:48px;font-weight:700;white-space:normal} #adminPanel .admin-nav-hidden{display:none!important} #adminPanel .admin-nav-header{background:#123d2c;color:white;padding:18px;border-radius:12px;border-bottom:4px solid #f58220} #adminPanel .admin-back{position:sticky;top:8px;z-index:5;margin:10px 0}';document.head.append(adminStyle);
   const adminHeader=shopNode('h2','Admin Control Centre',adminNav);adminHeader.className='admin-nav-header';
+  let weeklyShop=null;
+  const weeklyShare=shopNode('section','',adminNav);
+  weeklyShare.hidden=true;
+  function renderWeeklyShare(){
+    weeklyShare.replaceChildren();
+    weeklyShare.hidden=true;
+    if($('adminArea').hidden || adminSelected || !weeklyShop?.slug)return;
+    const caption='⭐ Shop of the Week on MyHobbySpace.ie – '+weeklyShop.name+
+      (weeklyShop.county?' ('+weeklyShop.county+')':'')+'! Take a look at their shop and support local hobbies.';
+    shopNode('h3','Shop of the Week',weeklyShare);
+    const copyText=shopNode('p',caption,weeklyShare);
+    const copy=shopNode('button','Copy caption',weeklyShare);
+    copy.type='button';
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(caption);copy.textContent='Caption copied';}
+      catch{window.getSelection()?.selectAllChildren(copyText);copy.textContent='Select and copy the caption above';}
+    };
+    const link=shopNode('a','Share on Facebook',weeklyShare);
+    link.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shopLink(weeklyShop.slug));
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.style.cssText='display:inline-block;background:#1664ce;color:white;padding:12px 16px;border-radius:10px;font-weight:700;text-decoration:none;margin:6px';
+    shopNode('small','Copy the caption first, then paste it into your Facebook post before sharing.',weeklyShare).style.display='block';
+    weeklyShare.hidden=false;
+  }
   const adminGrid=shopNode('div','',adminNav);adminGrid.className='admin-nav-grid';
   const adminBack=shopNode('button','← Back to Admin',adminNav);adminBack.type='button';adminBack.className='admin-back';adminBack.hidden=true;
   const messageAdminBox=shopNode('section','',adminRoot);
@@ -2488,7 +2513,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session){messageAdminResults.replaceChildren();messageAdminResults.hidden=true;}});
   const adminSections=[['Manage Messages',()=>messageAdminBox,messageAdminRefresh,messageAdminResults],['Registered members',()=>memberBox,memberButton,memberResults],['Hobby shops',()=>shopAdminBox,shopAdminButton,shopAdminResults],['Hobby clubs',()=>clubAdminBox,clubAdminButton,clubAdminResults],['Service providers',()=>$('serviceAdmin')],['Manage adverts',()=>advertAdminBox,advertAdminButton,advertAdminResults],['Pending claims',()=>$('claimReviews')],['Directory management',()=>$('directoryAdmin')],['Reported adverts',()=>reportsBox],['Activity log',()=>auditBox,auditButton,auditPanel]];
   let adminSelected=null;const adminTiles=new Map();let badgeRequest=0;const adminRegistrationBaseline=new Date().toISOString();
-  function adminLayout(){for(const child of adminRoot.children){if(child!==adminNav)child.classList.toggle('admin-nav-hidden',!adminSelected||child!==adminSelected[1]());}adminGrid.hidden=!!adminSelected;adminGrid.style.display=adminSelected?'none':'';adminBack.hidden=!adminSelected;}
+  function adminLayout(){renderWeeklyShare();for(const child of adminRoot.children){if(child!==adminNav)child.classList.toggle('admin-nav-hidden',!adminSelected||child!==adminSelected[1]());}adminGrid.hidden=!!adminSelected;adminGrid.style.display=adminSelected?'none':'';adminBack.hidden=!adminSelected;}
   for(const entry of adminSections){const tile=shopNode('button',entry[0],adminGrid);tile.type='button';adminTiles.set(entry[0],tile);tile.onclick=()=>{const target=entry[1]();if(!target){alert('Section is loading. Please try again.');return;}history.pushState({...history.state,mhsAdminSection:true},'',location.href);adminSelected=entry;adminLayout();if(entry[2]&&entry[3]?.hidden)entry[2].click();if(target.tagName==='DETAILS')target.open=true;adminNav.scrollIntoView({block:'start'});};}
   function returnAdmin(){adminSelected=null;adminLayout();adminNav.scrollIntoView({block:'start'});refreshAdminBadges();}
   adminBack.onclick=e=>{e.preventDefault();e.stopPropagation();if(history.state?.mhsAdminSection)history.back();else returnAdmin();};
@@ -2591,7 +2616,7 @@ async function loadCommunitySpotlight(){
  shopNode('h2','Community spotlight',root);const grid=shopNode('div','',root);grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px';hobby.after(root);
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=t=>Number(parts.find(p=>p.type===t).value);const week=Math.floor((Date.UTC(part('year'),part('month')-1,part('day'))-Date.UTC(2026,11,7))/604800000);
  const results=await Promise.allSettled([supabase.from('business_shops').select('id,name,slug,county,category,logo_url,cover_url').eq('published',true).order('id').limit(1000),supabase.from('hobby_clubs').select('id,name,county,category,logo_url,photo_urls').order('id').limit(1000)]);
- for(const [i,result] of results.entries()){if(result.status!=='fulfilled'||result.value.error||!result.value.data?.length)continue;const rows=result.value.data;const item=rows[((week%rows.length)+rows.length)%rows.length];const card=shopNode('article','',grid);card.className='listing';const url=shopSafeUrl(i===0?(item.cover_url||item.logo_url):(item.photo_urls?.[0]||item.logo_url));if(url){const img=shopNode('img','',card);img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();}const body=shopNode('div','',card);body.className='body';shopNode('strong',i===0?'Shop of the Week':'Club of the Week',body);shopNode('h3',item.name,body);shopNode('p',[item.category,item.county].filter(Boolean).join(' · '),body);if(i===0&&item.slug){const a=shopNode('a','Visit shop',body);a.href=shopLink(item.slug);}else{const b=shopNode('button','Explore clubs',body);b.type='button';b.onclick=()=>{$('clubsBrowse').click();$('clubSearch').value=item.name;renderClubs();};}}
+ for(const [i,result] of results.entries()){if(result.status!=='fulfilled'||result.value.error||!result.value.data?.length)continue;const rows=result.value.data;const item=rows[((week%rows.length)+rows.length)%rows.length];const card=shopNode('article','',grid);card.className='listing';const url=shopSafeUrl(i===0?(item.cover_url||item.logo_url):(item.photo_urls?.[0]||item.logo_url));if(url){const img=shopNode('img','',card);img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();}const body=shopNode('div','',card);body.className='body';shopNode('strong',i===0?'Shop of the Week':'Club of the Week',body);shopNode('h3',item.name,body);shopNode('p',[item.category,item.county].filter(Boolean).join(' · '),body);if(i===0&&item.slug){weeklyShop=item;renderWeeklyShare();const a=shopNode('a','Visit shop',body);a.href=shopLink(item.slug);}else{const b=shopNode('button','Explore clubs',body);b.type='button';b.onclick=()=>{$('clubsBrowse').click();$('clubSearch').value=item.name;renderClubs();};}}
  root.hidden=!grid.children.length;
 }
 loadCommunitySpotlight().catch(()=>{});
