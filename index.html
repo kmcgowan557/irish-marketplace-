@@ -262,7 +262,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
     <label for="password">Password</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-    <div id="registrationConsent" style="margin:12px 0"><label style="display:flex;align-items:flex-start;gap:10px;font-weight:400"><input id="acceptLegalTerms" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms and Conditions</a> and acknowledge the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a> (required to create an account).</span></label><label style="display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-weight:400"><input id="acceptMarketing" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I would like to receive promotional emails from MyHobbySpace (optional).</span></label></div><div class="row">
+    <div id="registrationConsent" style="margin:12px 0"><label style="display:flex;align-items:flex-start;gap:10px;font-weight:400"><input id="acceptLegalTerms" autocomplete="off" aria-required="true" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms and Conditions</a> and acknowledge the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a> (required to sign in or create an account).</span></label><label style="display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-weight:400"><input id="acceptMarketing" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I would like to receive promotional emails from MyHobbySpace (optional when creating an account).</span></label></div><div class="row">
       <button id="register" type="button">Create account</button>
       <button id="signIn" class="secondary" type="button">Sign in</button>
     </div>
@@ -1251,10 +1251,16 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     const email = $('email').value.trim();
     const password = $('password').value;
     if (!email || !password) return setStatus('Enter your email address and password.', 'error');
+    const terms = $('acceptLegalTerms');
+    if (!terms.checked) {
+      terms.focus();
+      return setStatus('Tick the Terms and Conditions box before signing in.', 'error');
+    }
     $('signIn').disabled = true;
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      terms.checked = false;
       $('authPanel').classList.add('hidden');
       setStatus('You are signed in.', 'success');
       if(resumeShopManagement){resumeShopManagement=false;shopSection.hidden=false;await $('shopRegister').onclick();}
