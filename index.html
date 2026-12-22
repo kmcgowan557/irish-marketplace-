@@ -2428,7 +2428,12 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   let adminMembers=[];
   const selectedMembers=new Set();
   let welcomeSent={};
-  async function markWelcome(ids){const sent_at=new Date().toISOString();const {error}=await supabase.from('member_welcome_status').upsert(ids.map(user_id=>({user_id,sent_at})));if(error){alert('Unable to save email status: '+error.message);return false;}for(const id of ids)welcomeSent[id]=sent_at;return true;}
+  const reviewedMembers=new Set();
+  function memberReviewed(id){
+    if(reviewedMembers.has(id))return true;
+    try{return localStorage.getItem('mhsReviewedMember:'+id)==='1';}catch{return false;}
+  }
+  async function markWelcome(ids){const sent_at=new Date().toISOString();const {error}=await supabase.from('member_welcome_status').upsert(ids.map(user_id=>({user_id,sent_at})));if(error){alert('Unable to save email status: '+error.message);return false;}for(const id of ids)welcomeSent[id]=sent_at;refreshAdminBadges();return true;}
   const validMemberEmail=e=>typeof e==='string' && /^[^\s@,;<>?&#%]+@[^\s@,;<>?&#%]+$/.test(e);
   const bulkWelcome=shopNode('button','✉ Send Email (0)',memberResults);
   bulkWelcome.type='button';
@@ -2450,7 +2455,19 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     shopNode('p','Email status is saved across devices. Mark members after sending.',memberResults);
     for(const m of adminMembers.filter(m=>(m.email||'').toLowerCase().includes(memberSearch.value.toLowerCase()))){
       const card=shopNode('article','',memberResults);
-      if(!m.is_admin){const sent=welcomeSent[m.user_id];card.style.cssText='background:'+(sent?'#e2f2e5':'#fff0db')+';border-radius:10px;padding:12px;margin:8px 0';shopNode('strong',sent?'✓ Welcome email sent · '+new Date(sent).toLocaleDateString('en-IE'):'Not yet emailed',card);if(sent){const undo=shopNode('button','Reset email status',card);undo.type='button';undo.onclick=async()=>{if(!confirm('Reset this member’s email status?'))return;const {error}=await supabase.from('member_welcome_status').delete().eq('user_id',m.user_id);if(error){alert(error.message);return;}delete welcomeSent[m.user_id];renderAdminMembers();};}else{const done=shopNode('button','Mark as emailed',card);done.type='button';done.onclick=async()=>{if(confirm('Confirm welcome email already sent?')&&await markWelcome([m.user_id]))renderAdminMembers();};}}
+      if(!m.is_admin){const sent=welcomeSent[m.user_id];card.style.cssText='background:'+(sent?'#e2f2e5':'#fff0db')+';border-radius:10px;padding:12px;margin:8px 0';shopNode('strong',sent?'✓ Welcome email sent · '+new Date(sent).toLocaleDateString('en-IE'):'Not yet emailed',card);if(sent){const undo=shopNode('button','Reset email status',card);undo.type='button';undo.onclick=async()=>{if(!confirm('Reset this member’s email status?'))return;const {error}=await supabase.from('member_welcome_status').delete().eq('user_id',m.user_id);if(error){alert(error.message);return;}delete welcomeSent[m.user_id];refreshAdminBadges();renderAdminMembers();};}else{if(memberReviewed(m.user_id))shopNode('span','✓ Reviewed on this device ',card);
+        else {
+          const review=shopNode('button','Mark as reviewed',card);
+          review.type='button';
+          review.onclick=()=>{
+            try{localStorage.setItem('mhsReviewedMember:'+m.user_id,'1');}
+            catch{alert('Review saved for this session only.');}
+            reviewedMembers.add(m.user_id);
+            renderAdminMembers();
+            refreshAdminBadges();
+          };
+        }
+        const done=shopNode('button','Mark as emailed',card);done.type='button';done.onclick=async()=>{if(confirm('Confirm welcome email already sent?')&&await markWelcome([m.user_id]))renderAdminMembers();};}}
 
       if(!m.is_admin&&!m.suspended&&validMemberEmail(m.email)){
         const label=shopNode('label','',card);label.style.cssText='display:flex;align-items:center;gap:8px';
@@ -2549,8 +2566,11 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   function returnAdmin(){adminSelected=null;adminLayout();adminNav.scrollIntoView({block:'start'});refreshAdminBadges();}
   adminBack.onclick=e=>{e.preventDefault();e.stopPropagation();if(history.state?.mhsAdminSection)history.back();else returnAdmin();};
   window.addEventListener('popstate',()=>{if(adminSelected&&!$('adminArea').hidden)returnAdmin();});
-  async function refreshAdminBadges(){const request=++badgeRequest;if($('adminArea').hidden)return;const key='mhsAdminRegistrationBaselineV2';let since;try{since=localStorage.getItem(key);if(!since){since=new Date().toISOString();localStorage.setItem(key,since);}}catch(e){since=adminRegistrationBaseline;} const results=await Promise.all([supabase.rpc('admin_members'),...['business_shops','hobby_clubs','hobby_service_providers'].map(t=>supabase.from(t).select('id',{count:'exact',head:true}).gte('created_at',since))]);if(request!==badgeRequest||$('adminArea').hidden)return;const names=['Registered members','Hobby shops','Hobby clubs','Service providers'];results.forEach((r,i)=>{const tile=adminTiles.get(names[i]);if(!tile)return;tile.textContent=names[i];if(r.error)return;const n=i===0?(r.data||[]).filter(m=>!m.is_admin&&m.registered_at>=since).length:r.count;if(n>0){const badge=shopNode('span',' '+n,tile);badge.style.cssText='display:inline-block;background:#f58220;color:#123d2c;border-radius:20px;padding:3px 8px;margin-left:5px;font-weight:800';badge.title=n+' registrations since counters were reset';}});}
-  const badgeNote=shopNode('p','Orange numbers: registrations since counters were reset on this device.',adminNav);
+  async function refreshAdminBadges(){const request=++badgeRequest;if($('adminArea').hidden)return;const key='mhsAdminRegistrationBaselineV2';let since;try{since=localStorage.getItem(key);if(!since){since=new Date().toISOString();localStorage.setItem(key,since);}}catch(e){since=adminRegistrationBaseline;} const results=await Promise.all([supabase.rpc('admin_members'),...['business_shops','hobby_clubs','hobby_service_providers'].map(t=>supabase.from(t).select('id',{count:'exact',head:true}).gte('created_at',since)),supabase.from('member_welcome_status').select('user_id')]);
+    const status=results.pop();
+    const emailed=new Set((status.data||[]).map(row=>row.user_id));
+    if(request!==badgeRequest||$('adminArea').hidden)return;const names=['Registered members','Hobby shops','Hobby clubs','Service providers'];results.forEach((r,i)=>{const tile=adminTiles.get(names[i]);if(!tile)return;tile.textContent=names[i];if(r.error)return;const n=i===0?(r.data||[]).filter(m=>!m.is_admin&&Date.parse(m.registered_at)>=Date.parse(since)&&!emailed.has(m.user_id)&&!memberReviewed(m.user_id)).length:r.count;if(n>0){const badge=shopNode('span',' '+n,tile);badge.style.cssText='display:inline-block;background:#f58220;color:#123d2c;border-radius:20px;padding:3px 8px;margin-left:5px;font-weight:800';badge.title=i===0?n+' unreviewed members':n+' registrations since counters were reset';}});}
+  const badgeNote=shopNode('p','Orange numbers show new registrations on this device. Mark members as reviewed or emailed to clear their number.',adminNav);
 
   $('adminOpen').addEventListener('click',()=>{adminSelected=null;adminLayout();refreshAdminBadges();});
   new MutationObserver(adminLayout).observe(adminRoot,{childList:true});
