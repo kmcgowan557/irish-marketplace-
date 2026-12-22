@@ -1033,7 +1033,8 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     }
   }
 
-  const activityEntry=new URLSearchParams(location.search).get('activities');
+  const festivalEntry=new URLSearchParams(location.search).get('festivals');
+  const activityEntry=festivalEntry||new URLSearchParams(location.search).get('activities');
   if(['register','signin'].includes(activityEntry)){
     openAccount(activityEntry);
 
@@ -1452,16 +1453,28 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     $('listings').innerHTML = '<div class="empty-state">Marketplace connection has not been configured.</div>';
   } else {
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let festivalRequest=0;
+    supabase.auth.onAuthStateChange((event,session)=>{
+      const pick=document.getElementById('festivalPick'), request=++festivalRequest;
+      if(!pick)return;
+      pick.parentElement.href='festivals.html';
+      pick.textContent='Members only · Register free or sign in';
+      if(!session?.user||session.user.is_anonymous)return;
+      pick.textContent='';
+      setTimeout(()=>{
     supabase.from('festivals').select('id,title,county').eq('status','Published').eq('featured',true).gte('ends',new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Dublin'}).format(new Date())).order('starts').order('id').limit(1).then(({data})=>{
       const pick=document.getElementById('festivalPick');
-      if(pick&&data?.length){pick.textContent='Festival of the Week · '+data[0].title+' · '+data[0].county;pick.parentElement.href='festivals.html?festival='+data[0].id;}
+      if(request===festivalRequest&&data?.length){pick.textContent='Festival of the Week · '+data[0].title+' · '+data[0].county;pick.parentElement.href='festivals.html?festival='+data[0].id;}
+    });
+
+      },0);
     });
     let returningToActivities=false;
     if(['register','signin'].includes(activityEntry)){
       supabase.auth.onAuthStateChange((event,session)=>{
         if(returningToActivities || !session?.user || session.user.is_anonymous || !['SIGNED_IN','INITIAL_SESSION'].includes(event))return;
         returningToActivities=true;
-        setTimeout(()=>location.replace('./hobby-services.html'),0);
+        setTimeout(()=>location.replace(festivalEntry?'./festivals.html':'./hobby-services.html'),0);
       });
     }
     supabase.auth.onAuthStateChange((event,session)=>{
