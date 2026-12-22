@@ -1,0 +1,90 @@
+<!doctype html><html lang="en-IE"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Festivals across Ireland | MyHobbySpace</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:18px;max-width:1080px;background:#f7f8f4;color:#123d2c;font:16px/1.5 system-ui}header,article,form{padding:clamp(16px,3vw,30px);border-radius:20px;background:white;margin:16px 0;overflow-wrap:anywhere}header{background:#123d2c;color:white;border-bottom:7px solid #f58220}h1,h2,p{margin:6px 0 14px}h1{line-height:1.12;font-size:clamp(30px,5vw,52px)}a{color:inherit;font-weight:700}button,.btn,input,select,textarea{padding:12px;border:1px solid #cddbd2;border-radius:10px;font:inherit;max-width:100%;background:white;color:#123d2c}button,.btn{cursor:pointer;background:#146846;color:white;border:none;font-weight:700;text-decoration:none;display:inline-block;margin:4px 6px 4px 0}.hot,header button{background:#ff922e;color:#132e22}input,select,textarea{display:block;width:100%}label{font-weight:600;min-width:0}.grid,#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}#list{grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr))}article{margin:0;border:1px solid #dae4dc;border-top:5px solid #146846}summary{cursor:pointer;font-weight:bold;padding:10px 0}small{display:block;font-weight:700;letter-spacing:.06em}button:disabled{opacity:.5}
+</style>
+<a href="/">← MyHobbySpace.ie</a>
+<header><small>DISCOVER IRELAND • 32 COUNTIES</small><h1>Festivals & Events</h1><p>From village fêtes to headline acts. Find your next day out.</p><button id="add">List a festival for free</button><span id="who"></span></header>
+<p id="notice" role="status">Loading festivals…</p>
+<form id="editor" hidden><h2 id="heading">Festival details</h2><p>Free to list. Use official links only. Ticket purchases are handled by the organiser or ticket seller.</p>
+<div class="grid"><label>Festival name<input name="title" required maxlength="120"></label><label>County<select name="county" required></select></label><label>Venue and town<input name="venue" required maxlength="200"></label><label>First day<input name="starts" type="date" required></label><label>Last day<input name="ends" type="date" required></label><label>Size<select name="size"><option>Small</option><option>Large</option></select></label><label>Admission<select name="admission"><option>Free</option><option>Ticketed</option><option>Mixed</option></select></label><label>Category<select name="category"></select></label><label>Prices (optional)<input name="price" maxlength="80" placeholder="e.g. Adults €10"></label><label>Official website<input name="website" type="url" placeholder="https://"></label><label>Official ticket link<input name="tickets" type="url" placeholder="https://"></label></div>
+<label>Description<textarea name="description" rows="4" required maxlength="1500"></textarea></label><label id="feature" hidden><input style="display:inline;width:auto" type="checkbox" name="featured"> Feature on homepage</label><p id="problem" role="alert"></p><button class="hot" id="save">Submit for approval</button><button type="button" id="cancel">Cancel</button></form>
+<div class="grid"><label>County<select id="county"></select></label><label>Size<select id="size"></select></label><label>Admission<select id="admission"></select></label><label>Category<select id="category"></select></label><label>On this date<input type="date" id="day"></label><label>Festival or town<input type="search" id="term"></label><label id="moderate" hidden>Admin view<select id="state"><option>Published</option><option>Pending</option><option>Archived</option><option>Past</option></select></label></div><button id="clear">Clear filters</button><p id="total" aria-live="polite"></p><main id="list"></main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = 'https://yrvrnfhiavtgdyqkgytk.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_9_G8ewkYoTFOt4P94O3YMg_QpDxu94t';
+const counties = ['Antrim','Armagh','Carlow','Cavan','Clare','Cork','Derry','Donegal','Down','Dublin','Fermanagh','Galway','Kerry','Kildare','Kilkenny','Laois','Leitrim','Limerick','Longford','Louth','Mayo','Meath','Monaghan','Offaly','Roscommon','Sligo','Tipperary','Tyrone','Waterford','Westmeath','Wexford','Wicklow'];
+const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY), $=id=>document.getElementById(id), form=$('editor'), f=form.elements, notice=$('notice'), params=new URLSearchParams(location.search);
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Dublin'}).format(new Date());
+let rows=[],admin=false,user,edit=null,stats={},seen=new Set();
+for(const [k,values] of Object.entries({county:counties,size:['Small','Large'],admission:['Free','Ticketed','Mixed'],category:['Community','Music','Arts & culture','Family','Food & drink','Agriculture','Sport & outdoors','Vintage & motors','Maritime','Seasonal','Other']})){
+ $(k).add(new Option('All',''));if(k==='county')f[k].add(new Option('Choose county',''));
+ for(const v of values){$(k).add(new Option(v,v));if(!['size','admission'].includes(k))f[k].add(new Option(v,v))}
+}
+function reset(){for(const k of ['county','size','admission','category','day','term'])$(k).value=''}
+$('clear').onclick=()=>{reset();render()};
+document.querySelectorAll('body>.grid select,body>.grid input').forEach(el=>el.oninput=render);
+function openEditor(row){
+ if(!user){notice.textContent='Sign in or register for free on the homepage, then return here to submit a festival.';node(notice,'a',' Sign in or register').href='/';return}
+ edit=row?.id||null;form.reset();$('problem').textContent='';f.county.value=$('county').value;
+ if(row)for(const e of form.querySelectorAll('[name]')){if(e.type==='checkbox')e.checked=row.featured;else e.value=row[e.name]??''}
+ $('heading').textContent=edit?'Review festival':'Add a festival';$('save').textContent=admin?'Publish festival':'Submit for approval';form.hidden=false;form.scrollIntoView();f.title.focus()
+}
+$('add').onclick=()=>openEditor();$('cancel').onclick=()=>form.hidden=true;
+f.starts.onchange=()=>{if(f.ends.value<f.starts.value)f.ends.value=f.starts.value};
+function valid(v){try{let u=new URL(v);return v.startsWith('https://')&&!u.username&&!u.password&&u.hostname.includes('.')&&!/[\s\\]/.test(v)}catch{return false}}
+form.onsubmit=async e=>{
+ e.preventDefault();let d=Object.fromEntries(new FormData(form));let problem=$('problem');problem.textContent='';
+ for(let k in d)d[k]=d[k].trim();
+ if(!d.title||!d.description||!d.venue||d.ends<d.starts||d.ends<today()){problem.textContent='Check the name, venue, description and dates. The last day must be today or later and on or after the first day.';return}
+ for(const k of ['website','tickets']){if(!d[k])d[k]=null;else if(!valid(d[k])){problem.textContent='Use a full https:// address for each link.';return}}
+ if(!admin&&!d.website&&!d.tickets){problem.textContent='Please include an official link so we can verify the festival.';return}
+ d.featured=admin&&f.featured.checked;d.status=admin?'Published':'Pending';$('save').disabled=true;
+ try{let q=db.from('festivals');let {error}=await(edit?q.update(d).eq('id',edit).select('id').single():q.insert(d));if(error)throw error;
+ form.hidden=true;reset();$('state').value='Published';await refresh();notice.textContent=admin?'Festival published in '+d.county+'.':'Thanks! Your festival is waiting for admin approval.';notice.scrollIntoView()
+ }catch(err){problem.textContent='Could not save. '+err.message}finally{$('save').disabled=false}
+};
+function node(p,t,v){let a=document.createElement(t);a.textContent=v;p.append(a);return a}
+function link(p,t,url){let a=node(p,'a',t);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='btn';return a}
+function fmt(v){return new Date(v+'T12:00:00Z').toLocaleDateString('en-IE',{day:'numeric',month:'short',year:'numeric'})}
+function render(){
+ let list=$('list');list.replaceChildren();let date=$('day').value,state=$('state').value;
+ for(let r of rows){
+ if(state==='Past'?r.ends>=today():r.status!==state||(state==='Published'&&r.ends<today()))continue;
+ if(['county','size','admission','category'].some(k=>$(k).value&&$(k).value!==r[k])||date&&(date<r.starts||date>r.ends)||!(r.title+' '+r.venue).toLowerCase().includes($('term').value.trim().toLowerCase()))continue;
+ let a=node(list,'article','');a.id=r.id;
+ node(a,'small',(r.featured?'★ FEATURED · ':'')+r.county.toUpperCase()+' · '+fmt(r.starts)+(r.ends!==r.starts?' – '+fmt(r.ends):''));
+ node(a,'h2',r.title);node(a,'strong',r.venue);node(a,'p',[r.size,r.category,r.admission,r.price].filter(Boolean).join(' · '));
+ let detail=node(a,'details','');node(detail,'summary','Festival details');node(detail,'p',r.description);
+ const hit=ticket=>{if(!admin)db.rpc('festival_hit',{fid:r.id,ticket}).then(()=>{})};
+ detail.ontoggle=()=>{if(detail.open&&!seen.has(r.id)){seen.add(r.id);hit(false)}};
+ link(a,'Get directions','https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(r.venue+', '+r.county+', Ireland'));
+ if(valid(r.website))link(a,'Official website',r.website);
+ if(valid(r.tickets)){let b=link(a,r.admission==='Free'?'Book free tickets':'Buy tickets',r.tickets);b.classList.add('hot');b.onclick=()=>hit(true)}
+ if(admin){let c=stats[r.id];node(a,'p',r.status+' · '+(c?.views||0)+' detail views · '+(c?.clicks||0)+' ticket clicks');
+ node(a,'button',r.status==='Pending'?'Review & publish':'Edit').onclick=()=>openEditor(r);
+ if(r.status!=='Archived')node(a,'button','Archive').onclick=async()=>{if(confirm('Archive '+r.title+'?')){let {error}=await db.from('festivals').update({status:'Archived'}).eq('id',r.id).select('id').single();if(error)alert(error.message);else await refresh()}}}
+ if(params.get('festival')===r.id){detail.open=true;a.scrollIntoView()}
+ }
+ $('total').textContent=list.childElementCount?list.childElementCount+' festival'+(list.childElementCount===1?'':'s'):'No festivals to show here yet.';
+}
+async function refresh(){
+ let next=[];
+ for(let i=0;;i+=500){
+ let {data,error}=await db.from('festivals').select('id,title,county,venue,starts,ends,size,admission,category,description,price,website,tickets,status,featured').order('starts').order('id').range(i,i+499);
+ if(error){$('total').textContent='Unable to load festivals. Please refresh.';return}
+ next.push(...data);if(data.length<500)break}
+ rows=next;
+ if(admin){const {data}=await db.from('festival_counts').select('*');stats=Object.fromEntries((data||[]).map(c=>[c.festival_id,c]));$('state').options[1].textContent='Pending ('+rows.filter(r=>r.status==='Pending').length+')';$('state').options[1].value='Pending'}
+ render()
+}
+try{
+ user=(await db.auth.getSession()).data.session?.user;
+ if(user){let {data}=await db.from('marketplace_admins').select('user_id').eq('user_id',user.id).maybeSingle();admin=!!data}
+ $('feature').hidden=$('moderate').hidden=!admin;
+ if(admin){$('who').textContent='Administrator';$('add').textContent='Add a festival'}
+ notice.textContent=admin?'Publish directly or choose Pending to review submissions.':'Check dates and ticket availability with the organiser.';
+ await refresh();
+ db.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==user?.id)location.reload()})
+}catch{notice.textContent='Unable to load. Please refresh the page.'}
+</script></html>
