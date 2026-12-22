@@ -1,11 +1,11 @@
 <!doctype html><html lang="en-IE"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Festivals across Ireland | MyHobbySpace</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:18px;max-width:1080px;background:#f7f8f4;color:#123d2c;font:16px/1.5 system-ui}header,article,form{padding:clamp(16px,3vw,30px);border-radius:20px;background:white;margin:16px 0;overflow-wrap:anywhere}header{background:#123d2c;color:white;border-bottom:7px solid #f58220}h1,h2,p{margin:6px 0 14px}h1{line-height:1.12;font-size:clamp(30px,5vw,52px)}a{color:inherit;font-weight:700}button,.btn,input,select,textarea{padding:12px;border:1px solid #cddbd2;border-radius:10px;font:inherit;max-width:100%;background:white;color:#123d2c}button,.btn{cursor:pointer;background:#146846;color:white;border:none;font-weight:700;text-decoration:none;display:inline-block;margin:4px 6px 4px 0}.hot,header button{background:#ff922e;color:#132e22}input,select,textarea{display:block;width:100%}label{font-weight:600;min-width:0}.grid,#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}#list{grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr))}article{margin:0;border:1px solid #dae4dc;border-top:5px solid #146846}summary{cursor:pointer;font-weight:bold;padding:10px 0}small{display:block;font-weight:700;letter-spacing:.06em}button:disabled{opacity:.5}
-</style>
+[hidden]{display:none!important}body:not(.member)>.grid,body:not(.member) :is(#add,#clear,#list,#total,#editor){display:none!important}</style>
 <a href="/">← MyHobbySpace.ie</a>
 <header><small>DISCOVER IRELAND • 32 COUNTIES</small><h1>Festivals & Events</h1><p>From village fêtes to headline acts. Find your next day out.</p><button id="add">List a festival for free</button><span id="who"></span></header>
 <p id="notice" role="status">Loading festivals…</p>
-<form id="editor" hidden><h2 id="heading">Festival details</h2><p>Free to list. Use official links only. Ticket purchases are handled by the organiser or ticket seller.</p>
+<section id="join" hidden><a class="btn hot" href="/?festivals=register">Register free</a><a class="btn" href="/?festivals=signin">Sign in</a></section><form id="editor" hidden><h2 id="heading">Festival details</h2><p>Free to list. Use official links only. Ticket purchases are handled by the organiser or ticket seller.</p>
 <div class="grid"><label>Festival name<input name="title" required maxlength="120"></label><label>County<select name="county" required></select></label><label>Venue and town<input name="venue" required maxlength="200"></label><label>First day<input name="starts" type="date" required></label><label>Last day<input name="ends" type="date" required></label><label>Size<select name="size"><option>Small</option><option>Large</option></select></label><label>Admission<select name="admission"><option>Free</option><option>Ticketed</option><option>Mixed</option></select></label><label>Category<select name="category"></select></label><label>Prices (optional)<input name="price" maxlength="80" placeholder="e.g. Adults €10"></label><label>Official website<input name="website" type="url" placeholder="https://"></label><label>Official ticket link<input name="tickets" type="url" placeholder="https://"></label></div>
 <label>Description<textarea name="description" rows="4" required maxlength="1500"></textarea></label><label id="feature" hidden><input style="display:inline;width:auto" type="checkbox" name="featured"> Feature on homepage</label><p id="problem" role="alert"></p><button class="hot" id="save">Submit for approval</button><button type="button" id="cancel">Cancel</button></form>
 <div class="grid"><label>County<select id="county"></select></label><label>Size<select id="size"></select></label><label>Admission<select id="admission"></select></label><label>Category<select id="category"></select></label><label>On this date<input type="date" id="day"></label><label>Festival or town<input type="search" id="term"></label><label id="moderate" hidden>Admin view<select id="state"><option>Published</option><option>Pending</option><option>Archived</option><option>Past</option></select></label></div><button id="clear">Clear filters</button><p id="total" aria-live="polite"></p><main id="list"></main>
@@ -80,11 +80,19 @@ async function refresh(){
 }
 try{
  user=(await db.auth.getSession()).data.session?.user;
+ db.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==user?.id||!!s?.user?.is_anonymous!==!!user?.is_anonymous){document.body.classList.remove('member');$('list').replaceChildren();location.reload()}});
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ window.addEventListener('pagehide',()=>document.body.classList.remove('member'));
+ if(!user||user.is_anonymous){
+ notice.textContent='Register for free to see festivals, directions and ticket links across all 32 counties. Already registered? Sign in to continue.';
+ $('join').hidden=false;
+ }else{
+ document.body.classList.add('member');
  if(user){let {data}=await db.from('marketplace_admins').select('user_id').eq('user_id',user.id).maybeSingle();admin=!!data}
  $('feature').hidden=$('moderate').hidden=!admin;
  if(admin){$('who').textContent='Administrator';$('add').textContent='Add a festival'}
  notice.textContent=admin?'Publish directly or choose Pending to review submissions.':'Check dates and ticket availability with the organiser.';
  await refresh();
- db.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==user?.id)location.reload()})
+ }
 }catch{notice.textContent='Unable to load. Please refresh the page.'}
 </script></html>
