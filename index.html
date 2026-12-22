@@ -206,7 +206,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   <div class="row" style="flex:0 1 auto">
     <button id="loginToggle" class="secondary" type="button" style="background:transparent;color:white;border:1px solid white">Sign in</button>
     <button id="registerToggle" type="button" style="background:#f58220;color:#18231f">Register</button>
-    <button id="messagesToggle" class="secondary hidden" type="button">✉ Messages</button>
+    <button id="myClubNav" class="hidden" type="button" style="background:#146846;color:white">My Clubs</button><button id="messagesToggle" class="secondary hidden" type="button">✉ Messages</button>
     <button id="homeShopManage" type="button" style="display:none">My Shop</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
@@ -230,7 +230,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
 <label>County<select id="eventCounty"></select></label>
 <label>Hobby<select id="eventCategory"></select></label>
 <button id="eventClear" type="button" class="secondary">Clear filters</button><div id="eventResults"></div></section>
-<section id="clubsSection" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border-radius:12px"><h2>Find My Hobby Club</h2><p>Find your people. Discover hobby clubs across Ireland.</p><button id="clubRegister" type="button">Register / Manage your club — FREE</button><form id="clubForm" hidden><h3>Your club profile</h3><label>Club name<input name="name" required maxlength="120"></label><label>Hobby<select name="category" required><option>Fishing</option><option>Gardening</option><option>Photography</option><option>Golf</option><option>Cycling</option><option>Camping</option><option>Arts &amp; Crafts</option><option>Candle Making &amp; Soap Making</option><option>Pottery &amp; Ceramics</option><option>Birdwatching</option><option>Movie Memorabilia &amp; Comics</option><option>Scuba Diving &amp; Snorkelling</option><option>Bonsai &amp; Specialist Plants</option><option>Leathercraft &amp; Leatherworking</option><option>LEGO &amp; Brick Building</option><option>Model Making</option><option>Model Railways &amp; Trains</option><option>Collecting</option><option>Antiques &amp; Vintage Collecting</option><option>Sports &amp; Leisure</option><option>Music</option><option>Gaming</option><option>Metal Detecting</option><option>History &amp; Heritage</option><option>Other</option></select></label><label>County<select name="county" required><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select></label><label>About your club<textarea name="description" required maxlength="3000"></textarea></label><label>Public website or social page<input name="website" type="url" maxlength="500"></label><p>Your club profile will be public. Only include information you want to share.</p><button type="submit">Save free club profile</button><button type="button" id="clubNew">New club</button></form><p id="clubStatus" role="status"></p><label>Search clubs<input id="clubSearch" type="search" placeholder="Club name or hobby"></label><label>Hobby<select id="clubCategory"><option value="">All hobbies</option><option>Fishing</option><option>Gardening</option><option>Photography</option><option>Golf</option><option>Cycling</option><option>Camping</option><option>Arts &amp; Crafts</option><option>Candle Making &amp; Soap Making</option><option>Pottery &amp; Ceramics</option><option>Birdwatching</option><option>Movie Memorabilia &amp; Comics</option><option>Scuba Diving &amp; Snorkelling</option><option>Bonsai &amp; Specialist Plants</option><option>Leathercraft &amp; Leatherworking</option><option>LEGO &amp; Brick Building</option><option>Model Making</option><option>Model Railways &amp; Trains</option><option>Collecting</option><option>Antiques &amp; Vintage Collecting</option><option>Sports &amp; Leisure</option><option>Music</option><option>Gaming</option><option>Metal Detecting</option><option>History &amp; Heritage</option><option>Other</option></select></label><label>County<select id="clubCounty"><option value="">All counties</option><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select></label><div id="clubResults"></div></section>
+<section id="clubsSection" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border-radius:12px"><h2>Find My Hobby Club</h2><p>Find your people. Discover hobby clubs across Ireland.</p><div id="managedClubs" hidden></div><button id="clubRegister" type="button">Register / Manage your club — FREE</button><form id="clubForm" hidden><h3>Your club profile</h3><label>Club name<input name="name" required maxlength="120"></label><label>Hobby<select name="category" required><option>Fishing</option><option>Gardening</option><option>Photography</option><option>Golf</option><option>Cycling</option><option>Camping</option><option>Arts &amp; Crafts</option><option>Candle Making &amp; Soap Making</option><option>Pottery &amp; Ceramics</option><option>Birdwatching</option><option>Movie Memorabilia &amp; Comics</option><option>Scuba Diving &amp; Snorkelling</option><option>Bonsai &amp; Specialist Plants</option><option>Leathercraft &amp; Leatherworking</option><option>LEGO &amp; Brick Building</option><option>Model Making</option><option>Model Railways &amp; Trains</option><option>Collecting</option><option>Antiques &amp; Vintage Collecting</option><option>Sports &amp; Leisure</option><option>Music</option><option>Gaming</option><option>Metal Detecting</option><option>History &amp; Heritage</option><option>Other</option></select></label><label>County<select name="county" required><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select></label><label>About your club<textarea name="description" required maxlength="3000"></textarea></label><label>Public website or social page<input name="website" type="url" maxlength="500"></label><p>Your club profile will be public. Only include information you want to share.</p><button type="submit">Save free club profile</button><button type="button" id="clubNew">New club</button></form><p id="clubStatus" role="status"></p><label>Search clubs<input id="clubSearch" type="search" placeholder="Club name or hobby"></label><label>Hobby<select id="clubCategory"><option value="">All hobbies</option><option>Fishing</option><option>Gardening</option><option>Photography</option><option>Golf</option><option>Cycling</option><option>Camping</option><option>Arts &amp; Crafts</option><option>Candle Making &amp; Soap Making</option><option>Pottery &amp; Ceramics</option><option>Birdwatching</option><option>Movie Memorabilia &amp; Comics</option><option>Scuba Diving &amp; Snorkelling</option><option>Bonsai &amp; Specialist Plants</option><option>Leathercraft &amp; Leatherworking</option><option>LEGO &amp; Brick Building</option><option>Model Making</option><option>Model Railways &amp; Trains</option><option>Collecting</option><option>Antiques &amp; Vintage Collecting</option><option>Sports &amp; Leisure</option><option>Music</option><option>Gaming</option><option>Metal Detecting</option><option>History &amp; Heritage</option><option>Other</option></select></label><label>County<select id="clubCounty"><option value="">All counties</option><option>Antrim</option><option>Armagh</option><option>Carlow</option><option>Cavan</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Donegal</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Galway</option><option>Kerry</option><option>Kildare</option><option>Kilkenny</option><option>Laois</option><option>Leitrim</option><option>Limerick</option><option>Longford</option><option>Louth</option><option>Mayo</option><option>Meath</option><option>Monaghan</option><option>Offaly</option><option>Roscommon</option><option>Sligo</option><option>Tipperary</option><option>Tyrone</option><option>Waterford</option><option>Westmeath</option><option>Wexford</option><option>Wicklow</option></select></label><div id="clubResults"></div></section>
 <section id="businessShops" hidden style="max-width:1100px;margin:20px auto;padding:20px;background:white;border:1px solid #ddd;border-radius:12px">
 <h2>Irish Hobby Shops</h2><p>Discover independent hobby retailers across Ireland.</p>
 <button type="button" id="shopRegisterNew" style="background:#e77e22;color:#18231f">Register My Shop — 12 months FREE for first 20</button><button type="button" id="shopRegister" style="display:none">Manage My Shop</button>
@@ -449,7 +449,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
       <button id="showCreate" class="hidden" type="button">+ Place an advert</button>
     </div>
     <div id="fishingShopShortcut" hidden style="margin:12px 0;padding:14px;border:1px solid #d5e1d8;border-radius:12px;background:#fff"><button id="fishingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">🎣 Fishing Tackle Shops</button><p style="margin:8px 0 0">Find registered fishing tackle shops across Ireland.</p></div><div id="golfShopShortcut" hidden style="margin:12px 0"><button id="golfShopBrowse" type="button" style="background:#123d2c;color:white;width:100%;border:1px solid #f58220">⛳ Golf Shops</button></div><div id="antiquesShopShortcut" hidden style="margin:12px 0"><button id="antiquesShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Antiques &amp; Vintage Shops</button></div><div id="photoShopShortcut" hidden style="margin:12px 0"><button id="photoShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Photography &amp; Camera Shops</button></div><div id="cyclingShopShortcut" hidden style="margin:12px 0"><button id="cyclingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Bicycle Shops</button></div><div id="gardenShopShortcut" hidden style="margin:12px 0"><button id="gardenShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Garden Centres &amp; Nurseries</button></div><div id="campShopShortcut" hidden style="margin:12px 0"><button id="campShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Camping &amp; Outdoor Shops</button></div><div id="musicShopShortcut" hidden style="margin:12px 0"><button id="musicShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Music &amp; Instrument Shops</button></div><div id="modelShopShortcut" hidden style="margin:12px 0"><button id="modelShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Model Railway &amp; Model Shops</button></div><div id="dartsShopShortcut" hidden style="margin:12px 0"><button id="dartsShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Darts Shops &amp; Suppliers</button></div><div id="aquaShopShortcut" hidden style="margin:12px 0"><button id="aquaShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Aquarium &amp; Fishkeeping Shops</button></div><div id="beeShopShortcut" hidden style="margin:12px 0"><button id="beeShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Beekeeping Equipment Suppliers</button></div><div id="legoShopShortcut" hidden style="margin:12px 0"><button id="legoShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">LEGO &amp; Brick Building Shops</button></div><div id="craftShopShortcut" hidden style="margin:12px 0"><button id="craftShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Pottery, Art &amp; Craft Shops</button></div><div id="gamingShopShortcut" hidden style="margin:12px 0"><button id="gamingShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Gaming &amp; Tabletop Shops</button></div><div id="yarnShopShortcut" hidden style="margin:12px 0"><button id="yarnShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Knitting, Crochet &amp; Sewing Shops</button></div><div id="woodShopShortcut" hidden style="margin:12px 0"><button id="woodShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Woodworking &amp; Woodturning Suppliers</button></div><div id="vinylShopShortcut" hidden style="margin:12px 0"><button id="vinylShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Vinyl Record Shops</button></div><div id="paddleShopShortcut" hidden style="margin:12px 0"><button id="paddleShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Kayaking &amp; Paddleboarding Shops</button></div><div id="astroShopShortcut" hidden style="margin:12px 0"><button id="astroShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Astronomy &amp; Telescope Suppliers</button></div><div id="birdShopShortcut" hidden style="margin:12px 0"><button id="birdShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Birdwatching &amp; Wildlife Suppliers</button></div><div id="metalShopShortcut" hidden style="margin:12px 0"><button id="metalShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Metal Detection Equipment Suppliers</button></div><div id="printShopShortcut" hidden style="margin:12px 0"><button id="printShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">3D Printing Suppliers</button></div><div id="rcShopShortcut" hidden style="margin:12px 0"><button id="rcShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Radio-controlled Model Shops</button></div><div id="diveShopShortcut" hidden style="margin:12px 0"><button id="diveShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Scuba Diving &amp; Snorkelling Shops</button></div><div id="comicShopShortcut" hidden style="margin:12px 0"><button id="comicShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Comics &amp; Movie Memorabilia Shops</button></div><div id="coinShopShortcut" hidden style="margin:12px 0"><button id="coinShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Coin &amp; Stamp Collecting Shops</button></div><div id="radioShopShortcut" hidden style="margin:12px 0"><button id="radioShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Amateur Radio Suppliers</button></div><div id="droneShopShortcut" hidden style="margin:12px 0"><button id="droneShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Drone Equipment Shops</button></div><div id="sportsShopShortcut" hidden style="margin:12px 0"><button id="sportsShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Sports &amp; Leisure Shops</button></div><div id="memorabiliaShopShortcut" hidden style="margin:12px 0"><button id="memorabiliaShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Sports Memorabilia Shops</button></div><div id="bonsaiShopShortcut" hidden style="margin:12px 0"><button id="bonsaiShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Bonsai &amp; Specialist Plant Shops</button></div><div id="leatherShopShortcut" hidden style="margin:12px 0"><button id="leatherShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Leathercraft Suppliers</button></div><div id="historyShopShortcut" hidden style="margin:12px 0"><button id="historyShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">History &amp; Heritage Bookshops</button></div><div id="tabletopShopShortcut" hidden style="margin:12px 0"><button id="tabletopShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Tabletop Gaming Shops</button></div><div id="artShopShortcut" hidden style="margin:12px 0"><button id="artShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Art &amp; Craft Supply Shops</button></div><div id="puzzleShopShortcut" hidden style="margin:12px 0"><button id="puzzleShopBrowse" type="button" style="background:#123d2c;color:white;width:100%">Jigsaw, Puzzle &amp; Model Making Shops</button></div><p id="resultsNote" class="results-note" aria-live="polite"></p>
-    <div id="listings" class="grid" style="margin-top:16px">
+    <div id="clubMatches" aria-live="polite"></div><div id="listings" class="grid" style="margin-top:16px">
       <p class="muted">Loading adverts...</p>
     </div>
   </section>
@@ -560,6 +560,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     for(const key of ["homeShopManage","shopRegister"]) $(key).style.display="";}catch{}
   }
   function updateAccountUI() {
+    $('myClubNav').classList.toggle('hidden',!currentUser);
     setTimeout(refreshShopAccess,0);
     $('authPanel').classList.toggle('hidden', !!currentUser);
     $('loginToggle').classList.toggle('hidden', !!currentUser);
@@ -630,6 +631,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     const showMode = $('showMode').value;
     const sortOrder = $('sortOrder').value;
 
+    findPublicClubs(query,county,category,showMode);
     let filtered = allListings.filter(item => {
       const searchable = `${item.title || ''} ${item.description || ''} ${item.category || ''}`.toLocaleLowerCase();
       const id = String(item.id ?? '');
@@ -2607,24 +2609,138 @@ const clubFormEl=$('clubForm');
 for(const [id,label,multiple] of [['clubLogoFile','Upload club logo',false],['clubPhotoFiles','Add club photographs',true]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type='file';input.id=id;input.accept='image/jpeg,image/png,image/webp';input.multiple=multiple;l.append(input);clubFormEl.prepend(l);}
 async function uploadClubPhoto(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15728640)throw Error('Use JPEG, PNG or WebP up to 15 MB.');const path=currentUser.id+'/'+crypto.randomUUID()+'.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]);const b=supabase.storage.from('club-photos');const {error}=await b.upload(path,file,{contentType:file.type});if(error)throw error;return b.getPublicUrl(path).data.publicUrl;}
 function clubImage(url,root,alt){try{const u=new URL(url);if(u.protocol!=='https:'||!u.pathname.includes('/storage/v1/object/public/club-photos/'))return;const im=document.createElement('img');im.src=u.href;im.alt=alt;im.loading='lazy';im.style.cssText='max-width:160px;max-height:160px;object-fit:contain;margin:6px;border-radius:8px';root.append(im);}catch{}}
+function clubWebsite(parent,c){
+ const href=shopSafeUrl(c?.website);
+ if(!href)return;
+ const a=shopNode('a','Visit club website · '+new URL(href).hostname,parent);
+ a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+ a.style.cssText='display:inline-block;background:#fff;color:#123d2c;border:1px solid #146846;border-radius:10px;padding:10px;overflow-wrap:anywhere;max-width:100%';
+}
+function clubAction(parent,label,fn){
+ const b=shopNode('button',label,parent);b.type='button';b.onclick=fn;return b;
+}
+function findPublicClubs(query,county,category,mode){
+ const box=$('clubMatches');box.replaceChildren();
+ const token=box.dataset.request=String(Number(box.dataset.request||0)+1);
+ if(!query||mode!=='all'||!supabase)return;
+ setTimeout(async()=>{
+  if(box.dataset.request!==token)return;
+  const cleaned=query.replace(/[%_\\]/g,' ').trim();if(!cleaned)return;const pattern='%'+cleaned+'%';
+  const results=await Promise.all(['name','description','category'].map(field=>{
+   let q=supabase.from('hobby_clubs').select('id,name,county,category,website').ilike(field,pattern);
+   if(county)q=q.eq('county',county);
+   if(category)q=q.eq('category',category);
+   return q.order('name').limit(20);
+  }));
+  if(box.dataset.request!==token)return;
+  const matches=[...new Map(results.flatMap(r=>r.data||[]).map(c=>[c.id,c])).values()];
+  if(!matches.length){if(results.some(r=>r.error))shopNode('p','Club search unavailable. Try Find My Hobby Club.',box);return}
+  shopNode('h3','Matching clubs',box);
+  for(const c of matches.sort((a,b)=>Number(!!b.website)-Number(!!a.website))){
+   const card=shopNode('article','',box);card.style.cssText='margin:10px 0;padding:12px;border:1px solid #ceded5;border-radius:12px';
+   shopNode('strong',c.name+' · '+c.county,card);shopNode('p',c.category,card);
+   clubAction(card,'View club page',()=>showClubPage(c.id));clubWebsite(card,c);
+  }
+  if(!$('listings').querySelector('.empty-state'))return;
+  $('listings').querySelector('.empty-state').textContent='No matching adverts.';
+ },250);
+}
+function draftKey(form,id){
+ return 'mhs-form:'+currentUser.id+':'+form.id+':'+(id||'new');
+}
+function saveClubDraft(form,id){
+ if(!currentUser||form.hidden)return;
+ try{
+  const values=Object.fromEntries([...new FormData(form)].filter(([,v])=>typeof v==='string'));
+  sessionStorage.setItem(draftKey(form,id),JSON.stringify(values));
+ }catch{}
+}
+function clearClubDraft(form,id){
+ if(currentUser)try{sessionStorage.removeItem(draftKey(form,id))}catch{}
+}
+function restoreClubDraft(form,id){
+ try{
+  const values=JSON.parse(sessionStorage.getItem(draftKey(form,id))||'null');
+  if(!values)return;
+  for(const el of form.elements){
+   if(!el.name||el.type==='file'||typeof values[el.name]!=='string')continue;
+   if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===values[el.name]))continue;
+   el.value=values[el.name];
+  }
+  $(form.id==='clubForm'?'clubStatus':'eventStatus').textContent='Unfinished draft restored. Check any photos before saving.';
+ }catch{}
+}
+function editClubProfile(c){
+ if(!currentUser||(c&&!canManageClub(c)))return;
+ const f=$('clubForm'),id=c?.id||null;
+ $('clubsSection').hidden=false;
+ if(f.hidden||id!==clubEditId){
+  saveClubDraft(f,clubEditId);f.reset();clubEditId=id;
+  if(c){
+   clubRows=[c,...clubRows.filter(row=>row.id!==id)];
+   for(const k of ['name','category','county','description','website'])f.elements[k].value=c[k]||'';
+  }
+  restoreClubDraft(f,id);
+ }
+ f.querySelector('h3').textContent=c?'Edit '+c.name:'Register a new club';
+ f.querySelector('[type=submit]').textContent=c?'Save changes':'Save free club profile';
+ f.hidden=false;f.scrollIntoView({behavior:'smooth'});
+}
+async function myClubList(){
+ const uid=currentUser?.id;if(!uid)return;
+ const box=$('managedClubs');$('clubsSection').hidden=false;box.hidden=false;
+ box.textContent='Loading your clubs…';box.scrollIntoView({behavior:'smooth'});
+ await loadCommittee();if(currentUser?.id!==uid)return;
+ const columns='id,owner_id,name,category,county,description,website,logo_url,photo_urls';
+ const requests=[supabase.from('hobby_clubs').select(columns).eq('owner_id',uid)];
+ if(committeeIds.size)requests.push(supabase.from('hobby_clubs').select(columns).in('id',[...committeeIds]));
+ const results=await Promise.all(requests);if(currentUser?.id!==uid)return;
+ box.replaceChildren();shopNode('h3','My Clubs',box);
+ if(results.some(r=>r.error)){shopNode('p','Unable to load your clubs. Please try again.',box);return}
+ const clubs=new Map(results.flatMap(r=>r.data||[]).filter(canManageClub).map(c=>[c.id,c]));
+ if(!clubs.size)shopNode('p','No clubs linked to this account. If you already registered a club, check that you signed in with the same email address.',box);
+ for(const c of clubs.values()){
+  const card=shopNode('article','',box);card.style.cssText='padding:14px;background:#f3f8f5;border-radius:14px;margin:10px 0';
+  shopNode('h3',c.name+' · '+c.county,card);
+  clubAction(card,'Edit club',()=>editClubProfile(c));
+  clubAction(card,'View club page',()=>showClubPage(c.id));
+  clubAction(card,'Add event',()=>openEvent(null,c.id));
+  clubWebsite(card,c);
+ }
+ if(!clubs.size)return;
+ const {data:events,error}=await supabase.from('hobby_events').select('id,club_id,title,event_date,county,venue,description,results').in('club_id',[...clubs.keys()]).order('event_date',{ascending:false});
+ if(currentUser?.id!==uid)return;
+ if(error){shopNode('p','Could not load events. Open your club page to try again.',box);return}
+ for(const ev of events||[]){
+  const row=shopNode('p',ev.title+' · '+ev.event_date.slice(0,10)+' ',box);
+  clubAction(row,'Edit event',()=>openEvent(ev));
+ }
+}
+
+$('myClubNav').onclick=myClubList;
 async function showClubPage(id){
+$('clubsSection').hidden=false;$('clubPage').dataset.clubId=id;
 const root=$('clubPage');root.hidden=false;root.replaceChildren();
 const {data:c,error}=await supabase.from('hobby_clubs').select('id,owner_id,name,category,county,description,website,logo_url,photo_urls').eq('id',id).single();
+if(root.dataset.clubId!==id)return;
 if(error){shopNode('p','Club not found.',root);return;}
-await loadCommittee();
+await loadCommittee();if(root.dataset.clubId!==id)return;root.replaceChildren();
 const hero=document.createElement('div');hero.style.cssText='background:#123d2c;color:white;padding:24px;border-radius:12px;border-bottom:5px solid #f58220';root.append(hero);
 clubImage(c.logo_url,hero,'Club logo');const logo=hero.querySelector('img');if(logo)logo.style.cssText='width:180px;max-width:100%;max-height:200px;object-fit:contain;border-radius:10px';
 shopNode('h2',c.name,hero);listingClaim(hero,'club',c.name,c.county,c);shopNode('p',c.category+' · '+c.county,hero);shopNode('p',c.description||'',hero);
 const link=new URL(location.pathname,location.origin);link.searchParams.set('club',id);
 const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin:16px 0';root.append(actions);
+if(canManageClub(c))clubAction(actions,'Edit club',()=>editClubProfile(c));
+clubWebsite(actions,c);
 const copy=shopNode('button','Copy club link',actions);copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(link.href);copy.textContent='Copied';}catch{prompt('Copy this club link',link.href);}};
 for(const [label,url] of [['Share on Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(new URL('/directory/club-'+encodeURIComponent(id)+'.html',location.origin).href)],['Share on WhatsApp','https://wa.me/?text='+encodeURIComponent(c.name+' '+link.href)]]){const a=shopNode('a',label,actions);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='padding:12px;border:1px solid #123d2c;border-radius:8px;color:#123d2c';}
-if(canManageClub(c)){const add=shopNode('button','Add an event',actions);add.type='button';add.onclick=async()=>{$('eventsSection').hidden=false;await openEvent(null);if(!ef.hidden)ef.elements.club_id.value=id;};}
+if(canManageClub(c)){const add=shopNode('button','Add an event',actions);add.type='button';add.onclick=()=>openEvent(null,id);}
 shopNode('h3','Club photographs',root);const gallery=document.createElement('div');gallery.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px';root.append(gallery);
 for(const p of c.photo_urls||[]){clubImage(p,gallery,'Club photograph');const im=gallery.lastElementChild;if(im)im.style.cssText='width:100%;height:180px;object-fit:cover;border-radius:10px';}if(!c.photo_urls?.length)shopNode('p','No club photographs yet.',gallery);
 const ev=await supabase.from('hobby_events').select('id,club_id,owner_id,title,event_date,county,venue,description,results').eq('club_id',id).order('event_date');
+if(root.dataset.clubId!==id)return;
 if(ev.error){shopNode('p','Unable to load events.',root);return;}
-for(const [heading,items] of [['Upcoming events',(ev.data||[]).filter(e=>e.event_date>=eventToday())],['Competition results',(ev.data||[]).filter(e=>e.results||e.event_date<eventToday()).reverse()]]){shopNode('h3',heading,root);if(!items.length)shopNode('p','Nothing published yet.',root);for(const e of items){const card=shopNode('article','',root);card.style.cssText='border:1px solid #d6e2da;border-radius:10px;padding:14px;margin:10px 0';shopNode('h4',e.title,card);shopNode('p',new Date(e.event_date.slice(0,10)+'T12:00:00').toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+e.venue,card);shopNode('p',e.description||'',card);if(e.results)shopNode('p','Results: '+e.results,card);if(canManageClub(c)){const edit=shopNode('button','Edit event / results',card);edit.type='button';edit.onclick=()=>{$('eventsSection').hidden=false;openEvent(e);};}}}
+for(const [heading,items] of [['Upcoming events',(ev.data||[]).filter(e=>e.event_date>=eventToday())],['Competition results',(ev.data||[]).filter(e=>e.results||e.event_date<eventToday()).reverse()]]){shopNode('h3',heading,root);if(!items.length)shopNode('p','Nothing published yet.',root);for(const e of items){const card=shopNode('article','',root);card.style.cssText='border:1px solid #d6e2da;border-radius:10px;padding:14px;margin:10px 0';shopNode('h4',e.title,card);shopNode('p',new Date(e.event_date.slice(0,10)+'T12:00:00').toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+e.venue,card);shopNode('p',e.description||'',card);clubWebsite(card,c);if(e.results)shopNode('p','Results: '+e.results,card);if(canManageClub(c)){const edit=shopNode('button','Edit event / results',card);edit.type='button';edit.onclick=()=>{$('eventsSection').hidden=false;openEvent(e);};}}}
 root.scrollIntoView({behavior:'smooth'});
 }
 const clubPage=document.createElement('section');clubPage.id='clubPage';clubPage.hidden=true;clubPage.style.cssText='padding:20px;background:white;border-radius:12px;margin:15px 0';$('clubsSection').append(clubPage);
@@ -2637,7 +2753,7 @@ const linkedClub=new URLSearchParams(location.search).get('club');if(linkedClub&
     if(!matches.length)shopNode('p','No matching clubs yet. Be the first to register!',root);
     for(const c of matches){const card=shopNode('article','',root);card.className='storefront-product';clubImage(c.logo_url,card,'Club logo');shopNode('h3',c.name,card);listingClaim(card,'club',c.name,c.county,c);const view=shopNode('button','View club page',card);view.type='button';view.onclick=()=>showClubPage(c.id);const share=shopNode('a','Share on Facebook',card);const clubLink=new URL('/',location.origin);clubLink.searchParams.set('club',c.id);share.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(new URL('/directory/club-'+encodeURIComponent(c.id)+'.html',location.origin).href);share.target='_blank';share.rel='noopener noreferrer';share.style.cssText='display:inline-block;padding:10px;margin:6px;border:1px solid #123d2c;border-radius:8px;color:#123d2c';shopNode('p',c.category+' · '+c.county,card);shopNode('p',c.description||'',card);
       try{const u=new URL(c.website);if(['https:','http:'].includes(u.protocol)){const a=shopNode('a','Visit club website',card);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';}}catch{}
-      if(currentUser?.id===c.owner_id){const manage=shopNode('button','Manage committee',card);manage.type='button';manage.onclick=()=>{manage.disabled=true;manageCommittee(c,card);};}if(canManageClub(c)){const b=shopNode('button','Edit club',card);b.type='button';b.onclick=()=>{clubEditId=c.id;const f=$('clubForm');for(const k of ['name','category','county','description','website'])f.elements[k].value=c[k]||'';f.hidden=false;f.scrollIntoView({behavior:'smooth'});};}
+      if(currentUser?.id===c.owner_id){const manage=shopNode('button','Manage committee',card);manage.type='button';manage.onclick=()=>{manage.disabled=true;manageCommittee(c,card);};}if(canManageClub(c)){const b=shopNode('button','Edit club',card);b.type='button';b.onclick=()=>editClubProfile(c);}
     }
     const fishingClubDirectory=[["Ballycotton SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Carrigaline SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Cloyne SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Cobh SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Cork SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Cork Harbour SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Crosshaven SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Great Island SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Guileen SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Kinsale SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["West Cork & District SAC","Cork","Sea angling","https://ifsa.ie/munster-council/"],["Cahirciveen SAC","Kerry","Sea angling","https://ifsa.ie/munster-council/"],["Kells Bay SAC","Kerry","Sea angling","https://ifsa.ie/munster-council/"],["North Kerry Sea Fishing Club","Kerry","Sea angling","https://ifsa.ie/munster-council/"],["Tralee Bay SAC","Kerry","Sea angling","https://ifsa.ie/munster-council/"],["Lisdoonvarna-Fanore SAC","Clare","Sea angling","https://ifsa.ie/munster-council/"],["Shannon Town SAC","Clare","Sea angling","https://ifsa.ie/munster-council/"],["Ardmore SAC","Waterford","Sea angling","https://ifsa.ie/munster-council/"],["Tramore-Waterford SAC","Waterford","Sea angling","https://ifsa.ie/munster-council/"],["Anglers Rest AC","Cavan","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Ballinamore Angling Club","Leitrim","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Belle Lake Pike Angling Club","Waterford","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Belturbet Angling Club","Cavan","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Clones Coarse Anglers","Monaghan","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Connacht Predator Anglers","Galway","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Erne Anglers Angling Club","Fermanagh","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Fermoy Coarse Angling Association","Cork","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Fermoy Game Angling Association","Cork","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Gaulmoylestown Angling Club","Westmeath","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Gowna & District Angling Club","Cavan","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Kilconly AC","Galway","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Kingfisher CAC","Meath","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Lough Rynn AC","Leitrim","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Loughgall Carp Anglers","Armagh","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Lower Bann CAA","Antrim","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Lucky Anglers Fishing Club","Limerick","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Lurgan Coarse Angling Club","Armagh","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["South Munster Coarse Angling Club","Cork","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Strokestown Angling Club","Roscommon","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Upper Lough Erne Angling Club","Fermanagh","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Waterford and District Coarse Angling Club","Waterford","Freshwater angling","https://www.ncffi.ie/find-a-club/"],["Culdaff Sea Angling Club","Donegal","Sea angling","https://fishinginireland.info/links/clubslinks/"],["Courtown Sea Angling Association","Wexford","Sea angling","https://fishinginireland.info/links/clubslinks/"]];
     if(!cat||cat.toLowerCase()==='fishing'){
@@ -2653,11 +2769,11 @@ const linkedClub=new URLSearchParams(location.search).get('club');if(linkedClub&
   }
   async function loadClubs(){ await loadCommittee(); $('clubStatus').textContent='Loading clubs…';const {data,error}=await supabase.from('hobby_clubs').select('id,owner_id,name,category,county,description,website,logo_url,photo_urls').order('name').limit(500);if(error){$('clubStatus').textContent='Unable to load clubs: '+error.message;return;}clubRows=data||[];$('clubStatus').textContent='';renderClubs();}
   $('clubsBrowse').onclick=()=>{$('clubsSection').hidden=false;$('clubsSection').scrollIntoView({behavior:'smooth'});loadClubs();};
-  $('clubRegister').onclick=()=>{if(!currentUser){$('clubStatus').textContent='Please sign in to register a club.';return;}$('clubForm').hidden=false;};
-  $('clubNew').onclick=()=>{clubEditId=null;$('clubForm').reset();};
-  $('clubForm').onsubmit=async e=>{e.preventDefault();if(!currentUser)return;const f=e.currentTarget;const values=Object.fromEntries(new FormData(f));for(const k in values)values[k]=values[k].trim();if(values.website&&!/^https?:\/\//i.test(values.website)){$('clubStatus').textContent='Please enter an http or https website.';return;}const previous=clubRows.find(c=>c.id===clubEditId);const submit=f.querySelector('[type=submit]');if(submit)submit.disabled=true;try{const logo=$('clubLogoFile').files[0];const photos=Array.from($('clubPhotoFiles').files);if((previous?.photo_urls?.length||0)+photos.length>20)throw Error('Maximum 20 club photos.');if(logo)values.logo_url=await uploadClubPhoto(logo);if(photos.length)values.photo_urls=[...(previous?.photo_urls||[]),...await Promise.all(photos.map(uploadClubPhoto))];}catch(err){$('clubStatus').textContent=err.message;if(submit)submit.disabled=false;return;}const q=supabase.from('hobby_clubs');const {error}=await (clubEditId?q.update(values).eq('id',clubEditId).select('id').single():q.insert({...values,owner_id:currentUser.id}).select('id').single());if(submit)submit.disabled=false;if(error){$('clubStatus').textContent='Unable to save club: '+error.message;return;}clubEditId=null;f.reset();f.hidden=true;await loadClubs();$('clubStatus').textContent='Club profile saved.';};
+  $('clubRegister').onclick=()=>{if(!currentUser){$('clubStatus').textContent='Please sign in to register a club.';return;}editClubProfile(null);};
+  $('clubNew').onclick=()=>editClubProfile(null);
+  $('clubForm').onsubmit=async e=>{e.preventDefault();if(!currentUser)return;const f=e.currentTarget;const values=Object.fromEntries(new FormData(f));for(const k in values)values[k]=values[k].trim();if(values.website&&!/^https?:\/\//i.test(values.website)){$('clubStatus').textContent='Please enter an http or https website.';return;}const previous=clubRows.find(c=>c.id===clubEditId);const submit=f.querySelector('[type=submit]');if(submit)submit.disabled=true;try{const logo=$('clubLogoFile').files[0];const photos=Array.from($('clubPhotoFiles').files);if((previous?.photo_urls?.length||0)+photos.length>20)throw Error('Maximum 20 club photos.');if(logo)values.logo_url=await uploadClubPhoto(logo);if(photos.length)values.photo_urls=[...(previous?.photo_urls||[]),...await Promise.all(photos.map(uploadClubPhoto))];}catch(err){$('clubStatus').textContent=err.message;if(submit)submit.disabled=false;return;}const q=supabase.from('hobby_clubs');const {data:savedClub,error}=await (clubEditId?q.update(values).eq('id',clubEditId).select('id').single():q.insert({...values,owner_id:currentUser.id}).select('id').single());if(submit)submit.disabled=false;if(error){$('clubStatus').textContent='Unable to save club: '+error.message;return;}clearClubDraft(f,clubEditId);clubEditId=null;f.reset();f.hidden=true;await loadClubs();if(!$('managedClubs').hidden)await myClubList();await showClubPage(savedClub.id);$('clubStatus').textContent='Club profile saved.';};
   for(const id of ['clubSearch','clubCategory','clubCounty'])$(id).addEventListener('input',renderClubs);
-  supabase.auth.onAuthStateChange(()=>{clubEditId=null;$('clubForm').reset();$('clubForm').hidden=true;});
+  
 
 let eventRows=[],eventClubs=[],eventEditId=null;
 const ef=$('eventForm');const resultLabel=document.createElement('label');resultLabel.textContent='Competition results';const resultInput=document.createElement('textarea');resultInput.name='results';resultInput.maxLength=10000;resultLabel.append(resultInput);ef.append(resultLabel);
@@ -2667,19 +2783,52 @@ function renderEvents(){
  const root=$('eventResults');root.replaceChildren();const kw=$('eventSearch').value.toLowerCase().trim(),co=$('eventCounty').value,cat=$('eventCategory').value;
  let count=0;
  for(const ev of eventRows){const club=eventClubs.find(c=>c.id===ev.club_id);if((co&&ev.county!==co)||(cat&&club?.category!==cat)||![ev.title,ev.description,ev.venue,club?.name].join(' ').toLowerCase().includes(kw))continue;
- count++;const card=shopNode('article','',root);card.className='storefront-product';shopNode('h3',ev.title,card);shopNode('p',new Date(ev.event_date.slice(0,10)+'T12:00:00').toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),card);shopNode('p',[club?.name,ev.venue,ev.county].filter(Boolean).join(' · '),card);shopNode('p',ev.description||'',card);if(ev.results)shopNode('p','Results: '+ev.results,card);
+ count++;const card=shopNode('article','',root);card.className='storefront-product';shopNode('h3',ev.title,card);shopNode('p',new Date(ev.event_date.slice(0,10)+'T12:00:00').toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),card);shopNode('p',[club?.name,ev.venue,ev.county].filter(Boolean).join(' · '),card);shopNode('p',ev.description||'',card);clubWebsite(card,club);if(ev.results)shopNode('p','Results: '+ev.results,card);
  if(canManageClub(club)){const edit=shopNode('button','Edit event',card);edit.type='button';edit.onclick=()=>openEvent(ev);const del=shopNode('button','Cancel event',card);del.type='button';del.onclick=async()=>{if(!confirm('Remove this event from the calendar?'))return;const {error}=await supabase.from('hobby_events').delete().eq('id',ev.id).select('id').single();if(error){$('eventStatus').textContent=error.message;return;}await loadEvents();};}
  }if(!count)shopNode('p','No matching events yet.',root);
 }
-async function loadEvents(){ await loadCommittee(); $('eventStatus').textContent='Loading events…';const [c,e]=await Promise.all([supabase.from('hobby_clubs').select('id,owner_id,name,category').limit(1000),supabase.from('hobby_events').select('id,owner_id,club_id,title,event_date,county,venue,description,results').order('event_date').limit(500)]);if(c.error||e.error){$('eventStatus').textContent='Unable to load events: '+(c.error||e.error).message;return;}eventClubs=c.data||[];eventRows=e.data||[];$('eventStatus').textContent='';renderEvents();}
-async function openEvent(ev){if(!currentUser){$('eventStatus').textContent='Please sign in first.';return;}await loadCommittee();const {data:all,error}=await supabase.from('hobby_clubs').select('id,name,owner_id');const data=(all||[]).filter(canManageClub);if(error||!data?.length){$('eventStatus').textContent=error?error.message:'Register a free Hobby Club first.';return;}ef.reset();ef.elements.club_id.replaceChildren();for(const c of data){const o=shopNode('option',c.name,ef.elements.club_id);o.value=c.id;}eventEditId=ev?.id||null;ef.elements.event_date.min=ev?'':eventToday();if(ev)for(const k of ['club_id','title','event_date','county','venue','description','results'])ef.elements[k].value=k==='event_date'?ev[k].slice(0,10):ev[k]||'';ef.hidden=false;ef.scrollIntoView({behavior:'smooth'});}
+async function loadEvents(){ await loadCommittee(); $('eventStatus').textContent='Loading events…';const [c,e]=await Promise.all([supabase.from('hobby_clubs').select('id,owner_id,name,category,website').limit(1000),supabase.from('hobby_events').select('id,owner_id,club_id,title,event_date,county,venue,description,results').order('event_date').limit(500)]);if(c.error||e.error){$('eventStatus').textContent='Unable to load events: '+(c.error||e.error).message;return;}eventClubs=c.data||[];eventRows=e.data||[];$('eventStatus').textContent='';renderEvents();}
+async function openEvent(ev,preferredClub){
+$('eventsSection').hidden=false;
+if(!ef.hidden&&eventEditId===(ev?.id||null)&&(!preferredClub||ef.elements.club_id.value===preferredClub)){ef.scrollIntoView();return;}
+saveClubDraft(ef,eventEditId);if(!currentUser){$('eventStatus').textContent='Please sign in first.';return;}await loadCommittee();const ids=[...committeeIds];const own=await supabase.from('hobby_clubs').select('id,name,owner_id').eq('owner_id',currentUser.id);
+const committee=ids.length?await supabase.from('hobby_clubs').select('id,name,owner_id').in('id',ids):{data:[]};
+const error=own.error||committee.error;
+const data=[...new Map([...(own.data||[]),...(committee.data||[])].filter(canManageClub).map(c=>[c.id,c])).values()];if(error||!data?.length){$('eventStatus').textContent=error?error.message:'Register a free Hobby Club first.';return;}ef.reset();ef.elements.club_id.replaceChildren();for(const c of data){const o=shopNode('option',c.name,ef.elements.club_id);o.value=c.id;}eventEditId=ev?.id||null;ef.elements.event_date.min=ev?'':eventToday();if(ev)for(const k of ['club_id','title','event_date','county','venue','description','results'])ef.elements[k].value=k==='event_date'?ev[k].slice(0,10):ev[k]||'';restoreClubDraft(ef,eventEditId);
+if(preferredClub&&data.some(c=>c.id===preferredClub))ef.elements.club_id.value=preferredClub;
+ef.hidden=false;ef.scrollIntoView({behavior:'smooth'});}
 $('eventsBrowse').onclick=()=>{$('eventsSection').hidden=false;$('eventsSection').scrollIntoView({behavior:'smooth'});loadEvents();};
 $('eventNew').onclick=()=>openEvent(null);$('eventClose').onclick=()=>{ef.hidden=true;eventEditId=null;};
-ef.onsubmit=async e=>{e.preventDefault();if(!currentUser)return;const v=Object.fromEntries(new FormData(ef));for(const k in v)v[k]=v[k].trim();if(!v.title||!v.venue||!v.county||(!eventEditId&&v.event_date<eventToday())){$('eventStatus').textContent='Please complete the event details and choose an upcoming date.';return;}const q=supabase.from('hobby_events');const {error}=await(eventEditId?q.update(v).eq('id',eventEditId).select('id').single():q.insert({...v,owner_id:currentUser.id}).select('id').single());if(error){$('eventStatus').textContent='Unable to save event: '+error.message;return;}ef.hidden=true;eventEditId=null;clearEventFilters();await loadEvents();$('eventStatus').textContent='Event saved.';};
+ef.onsubmit=async e=>{e.preventDefault();if(!currentUser)return;const v=Object.fromEntries(new FormData(ef));for(const k in v)v[k]=v[k].trim();if(!v.title||!v.venue||!v.county||(!eventEditId&&v.event_date<eventToday())){$('eventStatus').textContent='Please complete the event details and choose an upcoming date.';return;}const q=supabase.from('hobby_events');const {error}=await(eventEditId?q.update(v).eq('id',eventEditId).select('id').single():q.insert({...v,owner_id:currentUser.id}).select('id').single());if(error){$('eventStatus').textContent='Unable to save event: '+error.message;return;}clearClubDraft(ef,eventEditId);ef.hidden=true;eventEditId=null;clearEventFilters();await loadEvents();if(!$('clubPage').hidden)await showClubPage(v.club_id);$('eventStatus').textContent='Event saved.';};
 function clearEventFilters(){for(const id of ['eventSearch','eventCounty','eventCategory'])$(id).value='';renderEvents();}
 $('eventClear').onclick=clearEventFilters;
 for(const id of ['eventSearch','eventCounty','eventCategory'])$(id).addEventListener('input',renderEvents);
-supabase.auth.onAuthStateChange(()=>{ef.hidden=true;eventEditId=null;});
+for(const form of [$('clubForm'),ef]){
+ const persist=()=>saveClubDraft(form,form===ef?eventEditId:clubEditId);
+ for(const type of ['input','change'])form.addEventListener(type,persist);
+ window.addEventListener('pagehide',persist);
+ clubAction(form,'Discard draft',()=>{
+  if(!confirm('Discard these unsaved changes?'))return;
+  clearClubDraft(form,form===ef?eventEditId:clubEditId);
+  form.reset();form.hidden=true;if(form===ef)eventEditId=null;else clubEditId=null;
+ });
+}
+let clubSessionUser=currentUser?.id||null;
+supabase.auth.onAuthStateChange((event,session)=>{
+ const uid=session?.user?.id||null;
+ if(uid===clubSessionUser)return;
+ clubSessionUser=uid;committeeIds.clear();
+ for(const form of [$('clubForm'),ef]){form.hidden=true;form.reset()}
+ clubEditId=null;eventEditId=null;
+ const box=$('managedClubs');box.hidden=true;box.replaceChildren();
+ const page=$('clubPage'),id=page.dataset.clubId;
+ page.replaceChildren();$('clubResults').replaceChildren();$('eventResults').replaceChildren();
+ setTimeout(()=>{
+  if(!page.hidden&&id)showClubPage(id);
+  if(!$('clubsSection').hidden&&clubRows.length)loadClubs();
+  if(!$('eventsSection').hidden)loadEvents();
+ },0);
+});
 async function loadCommunitySpotlight(){
  const hobby=$('weeklyHobby');if(!hobby||$('communitySpotlight'))return;
  const root=shopNode('section','',document.createDocumentFragment());root.id='communitySpotlight';root.hidden=true;root.style.cssText='margin:20px 0;padding:18px;background:white;border:1px solid #e6e3d8;border-radius:16px';
