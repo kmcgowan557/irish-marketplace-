@@ -199,8 +199,24 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
 <style>
 #registerToggle,#joinLocal{min-height:48px;padding:12px 18px;font-size:17px;font-weight:800;border:1px solid #d96405;border-radius:12px;box-shadow:0 2px 0 #b65300;cursor:pointer}
 #registerToggle:focus-visible,#joinLocal:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #123d2c}
+</style><style>
+#prizeBox{background:#123d2c;color:white;text-align:center;padding:20px 14px;margin-bottom:12px;border-radius:16px;border-top:5px solid #f58220;overflow-wrap:anywhere}
+#prizeBox[hidden]{display:none!important}
+#prizeBox h2{color:white;margin:6px auto;font-size:clamp(22px,4vw,30px);line-height:1.16}
+#prizeBox small{color:#ffcb90;font-weight:700}
+#prizeBox p{color:white;margin:8px 0}
+#prizeBox button,#prizePanel button{display:block;width:100%;margin-top:12px;background:#f58220;color:#18231f;padding:13px;border:0;border-radius:12px;font-weight:bold;white-space:normal}
+#prizeDialog{width:min(94vw,560px);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:18px;border:0;border-radius:16px;color:#123d2c;line-height:1.5;overflow-wrap:anywhere}
+#prizeDialog::backdrop{background:#081e18aa}
+#prizeClose{display:block;margin-left:auto;position:sticky;top:0;background:#123d2c;color:white}
+#prizePanel article,#prizePanel details{padding:14px;background:#f0f6ee;border-radius:12px;margin:12px 0}
+#prizePanel summary{cursor:pointer;font-weight:bold}
+#prizePanel label,#prizePanel a{display:block;margin:12px 0}
+#prizePanel a{color:#123d2c;text-decoration:underline}
+#prizePanel input:not([type=checkbox]){width:100%;box-sizing:border-box}
 </style></head>
 <body>
+<dialog id="prizeDialog" aria-label="MyHobbySpace giveaway"><button type="button" id="prizeClose">Close</button><div id="prizePanel"></div></dialog>
 <header>
   <div>
     <div class="mhs-brand"><svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M40 3 L49 31 L77 40 L49 49 L40 77 L31 49 L3 40 L31 31 Z" fill="#fff"/><path d="M60 17 L47 47 L20 63 L33 33 Z" fill="#F58220"/><path d="M60 17 L40 40 L20 63 L33 33 Z" fill="#fff"/><circle cx="40" cy="40" r="4" fill="#123D2C"/></svg><div><h1>MyHobby<span>Space</span></h1><small>Discover • Connect • Enjoy</small></div></div>
@@ -215,7 +231,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   </div>
 <nav class="mhs-nav" aria-label="Hobby navigation"><button id="headerPlaceAdvert" type="button" style="grid-column:1/-1;background:#f58220;color:#18231f;border:1px solid #f58220">+ Place an advert</button><button id="headerBrowseAdverts" type="button" style="background:#f58220;color:#18231f;grid-column:1/-1;border:1px solid #f58220">Browse adverts</button><button id="shopBrowse" type="button" style="background:#f58220;color:#18231f;border:1px solid #f58220">Find My Hobby Shop</button>
 <button id="clubsBrowse" type="button" style="background:#f58220;color:#18231f;border:1px solid #f58220">Find My Hobby Club</button><button id="eventsBrowse" type="button" class="secondary" style="grid-column:1/-1;border:1px solid #f58220;background:#123d2c;color:white">Events</button><a href="hobby-map.html" style="grid-column:1/-1;display:block;text-align:center;padding:14px;border-radius:8px;background:#f58220;color:#18231f;font-weight:700;text-decoration:none">📍 Hobby map</a></nav></header>
-<section class="mhs-welcome" aria-labelledby="mhsWelcomeTitle"><div class="mhs-hero"><div class="mhs-hero-copy"><h2 id="mhsWelcomeTitle">Everyone has a hobby.<br>What’s yours?</h2><p>Discover something new. Meet your people. Find your passion.</p><div class="mhs-hero-actions"><button type="button" onclick="document.querySelector('.hobby-tiles').scrollIntoView({behavior:'smooth',block:'center'})">Explore hobbies</button><button type="button" class="secondary" onclick="document.getElementById('headerBrowseAdverts').click()">Browse adverts</button></div></div></div><div class="mhs-join"><div id="joinOffer" style="text-align:center;background:#eff6ed;padding:16px;border-radius:16px;margin-bottom:12px;color:#123d2c"><h2 style="font-size:clamp(20px,3vw,26px)">What’s happening near you?</h2><p style="margin:6px auto 12px">Find local activities, festivals and clubs across all 32 counties.</p><button id="joinLocal" type="button" style="background:#f58220;color:#18231f;width:100%;font-weight:800">Register for free</button><small style="display:block;margin-top:8px">Free membership · No card required</small></div><a href="hobby-buzz.html" style="display:block;background:#fffaf0;color:#123d2c;border:2px solid #f58220;border-radius:12px;padding:16px;margin-bottom:12px;text-decoration:none;text-align:center"><strong style="display:block;font: bold 28px Georgia,serif">The Hobby Buzz</strong><span>Daily hobby stories &amp; debates · Read the latest edition →</span></a><a href="hobby-services.html" style="display:block;width:100%;box-sizing:border-box;text-align:center;padding:16px;margin:0 0 12px;border-radius:12px;background:#123d2c;color:#fff;font-size:20px;font-weight:700;text-decoration:none;border:1px solid #123d2c">Activities &amp; Services</a><a href="festivals.html" style="display:block;text-align:center;padding:16px;margin-bottom:12px;border-radius:12px;background:#ff922e;color:#123d2c;font-size:20px;font-weight:800;text-decoration:none">Discover Festivals Across Ireland<span id="festivalPick" style="display:block;font-size:15px"></span></a><button id="weekendDiscovery" type="button" class="mhs-weekend-discovery" onclick="document.getElementById('weekendBrowse').click()"><span aria-hidden="true">✦</span><span><strong>Make the most of your weekend</strong><small>Discover events, outings and activities across Ireland</small></span><span aria-hidden="true">→</span></button><details class="mhs-join-details"><summary id="shopWelcomeHeading">Join our hobby community <span>Register →</span></summary><div class="mhs-join-grid"><button type="button" onclick="document.getElementById('registerToggle').click()"><strong>Register your free account</strong><small>Buy, sell and discover</small></button><button id="homeShopRegister" type="button"><strong>Register your shop</strong><small>12 months free for the first 20 shops</small></button><button type="button" onclick="document.getElementById('clubsBrowse').click();document.getElementById('clubRegister').click()"><strong>Register your club — FREE</strong><small>Share your club and events</small></button><a href="hobby-services.html#registerService"><strong>Register your service</strong><small>Connect with hobby enthusiasts</small></a></div><button id="weekendBrowse" type="button" hidden class="secondary" style="display:block;width:100%;margin:12px 0;min-height:48px;border:2px solid #f58220;background:#123d2c;color:white;font-weight:700">Events This Weekend</button><p class="mhs-promo">Launch offer: first 100 adverts free, subject to availability.</p></details></div></section>
+<section class="mhs-welcome" aria-labelledby="mhsWelcomeTitle"><div class="mhs-hero"><div class="mhs-hero-copy"><h2 id="mhsWelcomeTitle">Everyone has a hobby.<br>What’s yours?</h2><p>Discover something new. Meet your people. Find your passion.</p><div class="mhs-hero-actions"><button type="button" onclick="document.querySelector('.hobby-tiles').scrollIntoView({behavior:'smooth',block:'center'})">Explore hobbies</button><button type="button" class="secondary" onclick="document.getElementById('headerBrowseAdverts').click()">Browse adverts</button></div></div></div><div class="mhs-join"><section id="prizeBox" hidden aria-label="Member giveaway"></section><div id="joinOffer" style="text-align:center;background:#eff6ed;padding:16px;border-radius:16px;margin-bottom:12px;color:#123d2c"><h2 style="font-size:clamp(20px,3vw,26px)">What’s happening near you?</h2><p style="margin:6px auto 12px">Find local activities, festivals and clubs across all 32 counties.</p><button id="joinLocal" type="button" style="background:#f58220;color:#18231f;width:100%;font-weight:800">Register for free</button><small style="display:block;margin-top:8px">Free membership · No card required</small></div><a href="hobby-buzz.html" style="display:block;background:#fffaf0;color:#123d2c;border:2px solid #f58220;border-radius:12px;padding:16px;margin-bottom:12px;text-decoration:none;text-align:center"><strong style="display:block;font: bold 28px Georgia,serif">The Hobby Buzz</strong><span>Daily hobby stories &amp; debates · Read the latest edition →</span></a><a href="hobby-services.html" style="display:block;width:100%;box-sizing:border-box;text-align:center;padding:16px;margin:0 0 12px;border-radius:12px;background:#123d2c;color:#fff;font-size:20px;font-weight:700;text-decoration:none;border:1px solid #123d2c">Activities &amp; Services</a><a href="festivals.html" style="display:block;text-align:center;padding:16px;margin-bottom:12px;border-radius:12px;background:#ff922e;color:#123d2c;font-size:20px;font-weight:800;text-decoration:none">Discover Festivals Across Ireland<span id="festivalPick" style="display:block;font-size:15px"></span></a><button id="weekendDiscovery" type="button" class="mhs-weekend-discovery" onclick="document.getElementById('weekendBrowse').click()"><span aria-hidden="true">✦</span><span><strong>Make the most of your weekend</strong><small>Discover events, outings and activities across Ireland</small></span><span aria-hidden="true">→</span></button><details class="mhs-join-details"><summary id="shopWelcomeHeading">Join our hobby community <span>Register →</span></summary><div class="mhs-join-grid"><button type="button" onclick="document.getElementById('registerToggle').click()"><strong>Register your free account</strong><small>Buy, sell and discover</small></button><button id="homeShopRegister" type="button"><strong>Register your shop</strong><small>12 months free for the first 20 shops</small></button><button type="button" onclick="document.getElementById('clubsBrowse').click();document.getElementById('clubRegister').click()"><strong>Register your club — FREE</strong><small>Share your club and events</small></button><a href="hobby-services.html#registerService"><strong>Register your service</strong><small>Connect with hobby enthusiasts</small></a></div><button id="weekendBrowse" type="button" hidden class="secondary" style="display:block;width:100%;margin:12px 0;min-height:48px;border:2px solid #f58220;background:#123d2c;color:white;font-weight:700">Events This Weekend</button><p class="mhs-promo">Launch offer: first 100 adverts free, subject to availability.</p></details></div></section>
 <section id="weekendEvents" class="card" hidden style="max-width:1100px;margin:16px auto;padding:20px"><h2>Events This Weekend</h2><p id="weekendDates"></p><label>County <select id="weekendCounty"><option value="">All counties</option><option>Antrim</option><option>Armagh</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Kilkenny</option><option>Leitrim</option><option>Meath</option><option>Monaghan</option><option>Roscommon</option><option>Sligo</option><option>Waterford</option><option>Wexford</option></select></label><div id="weekendList"></div><p>External listings: confirm opening times, admission and availability before travelling. Listings are not exhaustive.</p></section><section id="eventsSection" class="card" hidden>
 <h2>Hobby Events Calendar</h2><p>Discover upcoming competitions, exhibitions and club meetups across Ireland.</p>
 <button id="eventNew" type="button">+ Post a FREE club event</button>
@@ -1061,6 +1077,7 @@ function joinReturn(){
  return (festivalEntry?'./festivals.html':'./hobby-services.html')+(county&&/^[a-z]{3,18}$/i.test(county)?'?county='+encodeURIComponent(county):'');
 }
 function confirmOptions(){
+ try{if(!activityEntry&&sessionStorage.getItem('mhsDrawReturn')==='yes')return {emailRedirectTo:location.origin+'/?giveaway=1'}}catch{}
  if(!['register','signin'].includes(activityEntry))return {};
  return {emailRedirectTo:new URL(joinReturn(),location.href).href};
 }
@@ -2628,7 +2645,112 @@ $('sendAgain').onclick=async()=>{
   let adminSelected=null;const adminTiles=new Map();let badgeRequest=0;const adminRegistrationBaseline=new Date().toISOString();
   function adminLayout(){renderWeeklyShare();for(const child of adminRoot.children){if(child!==adminNav)child.classList.toggle('admin-nav-hidden',!adminSelected||child!==adminSelected[1]());}adminGrid.hidden=!!adminSelected;adminGrid.style.display=adminSelected?'none':'';adminBack.hidden=!adminSelected;}
   for(const entry of adminSections){const tile=shopNode('button',entry[0],adminGrid);tile.type='button';adminTiles.set(entry[0],tile);tile.onclick=()=>{const target=entry[1]();if(!target){alert('Section is loading. Please try again.');return;}history.pushState({...history.state,mhsAdminSection:true},'',location.href);adminSelected=entry;adminLayout();if(entry[2]&&entry[3]?.hidden)entry[2].click();if(target.tagName==='DETAILS')target.open=true;adminNav.scrollIntoView({block:'start'});};}
-  const joinTile=shopNode('button','Registration tracker',adminGrid);
+  {
+ const box=$('prizeBox'), dialog=$('prizeDialog'), panel=$('prizePanel'), node=shopNode;
+ let version=0,member=null,timer;
+ const day=(value,plus=0)=>{const d=new Date(value+'T12:00Z');d.setUTCDate(d.getUTCDate()+plus);return d.toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Dublin'})};
+ const prize=g=>'€'+g.euros+' '+g.prize;
+ function button(parent,title,fn){const b=node('button',title,parent);b.type='button';b.onclick=fn;return b}
+ async function call(action_name,payload={}){
+ const {data,error}=await supabase.rpc('mhs_prize',{action_name,payload});if(error)throw error;return data;
+ }
+ function clock(parent,g){
+ const n=node('small','',parent);n.dataset.ends=g.endtime;n.style.display='block';tick()
+ }
+ function tick(){for(const el of document.querySelectorAll('[data-ends].prizeTimer, #prizeBox [data-ends], #prizePanel [data-ends]')){
+ const left=Math.ceil((Date.parse(el.dataset.ends)-Date.now())/60000);
+ el.textContent=left<=0?'Entries closed':Math.floor(left/1440)+'d '+Math.floor(left%1440/60)+'h '+left%60+'m until closing';
+ }}
+ function show(){panel.replaceChildren();if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
+ function rules(g){
+ show();node('h2','Win a '+prize(g),panel);
+ node('p',g.sponsor+' · '+day(g.opens)+' to '+day(g.closes)+' inclusive, Irish time.',panel);
+ node('p','Open to Republic of Ireland residents aged 18 or over. One entry per person. Free for new and existing verified members. No purchase, marketing consent, sharing or tagging required.',panel);
+ const details=node('details','',panel);node('summary','Giveaway terms and privacy',details);
+ node('p','Promoter: Kevin McGowan trading as MyHobbySpace. Administrators, the sponsor’s staff and their immediate families are excluded. Sign in, accept these terms and submit before midnight at the end of the closing day. Multiple accounts, suspended accounts and false entries are ineligible. Keep your account active through the draw.',details);
+ node('p','One winner will be drawn at random on '+day(g.closes,1)+' and contacted privately by email. Reply within seven days and confirm eligibility. We may request reasonable proof. If ineligible or unclaimed, a reserve may be drawn after seven days. No public name or email will be posted.',details);
+ node('p','One '+prize(g)+' for a hobby shop of the winner’s choice, subject to availability. If unavailable, choose an alternative shop of equal voucher value. No cash alternative or redemption fee. Delivery by email within 14 days of eligibility confirmation. Retailer voucher terms apply.',details);
+ node('p','We use your account ID, date of entry, acceptance and registration period to administer the draw, prevent duplicates and record results. We use your account email to contact you if selected. Contact the promoter to withdraw or request access or deletion. Entry records are kept for administration and disputes as described in our privacy policy.',details);
+ const privacy=node('a','Promoter contact and privacy policy',details);privacy.href='legal.html#privacy';privacy.target='_blank';privacy.rel='noopener';
+ node('p','Facebook and Instagram do not sponsor, endorse, administer or associate with this promotion. Entrants release them from liability to the extent permitted by law.',details);
+ if(g.entered){node('strong','You’re entered. Good luck!',panel);return}
+ if(g.phase==='closed'){node('p','Entries are closed.',panel);return}
+ if(g.phase==='scheduled')node('p','Entry opens on '+day(g.opens)+'. Registration alone does not enter you.',panel);
+ if(!member){
+ for(const [label,mode] of [['Register for free','register'],['Sign in','signin']])button(panel,label,()=>{dialog.close();try{sessionStorage.setItem('mhsDrawReturn','yes')}catch{}openAccount(mode)});
+ return;
+ }
+ if(g.phase!=='open')return;
+ const label=node('label','',panel), check=node('input','',label);check.type='checkbox';check.style.cssText='width:21px;min-height:21px;margin-right:10px';
+ label.append('I am 18 or over, live in the Republic of Ireland, meet the eligibility rules and accept the giveaway terms.');
+ const msg=node('p','',panel);msg.role='status';
+ const b=button(panel,'Enter the giveaway',async()=>{
+ if(!check.checked){msg.textContent='Please confirm eligibility and accept the terms first.';return}
+ b.disabled=true;
+ try{await call('enter',{id:g.id,accept:'v1'});if(dialog.open&&b.isConnected)rules({...g,entered:true});refresh()}
+ catch(e){msg.textContent=e.message==='Entries are closed'?'Entries are closed.':'Could not enter. Check that your email is verified and your account is eligible, then retry.';b.disabled=false}
+ });
+ }
+ async function refresh(){
+ const v=++version;
+ try{
+ const g=await call('view');if(v!==version)return;box.hidden=!g;if(!g)return;
+ box.replaceChildren();node('small',g.sponsor+' · FREE GIVEAWAY',box);
+ node('h2',g.phase==='closed'?'Giveaway closed':'Win a '+prize(g),box);
+ node('p','ROI residents aged 18+ · '+day(g.opens)+' – '+day(g.closes),box);
+ if(g.phase==='open')clock(box,g);
+ button(box,g.entered?'You’re entered ✓':g.phase==='scheduled'?'Opens '+day(g.opens)+' · See details':g.phase==='open'?'Enter the giveaway':'View terms',()=>rules(g));
+ if(location.hash==='#giveaway'||(member&&new URLSearchParams(location.search).has('giveaway'))||(member&&sessionStorage.getItem('mhsDrawReturn')==='yes')){
+ if(member)sessionStorage.removeItem('mhsDrawReturn');
+ const here=new URL(location.href);here.searchParams.delete('giveaway');if(here.hash==='#giveaway')here.hash='';history.replaceState(history.state,'',here.href);
+ if(!dialog.open)rules(g);
+ }
+ }catch{if(v===version&&location.hash==='#giveaway'){box.hidden=false;box.textContent='Giveaway temporarily unavailable. Please refresh.'}}
+ }
+ button(adminGrid,'Giveaway Manager',()=>manager());
+ async function manager(action='admin',payload={}){
+ show();const waiting=node('p','Loading giveaway…',panel);
+ try{
+ const rows=await call(action,payload);if(!waiting.isConnected||!dialog.open)return;waiting.remove();
+ node('h2','Giveaway Manager',panel);
+ node('p','Draw manually the day after closing. Check eligibility before issuing a voucher. New members counts entrants who joined during the entry period, regardless of referral source.',panel);
+ for(const g of rows){
+ const card=node('article','',panel);node('h3',prize(g)+' · '+g.sponsor,card);
+ node('p',day(g.opens)+' – '+day(g.closes)+' · Draw '+day(g.closes,1),card);
+ node('strong',g.entries+' entries · '+g.recent+' new members',card);
+ if(!g.closed){clock(card,g);if(g.scheduled)button(card,'Edit before opening',()=>{for(const k of ['prize','euros','sponsor','opens','closes'])form.elements.namedItem(k).value=g[k];form.dataset.edit=g.id;form.querySelector('h3').textContent='Edit scheduled giveaway';form.scrollIntoView()});continue}
+ function act(title,type){button(card,title,()=>{if(confirm(title+' for '+prize(g)+' ending '+day(g.closes)+'?'))manager(type,{id:g.id,round:g.round})})}
+ if(!g.drawn){if(g.entries)act('Draw one random winner','draw');else node('p','No entries',card);continue}
+ node('p','Drawn '+new Date(g.drawn).toLocaleDateString('en-IE')+' · '+(g.awarded?'Prize issued':g.notified?'Contact recorded':'Awaiting contact'),card);
+ if(g.awarded)continue;
+ if(g.email){
+ node('p',g.email,card);
+ const mail=node('a','Draft winner email',card);
+ mail.href='mailto:'+encodeURIComponent(g.email).replace('%40','@')+'?subject='+encodeURIComponent('MyHobbySpace giveaway – '+prize(g))+'&body='+encodeURIComponent('Congratulations! Your entry was selected for the '+prize(g)+' from '+g.sponsor+'. Please reply within seven days confirming you meet the competition rules and telling us your preferred hobby shop. We will never ask for payment or banking details.\n\nKevin, MyHobbySpace.ie');
+ }else node('p','Account unavailable. Review eligibility before taking action.',card);
+ if(!g.notified)act('Record email sent','notified');
+ else{act('Record prize issued','awarded');if(Date.now()>=Date.parse(g.notified)+604800000)act('Replace unclaimed or ineligible winner','reserve')}
+ }
+ const form=node('form','',panel);node('h3','Schedule another giveaway',form);
+ for(const [key,title,type,value] of [['prize','Voucher description','text','hobby shop voucher'],['euros','Value in euro','number','100'],['sponsor','Sponsor','text','MyHobbySpace'],['opens','First day','date',''],['closes','Last day','date','']]){
+ const label=node('label',title,form),i=node('input','',label);i.name=key;i.type=type;i.required=true;i.value=value;i.maxLength=key==='sponsor'?80:100;if(type==='number'){i.min=1;i.max=2500}
+ }
+ node('p','Future dates only, up to 91 days. No overlaps. Same eligibility and voucher terms apply. Check prize funding and rules before publishing. Honour advertised terms. Editing locks when entries open.',form);
+ node('button','Schedule giveaway',form).type='submit';
+ form.onsubmit=e=>{e.preventDefault();const p=Object.fromEntries(new FormData(form));if(form.dataset.edit)p.id=form.dataset.edit;if(confirm('Publish '+prize(p)+' sponsored by '+p.sponsor+' from '+p.opens+' to '+p.closes+'?'))manager(p.id?'edit':'create',p)};
+ }catch(e){if(waiting.isConnected)waiting.textContent='Unable to complete that action. '+(e.code==='23P01'?'Dates overlap another giveaway.':e.code==='P0001'?e.message:'Check details and reopen the manager.')}
+ }
+ dialog.onclose=()=>panel.replaceChildren();
+ $('prizeClose').onclick=()=>dialog.close();
+ supabase.auth.onAuthStateChange((event,session)=>{
+ const next=session?.user?.is_anonymous?null:session?.user?.id||null;
+ if(event!=='INITIAL_SESSION'&&next===member)return;
+ member=next;dialog.close();panel.replaceChildren();box.hidden=true;clearTimeout(timer);timer=setTimeout(refresh,0);
+ });
+ setInterval(tick,60000);
+ setInterval(()=>{if(!document.hidden&&!dialog.open)refresh()},300000);
+}
+const joinTile=shopNode('button','Registration tracker',adminGrid);
 joinTile.type='button';
 const joinDialog=shopNode('dialog','',adminNav);
 joinDialog.style.cssText='width:min(920px,94vw);max-height:85vh;overflow:auto;border:0;border-radius:16px;color:#123d2c;padding:18px';
