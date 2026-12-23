@@ -208,7 +208,9 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
 #prizeBox button,#prizePanel button{display:block;width:100%;margin-top:12px;background:#f58220;color:#18231f;padding:13px;border:0;border-radius:12px;font-weight:bold;white-space:normal}
 #prizeDialog{width:min(94vw,560px);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:18px;border:0;border-radius:16px;color:#123d2c;line-height:1.5;overflow-wrap:anywhere}
 #prizeDialog::backdrop{background:#081e18aa}
-#prizeClose{display:block;margin-left:auto;position:sticky;top:0;background:#123d2c;color:white}
+#prizeDialog[open]{display:flex;flex-direction:column;overflow:hidden;max-height:88vh;max-height:88dvh}
+#prizePanel{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+#prizeClose{display:block;margin:0 0 8px auto;flex:none;background:#123d2c;color:white}
 #prizePanel article,#prizePanel details{padding:14px;background:#f0f6ee;border-radius:12px;margin:12px 0}
 #prizePanel summary{cursor:pointer;font-weight:bold}
 #prizePanel label,#prizePanel a{display:block;margin:12px 0}
@@ -2661,17 +2663,20 @@ $('sendAgain').onclick=async()=>{
  const left=Math.ceil((Date.parse(el.dataset.ends)-Date.now())/60000);
  el.textContent=left<=0?'Entries closed':Math.floor(left/1440)+'d '+Math.floor(left%1440/60)+'h '+left%60+'m until closing';
  }}
- function show(){panel.replaceChildren();if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
+ function show(){panel.replaceChildren();if(!dialog.open)dialog.showModal();panel.scrollTop=0}
  function rules(g){
  show();node('h2','Win a '+prize(g),panel);
  node('p',g.sponsor+' · '+day(g.opens)+' to '+day(g.closes)+' inclusive, Irish time.',panel);
  node('p','Open to Republic of Ireland residents aged 18 or over. One entry per person. Free for new and existing verified members. No purchase, marketing consent, sharing or tagging required.',panel);
  const details=node('details','',panel);node('summary','Giveaway terms and privacy',details);
- node('p','Promoter: Kevin McGowan trading as MyHobbySpace. Administrators, the sponsor’s staff and their immediate families are excluded. Sign in, accept these terms and submit before midnight at the end of the closing day. Multiple accounts, suspended accounts and false entries are ineligible. Keep your account active through the draw.',details);
+ node('strong','Promoter: MyHobbySpace.ie',details);
+ const promoterLink=node('a','View full promoter details and privacy policy',details);
+ promoterLink.href='legal.html';promoterLink.target='_blank';promoterLink.rel='noopener';
+ node('p','Administrators, the sponsor’s staff and their immediate families are excluded. Sign in, accept these terms and submit before midnight at the end of the closing day. Multiple accounts, suspended accounts and false entries are ineligible. Keep your account active through the draw.',details);
  node('p','One winner will be drawn at random on '+day(g.closes,1)+' and contacted privately by email. Reply within seven days and confirm eligibility. We may request reasonable proof. If ineligible or unclaimed, a reserve may be drawn after seven days. No public name or email will be posted.',details);
  node('p','One '+prize(g)+' for a hobby shop of the winner’s choice, subject to availability. If unavailable, choose an alternative shop of equal voucher value. No cash alternative or redemption fee. Delivery by email within 14 days of eligibility confirmation. Retailer voucher terms apply.',details);
  node('p','We use your account ID, date of entry, acceptance and registration period to administer the draw, prevent duplicates and record results. We use your account email to contact you if selected. Contact the promoter to withdraw or request access or deletion. Entry records are kept for administration and disputes as described in our privacy policy.',details);
- const privacy=node('a','Promoter contact and privacy policy',details);privacy.href='legal.html#privacy';privacy.target='_blank';privacy.rel='noopener';
+ 
  node('p','Facebook and Instagram do not sponsor, endorse, administer or associate with this promotion. Entrants release them from liability to the extent permitted by law.',details);
  if(g.entered){node('strong','You’re entered. Good luck!',panel);return}
  if(g.phase==='closed'){node('p','Entries are closed.',panel);return}
