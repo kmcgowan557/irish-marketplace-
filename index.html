@@ -205,14 +205,14 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   </div>
   <div class="row" style="flex:0 1 auto">
     <button id="loginToggle" class="secondary" type="button" style="background:transparent;color:white;border:1px solid white">Sign in</button>
-    <button id="registerToggle" type="button" style="background:#f58220;color:#18231f">Register</button>
+    <button id="registerToggle" type="button" style="background:#f58220;color:#18231f">Join free</button>
     <button id="myClubNav" class="hidden" type="button" style="background:#146846;color:white">My Clubs</button><button id="messagesToggle" class="secondary hidden" type="button">✉ Messages</button>
     <button id="homeShopManage" type="button" style="display:none">My Shop</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
 <nav class="mhs-nav" aria-label="Hobby navigation"><button id="headerPlaceAdvert" type="button" style="grid-column:1/-1;background:#f58220;color:#18231f;border:1px solid #f58220">+ Place an advert</button><button id="headerBrowseAdverts" type="button" style="background:#f58220;color:#18231f;grid-column:1/-1;border:1px solid #f58220">Browse adverts</button><button id="shopBrowse" type="button" style="background:#f58220;color:#18231f;border:1px solid #f58220">Find My Hobby Shop</button>
 <button id="clubsBrowse" type="button" style="background:#f58220;color:#18231f;border:1px solid #f58220">Find My Hobby Club</button><button id="eventsBrowse" type="button" class="secondary" style="grid-column:1/-1;border:1px solid #f58220;background:#123d2c;color:white">Events</button><a href="hobby-map.html" style="grid-column:1/-1;display:block;text-align:center;padding:14px;border-radius:8px;background:#f58220;color:#18231f;font-weight:700;text-decoration:none">📍 Hobby map</a></nav></header>
-<section class="mhs-welcome" aria-labelledby="mhsWelcomeTitle"><div class="mhs-hero"><div class="mhs-hero-copy"><h2 id="mhsWelcomeTitle">Everyone has a hobby.<br>What’s yours?</h2><p>Discover something new. Meet your people. Find your passion.</p><div class="mhs-hero-actions"><button type="button" onclick="document.querySelector('.hobby-tiles').scrollIntoView({behavior:'smooth',block:'center'})">Explore hobbies</button><button type="button" class="secondary" onclick="document.getElementById('headerBrowseAdverts').click()">Browse adverts</button></div></div></div><div class="mhs-join"><a href="hobby-buzz.html" style="display:block;background:#fffaf0;color:#123d2c;border:2px solid #f58220;border-radius:12px;padding:16px;margin-bottom:12px;text-decoration:none;text-align:center"><strong style="display:block;font: bold 28px Georgia,serif">The Hobby Buzz</strong><span>Daily hobby stories &amp; debates · Read the latest edition →</span></a><a href="hobby-services.html" style="display:block;width:100%;box-sizing:border-box;text-align:center;padding:16px;margin:0 0 12px;border-radius:12px;background:#123d2c;color:#fff;font-size:20px;font-weight:700;text-decoration:none;border:1px solid #123d2c">Activities &amp; Services</a><a href="festivals.html" style="display:block;text-align:center;padding:16px;margin-bottom:12px;border-radius:12px;background:#ff922e;color:#123d2c;font-size:20px;font-weight:800;text-decoration:none">Discover Festivals Across Ireland<span id="festivalPick" style="display:block;font-size:15px"></span></a><button id="weekendDiscovery" type="button" class="mhs-weekend-discovery" onclick="document.getElementById('weekendBrowse').click()"><span aria-hidden="true">✦</span><span><strong>Make the most of your weekend</strong><small>Discover events, outings and activities across Ireland</small></span><span aria-hidden="true">→</span></button><details class="mhs-join-details"><summary id="shopWelcomeHeading">Join our hobby community <span>Register →</span></summary><div class="mhs-join-grid"><button type="button" onclick="document.getElementById('registerToggle').click()"><strong>Register your free account</strong><small>Buy, sell and discover</small></button><button id="homeShopRegister" type="button"><strong>Register your shop</strong><small>12 months free for the first 20 shops</small></button><button type="button" onclick="document.getElementById('clubsBrowse').click();document.getElementById('clubRegister').click()"><strong>Register your club — FREE</strong><small>Share your club and events</small></button><a href="hobby-services.html#registerService"><strong>Register your service</strong><small>Connect with hobby enthusiasts</small></a></div><button id="weekendBrowse" type="button" hidden class="secondary" style="display:block;width:100%;margin:12px 0;min-height:48px;border:2px solid #f58220;background:#123d2c;color:white;font-weight:700">Events This Weekend</button><p class="mhs-promo">Launch offer: first 100 adverts free, subject to availability.</p></details></div></section>
+<section class="mhs-welcome" aria-labelledby="mhsWelcomeTitle"><div class="mhs-hero"><div class="mhs-hero-copy"><h2 id="mhsWelcomeTitle">Everyone has a hobby.<br>What’s yours?</h2><p>Discover something new. Meet your people. Find your passion.</p><div class="mhs-hero-actions"><button type="button" onclick="document.querySelector('.hobby-tiles').scrollIntoView({behavior:'smooth',block:'center'})">Explore hobbies</button><button type="button" class="secondary" onclick="document.getElementById('headerBrowseAdverts').click()">Browse adverts</button></div></div></div><div class="mhs-join"><div id="joinOffer" style="text-align:center;background:#eff6ed;padding:16px;border-radius:16px;margin-bottom:12px;color:#123d2c"><h2 style="font-size:clamp(20px,3vw,26px)">What’s happening near you?</h2><p style="margin:6px auto 12px">Find local activities, festivals and clubs across all 32 counties.</p><button id="joinLocal" type="button" style="background:#f58220;color:#18231f;width:100%;font-weight:800">Join free to explore your county</button><small style="display:block;margin-top:8px">Free membership · No card required</small></div><a href="hobby-buzz.html" style="display:block;background:#fffaf0;color:#123d2c;border:2px solid #f58220;border-radius:12px;padding:16px;margin-bottom:12px;text-decoration:none;text-align:center"><strong style="display:block;font: bold 28px Georgia,serif">The Hobby Buzz</strong><span>Daily hobby stories &amp; debates · Read the latest edition →</span></a><a href="hobby-services.html" style="display:block;width:100%;box-sizing:border-box;text-align:center;padding:16px;margin:0 0 12px;border-radius:12px;background:#123d2c;color:#fff;font-size:20px;font-weight:700;text-decoration:none;border:1px solid #123d2c">Activities &amp; Services</a><a href="festivals.html" style="display:block;text-align:center;padding:16px;margin-bottom:12px;border-radius:12px;background:#ff922e;color:#123d2c;font-size:20px;font-weight:800;text-decoration:none">Discover Festivals Across Ireland<span id="festivalPick" style="display:block;font-size:15px"></span></a><button id="weekendDiscovery" type="button" class="mhs-weekend-discovery" onclick="document.getElementById('weekendBrowse').click()"><span aria-hidden="true">✦</span><span><strong>Make the most of your weekend</strong><small>Discover events, outings and activities across Ireland</small></span><span aria-hidden="true">→</span></button><details class="mhs-join-details"><summary id="shopWelcomeHeading">Join our hobby community <span>Register →</span></summary><div class="mhs-join-grid"><button type="button" onclick="document.getElementById('registerToggle').click()"><strong>Register your free account</strong><small>Buy, sell and discover</small></button><button id="homeShopRegister" type="button"><strong>Register your shop</strong><small>12 months free for the first 20 shops</small></button><button type="button" onclick="document.getElementById('clubsBrowse').click();document.getElementById('clubRegister').click()"><strong>Register your club — FREE</strong><small>Share your club and events</small></button><a href="hobby-services.html#registerService"><strong>Register your service</strong><small>Connect with hobby enthusiasts</small></a></div><button id="weekendBrowse" type="button" hidden class="secondary" style="display:block;width:100%;margin:12px 0;min-height:48px;border:2px solid #f58220;background:#123d2c;color:white;font-weight:700">Events This Weekend</button><p class="mhs-promo">Launch offer: first 100 adverts free, subject to availability.</p></details></div></section>
 <section id="weekendEvents" class="card" hidden style="max-width:1100px;margin:16px auto;padding:20px"><h2>Events This Weekend</h2><p id="weekendDates"></p><label>County <select id="weekendCounty"><option value="">All counties</option><option>Antrim</option><option>Armagh</option><option>Clare</option><option>Cork</option><option>Derry</option><option>Down</option><option>Dublin</option><option>Fermanagh</option><option>Kilkenny</option><option>Leitrim</option><option>Meath</option><option>Monaghan</option><option>Roscommon</option><option>Sligo</option><option>Waterford</option><option>Wexford</option></select></label><div id="weekendList"></div><p>External listings: confirm opening times, admission and availability before travelling. Listings are not exhaustive.</p></section><section id="eventsSection" class="card" hidden>
 <h2>Hobby Events Calendar</h2><p>Discover upcoming competitions, exhibitions and club meetups across Ireland.</p>
 <button id="eventNew" type="button">+ Post a FREE club event</button>
@@ -266,7 +266,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
       <button id="register" type="button">Create account</button>
       <button id="signIn" class="secondary" type="button">Sign in</button>
     </div>
-    <p><button id="forgotPassword" type="button" class="secondary">Forgot password?</button></p><p id="resetRequestStatus" role="status" aria-live="polite"></p>
+    <p id="joinReply" role="status" style="font-weight:650"></p><button type="button" class="secondary" id="sendAgain">Resend confirmation email</button><p><button id="forgotPassword" type="button" class="secondary">Forgot password?</button></p><p id="resetRequestStatus" role="status" aria-live="polite"></p>
     <p class="small">If email confirmation is enabled, Supabase will send you a confirmation email after registration.</p>
   </section>
   <dialog id="passwordRecoveryDialog" aria-labelledby="recoveryHeading">
@@ -564,6 +564,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     setTimeout(refreshShopAccess,0);
     $('authPanel').classList.toggle('hidden', !!currentUser);
     $('loginToggle').classList.toggle('hidden', !!currentUser);
+    $('joinOffer').classList.toggle('hidden',!!currentUser);
     $('registerToggle').classList.toggle('hidden', !!currentUser);
     $('logout').classList.toggle('hidden', !currentUser);
     $('createPanel').classList.toggle('hidden', !currentUser);
@@ -1035,6 +1036,43 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     }
   }
 
+function joinCount(step){
+ try{
+ if(!supabase||localStorage.getItem('mhs_analytics_choice_v1')!=='yes')return;
+ const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Dublin'}).format(new Date());
+ if(step!=='visit')joinCount('visit');
+ const key='mhs_counter_'+step;
+ if(localStorage.getItem(key)===day)return;
+ localStorage.setItem(key,day);
+ const retry=()=>{try{if(localStorage.getItem(key)===day)localStorage.removeItem(key)}catch{}};
+ supabase.rpc('mhs_join_event',{step}).then(res=>{if(res.error)retry()},retry);
+ }catch{}
+}
+function joinReply(message,bad=false){
+ $('joinReply').textContent=message;
+ $('joinReply').style.color=bad?'#972d20':'#123d2c';
+ setStatus(message,bad?'error':'success');
+}
+function joinReturn(){
+ const county=new URLSearchParams(location.search).get('county');
+ return (festivalEntry?'./festivals.html':'./hobby-services.html')+(county&&/^[a-z]{3,18}$/i.test(county)?'?county='+encodeURIComponent(county):'');
+}
+function confirmOptions(){
+ if(!['register','signin'].includes(activityEntry))return {};
+ return {emailRedirectTo:new URL(joinReturn(),location.href).href};
+}
+$('joinLocal').onclick=()=>$('registerToggle').click();
+$('sendAgain').onclick=async()=>{
+ const input=$('email'),btn=$('sendAgain');
+ if(!input.value.trim()||!input.checkValidity()){input.focus();return joinReply('Enter the email address you registered with.',true)}
+ btn.disabled=true;
+ try{
+ const {error}=await supabase.auth.resend({type:'signup',email:input.value.trim(),options:confirmOptions()});
+ if(error)throw error;
+ joinReply('If your account needs confirmation, check your inbox and spam folder for the latest link.');
+ }catch{joinReply('Could not request another email. Wait a minute and try again.',true)}
+ finally{setTimeout(()=>btn.disabled=false,60000)}
+};
   const festivalEntry=new URLSearchParams(location.search).get('festivals');
   const activityEntry=festivalEntry||new URLSearchParams(location.search).get('activities');
   if(['register','signin'].includes(activityEntry)){
@@ -1042,6 +1080,8 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
 
   }
   function openAccount(mode) {
+    $('joinReply').textContent='';
+    if(mode==='register'){joinCount('open');$('joinReply').textContent='Free membership · No card required. We’ll email you a link to confirm your account.'}
     $('authPanel').classList.remove('hidden');
     $('accountHeading').textContent = mode === 'register' ? 'Create your account' : 'Sign in to your account';
     $('password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
@@ -1200,22 +1240,23 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   });
 
   $('register').addEventListener('click', async () => {
+    joinCount('attempt');
     const email = $('email').value.trim();
     const password = $('password').value;
-    if (!email || !password) return setStatus('Enter your email address and password.', 'error');
-    if (password.length < 6) return setStatus('Your password must be at least 6 characters.', 'error');
-    if (!$('acceptLegalTerms').checked) return setStatus('Please accept the Terms and Conditions before creating an account.', 'error');
+    if (!email || !password) return joinReply('Enter your email address and password.', 'error');
+    if (password.length < 6) return joinReply('Your password must be at least 6 characters.', 'error');
+    if (!$('acceptLegalTerms').checked) return joinReply('Please accept the Terms and Conditions before creating an account.', 'error');
     $('register').disabled = true;
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { terms_version: '2026-12-16', terms_accepted_at: new Date().toISOString(), marketing_opt_in: $('acceptMarketing').checked } } });
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { ...confirmOptions(), data: { terms_version: '2026-12-16', terms_accepted_at: new Date().toISOString(), marketing_opt_in: $('acceptMarketing').checked } } });
       if (error) throw error;
-      if (data.session) {
+      joinCount('submitted');if (data.session) {
         setStatus('Your account has been created and you are signed in.', 'success');
       } else {
-        setStatus('Account created. Check your email for a confirmation link before signing in.', 'success');
+        joinReply('Check your email to finish joining. Open the confirmation link, then sign in. Check spam or request another email below.');
       }
     } catch (error) {
-      setStatus('Registration failed: ' + (error.message || 'Please try again.'), 'error');
+      joinCount('error');joinReply('Registration failed: ' + (error.message || 'Please try again.'), 'error');
     } finally {
       $('register').disabled = false;
     }
@@ -1455,6 +1496,8 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     $('listings').innerHTML = '<div class="empty-state">Marketplace connection has not been configured.</div>';
   } else {
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    joinCount('visit');if(['register','signin'].includes(activityEntry)&&activityEntry==='register')joinCount('open');
+    window.addEventListener('mhsConsentYes',()=>{joinCount('visit');if(!$('authPanel').classList.contains('hidden')&&$('password').autocomplete==='new-password')joinCount('open')});
     let festivalRequest=0;
     supabase.auth.onAuthStateChange((event,session)=>{
       const pick=document.getElementById('festivalPick'), request=++festivalRequest;
@@ -1476,7 +1519,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
       supabase.auth.onAuthStateChange((event,session)=>{
         if(returningToActivities || !session?.user || session.user.is_anonymous || !['SIGNED_IN','INITIAL_SESSION'].includes(event))return;
         returningToActivities=true;
-        setTimeout(()=>location.replace(festivalEntry?'./festivals.html':'./hobby-services.html'),0);
+        setTimeout(()=>location.replace(joinReturn()),0);
       });
     }
     supabase.auth.onAuthStateChange((event,session)=>{
@@ -2582,7 +2625,29 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   let adminSelected=null;const adminTiles=new Map();let badgeRequest=0;const adminRegistrationBaseline=new Date().toISOString();
   function adminLayout(){renderWeeklyShare();for(const child of adminRoot.children){if(child!==adminNav)child.classList.toggle('admin-nav-hidden',!adminSelected||child!==adminSelected[1]());}adminGrid.hidden=!!adminSelected;adminGrid.style.display=adminSelected?'none':'';adminBack.hidden=!adminSelected;}
   for(const entry of adminSections){const tile=shopNode('button',entry[0],adminGrid);tile.type='button';adminTiles.set(entry[0],tile);tile.onclick=()=>{const target=entry[1]();if(!target){alert('Section is loading. Please try again.');return;}history.pushState({...history.state,mhsAdminSection:true},'',location.href);adminSelected=entry;adminLayout();if(entry[2]&&entry[3]?.hidden)entry[2].click();if(target.tagName==='DETAILS')target.open=true;adminNav.scrollIntoView({block:'start'});};}
-  const festivalTile=shopNode('button','Manage festivals',adminGrid);
+  const joinTile=shopNode('button','Registration tracker',adminGrid);
+joinTile.type='button';
+const joinDialog=shopNode('dialog','',adminNav);
+joinDialog.style.cssText='width:min(920px,94vw);max-height:85vh;overflow:auto;border:0;border-radius:16px;color:#123d2c;padding:18px';
+joinDialog.setAttribute('aria-label','Registration tracker');
+const closeReport=shopNode('button','Close',joinDialog);closeReport.type='button';closeReport.onclick=()=>joinDialog.close();
+shopNode('h2','Registrations · Last 14 days',joinDialog);
+shopNode('p','Visits through submissions count browsers that accepted analytics on the homepage, once per step per day. A dash means no tracking data. Submission means the form returned success. The rate is submissions divided by visits.',joinDialog);
+shopNode('p','Accounts and confirmed emails include everyone, grouped by the day they joined (Irish time).',joinDialog);
+const joinResults=shopNode('div','',joinDialog);joinResults.style.overflowX='auto';
+joinDialog.onclose=()=>joinResults.replaceChildren();
+joinTile.onclick=async()=>{
+ joinDialog.showModal();joinResults.textContent='Loading…';
+ try{
+ const {data,error}=await supabase.rpc('mhs_join_report');if(error)throw error;if(!joinDialog.open)return;
+ joinResults.replaceChildren();
+ const table=shopNode('table','',joinResults);table.style.cssText='border-collapse:collapse;font-size:14px;width:100%';
+ function line(values,head){const tr=shopNode('tr','',table);for(const v of values){const td=shopNode(head?'th':'td',String(v??'–'),tr);td.style.cssText='padding:9px 7px;white-space:nowrap;text-align:right;border-bottom:1px solid #dfe9df;'+(head?'background:#123d2c;color:white':'')}}
+ line(['Date','Visits','Opened','Tried','Errors','Submitted','Rate','Accounts','Confirmed'],true);
+ for(const d of data)line([d.dt.slice(8)+'/'+d.dt.slice(5,7),d.visits,d.opens,d.attempts,d.errors,d.submitted,d.visits?(100*d.submitted/d.visits).toFixed(1)+'%':'–',d.accounts,d.verified]);
+ }catch{joinResults.textContent='Report unavailable. Close and reopen to retry.'}
+};
+const festivalTile=shopNode('button','Manage festivals',adminGrid);
   festivalTile.type='button';festivalTile.onclick=()=>location.assign('festivals.html');
   function returnAdmin(){adminSelected=null;adminLayout();adminNav.scrollIntoView({block:'start'});refreshAdminBadges();}
   adminBack.onclick=e=>{e.preventDefault();e.stopPropagation();if(history.state?.mhsAdminSection)history.back();else returnAdmin();};
@@ -2858,7 +2923,7 @@ if(supabase)supabase.auth.onAuthStateChange(()=>{if(!ms.hidden)setTimeout(msLoad
 
 
 </script>
-<section id="mhsAnalyticsNotice" hidden aria-label="Analytics cookie preferences" style="position:fixed;bottom:0;left:0;right:0;z-index:10000;background:#fff;color:#18231f;padding:16px;box-shadow:0 -2px 12px #0003"><strong>Optional analytics cookies</strong><p>With your permission, Google Analytics helps us understand visits to MyHobbySpace. Google receives usage and device information. You can decline and still use the website, or change your choice anytime.</p><button type="button" id="mhsAnalyticsYes">Accept analytics</button> <button type="button" id="mhsAnalyticsNo" style="background:#123d2c;color:white">Reject analytics</button> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a> · <a href="legal.html#cookies">Cookie policy</a></section>
+<section id="mhsAnalyticsNotice" hidden aria-label="Analytics cookie preferences" style="position:fixed;bottom:0;left:0;right:0;z-index:10000;background:#fff;color:#18231f;padding:16px;box-shadow:0 -2px 12px #0003"><strong>Optional analytics cookies</strong><p>With your permission, we count visits and registration steps once per browser each day using local storage. Google Analytics helps us understand visits to MyHobbySpace. Google receives usage and device information. You can decline and still use the website, or change your choice anytime.</p><button type="button" id="mhsAnalyticsYes">Accept analytics</button> <button type="button" id="mhsAnalyticsNo" style="background:#123d2c;color:white">Reject analytics</button> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a> · <a href="legal.html#cookies">Cookie policy</a></section>
 <div style="padding:12px;text-align:center"><button type="button" id="mhsAnalyticsSettings" class="secondary">Manage cookie preferences</button></div>
 <script>
 (function(){
@@ -2868,8 +2933,8 @@ function read(){try{return localStorage.getItem(key)}catch(e){return null}}
 function save(v){try{localStorage.setItem(key,v)}catch(e){}}
 function start(){if(started)return;started=true;window['ga-disable-'+id]=false;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});gtag('event','page_view',{page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:'',page_title:'MyHobbySpace'});const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);}
 function stop(){window['ga-disable-'+id]=true;for(const c of document.cookie.split(';')){const n=c.split('=')[0].trim();if(/^_ga(?:_|$)/.test(n)){for(const d of ['', ';domain='+location.hostname,';domain=.myhobbyspace.ie'])document.cookie=n+'=;Max-Age=0;path=/'+d;}}}
-document.getElementById('mhsAnalyticsYes').onclick=function(){save('yes');notice.hidden=true;if(started)window['ga-disable-'+id]=false;else start();};
-document.getElementById('mhsAnalyticsNo').onclick=function(){save('no');stop();notice.hidden=true;};
+document.getElementById('mhsAnalyticsYes').onclick=function(){save('yes');window.dispatchEvent(new Event('mhsConsentYes'));notice.hidden=true;if(started)window['ga-disable-'+id]=false;else start();};
+document.getElementById('mhsAnalyticsNo').onclick=function(){save('no');try{for(const k of ['visit','open','attempt','error','submitted'])localStorage.removeItem('mhs_counter_'+k)}catch{}stop();notice.hidden=true;};
 document.getElementById('mhsAnalyticsSettings').onclick=function(){notice.hidden=false;};
 if(read()==='yes')start();else{stop();if(read()!=='no')notice.hidden=false;}
 })();
