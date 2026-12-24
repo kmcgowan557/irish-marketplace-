@@ -1,315 +1,539 @@
 {
-  "visibleFrom": "2026-12-14",
-  "weekendEnd": "2026-12-20",
-  "label": "Saturday 19 and Sunday 20 December 2026",
+  "visibleFrom": "2026-12-24",
+  "weekendEnd": "2026-12-27",
+  "label": "Saturday 26 and Sunday 27 December 2026",
   "events": [
     [
       "Antrim",
-      "Belfast Christmas Market",
-      "City Hall",
-      "https://www.whatsonireland.com/christmas-markets-ireland",
-      "19–20 December"
-    ],
-    [
-      "Armagh",
-      "Mission Santa",
-      "Armagh Planetarium",
-      "https://www.armaghtoday.com/p/whats-on",
-      "19–20 December"
+      "Springsteen Spectacular",
+      "Ulster Hall, Belfast",
+      "https://www.ulsterhall.co.uk/what-s-on/springsteen-spectacular/",
+      "Sunday 27 December"
     ],
     [
       "Carlow",
-      "Breakfast with Santa",
-      "Talbot Hotel",
-      "https://www.carlowtourism.ie/events/",
-      "20 December"
+      "GOAL Mile – Palatine GAA Club",
+      "Palatine GAA Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Carlow",
+      "GOAL Mile – St. Mullin's GAA Club",
+      "St. Mullin's GAA Club",
+      "https://www.goalmile.org/locations",
+      "Sunday 27 December"
     ],
     [
       "Cavan",
-      "Christmas Lights Vehicle Parade",
-      "Cavan Town",
-      "https://whatsonlocal.ie/whats-on/cavan/this-weekend/",
-      "20 December"
+      "GOAL Mile – Fay GAA Park, Ballyjamesduff",
+      "Fay GAA Park, Ballyjamesduff",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Clare",
-      "Chapel Lane Art & Craft Market",
-      "Ennis",
-      "https://visitclare.ie/christmas-events-2/",
-      "19 December"
+      "GOAL Mile – Kilmaley National School Track",
+      "Kilmaley National School Track",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Clare",
+      "GOAL Mile – Shannon AC Athletics Ground",
+      "Shannon AC Athletics Ground",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Clare",
+      "Hansel and Gretel Panto",
+      "glór, Ennis",
+      "https://glor.ie/events/the-ennis-panto-presents-hansel-and-gretel-by-pat-mcelwain/",
+      "Sunday 27 December"
     ],
     [
       "Cork",
-      "Bishop Lucey Park Christmas Market",
-      "Grand Parade",
-      "https://www.corkcity.ie/en/a-cork-christmas-celebration/news/christmas-in-cork-unveils-the-city-s-full-festive-programme/",
-      "19–20 December"
+      "GOAL Mile – Blarney GAA",
+      "Blarney GAA",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Cork",
-      "The Promise of Christmas",
-      "St Fin Barre’s Cathedral",
-      "https://www.corkcity.ie/en/a-cork-christmas-celebration/news/christmas-in-cork-unveils-the-city-s-full-festive-programme/",
-      "19 December"
+      "GOAL Mile – Claycastle Car Park, Youghal",
+      "Claycastle Car Park, Youghal",
+      "https://www.goalmile.org/locations",
+      "Sunday 27 December"
+    ],
+    [
+      "Cork",
+      "GOAL Mile – Glanmire Community College",
+      "Glanmire Community College",
+      "https://www.goalmile.org/locations",
+      "Sunday 27 December"
+    ],
+    [
+      "Cork",
+      "GOAL Mile – Na Piarsaigh GAA",
+      "Na Piarsaigh GAA",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Derry",
-      "Christmas Crackers Workshop",
-      "Seamus Heaney HomePlace, Bellaghy",
-      "https://www.visitderry.com/derry-christmas/christmas-events",
-      "19 December"
-    ],
-    [
-      "Donegal",
-      "Polar Express Santa Experience",
-      "Donegal Railway Heritage Centre",
-      "https://govisitdonegal.com/articles/top-christmas-experiences-in-donegal-for-2026/",
-      "19–20 December"
-    ],
-    [
-      "Down",
-      "Christmas at the Ulster Folk Museum",
-      "Cultra",
-      "https://govisitnorthernireland.com/events/cmv9rb74m006dq6k9083kr6tt",
-      "19–20 December"
+      "GOAL Mile – Sainsbury's Car Park, Derry",
+      "Sainsbury's Car Park, Derry",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Dublin",
-      "Christmas Courtyard",
-      "O’Connell Street",
-      "https://dublin.ie/whats-on/christmas-in-dublin/",
-      "19–20 December"
+      "GOAL Mile – Blackrock RFC",
+      "Blackrock RFC",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Dublin",
-      "Merchmas",
-      "The Grand Social",
-      "https://dublin.ie/whats-on/christmas-in-dublin/",
-      "19–20 December"
+      "GOAL Mile – Corkagh Park",
+      "Corkagh Park",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Dublin",
-      "Hark, Hear the Bells",
-      "Pepper Canister Church",
-      "https://dublin.ie/whats-on/christmas-in-dublin/",
-      "20 December"
+      "GOAL Mile – Dun Laoghaire Pier",
+      "Dun Laoghaire Pier",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Dublin",
-      "Hallelujah Christmas in Concert",
-      "Clontarf",
-      "https://dublin.ie/whats-on/christmas-in-dublin/",
-      "20 December"
+      "GOAL Mile – Herbert Park",
+      "Herbert Park",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Dublin",
+      "GOAL Mile – Man O'War GFC",
+      "Man O'War GFC",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Dublin",
+      "GOAL Mile – Marlay Park",
+      "Marlay Park",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Dublin",
+      "GOAL Mile – Porterstown Park",
+      "Porterstown Park",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Dublin",
+      "GOAL Mile – Portmarnock Leisure Centre",
+      "Portmarnock Leisure Centre",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Dublin",
+      "GOAL Mile – Richmond Park Stadium",
+      "Richmond Park Stadium",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Dublin",
+      "GOAL Mile – River Valley, Swords",
+      "River Valley, Swords",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Dublin",
+      "GOAL Mile – Terenure College",
+      "Terenure College",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Dublin",
+      "GOAL Mile – Wildgeese GAA Club",
+      "Wildgeese GAA Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Fermanagh",
-      "Wreath-Making Christmas Workshop",
-      "Enniskillen Castle",
-      "https://www.fermanaghlakelands.com/whats-on/christmas",
-      "19 December"
+      "GOAL Mile – Belcoo O'Rahillys GAA",
+      "Belcoo O'Rahillys GAA",
+      "https://www.goalmile.org/locations",
+      "Sunday 27 December"
+    ],
+    [
+      "Fermanagh",
+      "GOAL Mile – Derrylin O'Connell's GFC",
+      "Derrylin O'Connell's GFC",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Galway",
-      "Galway Christmas Market",
-      "Eyre Square",
-      "https://www.whatsonireland.com/christmas-markets-ireland",
-      "19–20 December"
+      "GOAL Mile – Abbeyknockmoy",
+      "Abbeyknockmoy",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Kerry",
-      "Christmas Parade",
-      "Killarney",
-      "https://www.discoverireland.ie/guides/christmas-markets",
-      "19 December"
+      "GOAL Mile – St Senans GAA Club",
+      "St Senans GAA Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Kildare",
-      "Land of Light",
-      "Irish National Stud and Gardens",
-      "https://www.kildareheritage.com/christmasinkildare",
-      "19 December"
+      "GOAL Mile – Allenwood Crossroads",
+      "Allenwood Crossroads",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Kildare",
+      "GOAL Mile – Clogherinkoe GAA",
+      "Clogherinkoe GAA",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Kildare",
+      "GOAL Mile – Kilcullen GAA",
+      "Kilcullen GAA",
+      "https://www.goalmile.org/locations",
+      "Sunday 27 December"
+    ],
+    [
+      "Kildare",
+      "GOAL Mile – Kingslane, Kilteel",
+      "Kingslane, Kilteel",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Kildare",
+      "GOAL Mile – Le Cheile Athletic Club",
+      "Le Cheile Athletic Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Kildare",
+      "GOAL Mile – Manzors Car Park, Clane",
+      "Manzors Car Park, Clane",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Kildare",
+      "GOAL Mile – Rathcoffey GAA Club",
+      "Rathcoffey GAA Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Kildare",
+      "GOAL Mile – Spencer Bridge, Rathangan",
+      "Spencer Bridge, Rathangan",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Kildare",
+      "GOAL Mile – St Catherine's Park, Leixlip",
+      "St Catherine's Park, Leixlip",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Kilkenny",
-      "Yulefest Christmas Market",
-      "The Parade",
-      "https://yulefestkilkenny.ie/wp-content/uploads/2026/11/A4-Schedule.pdf",
-      "19–20 December"
+      "GOAL Mile – Danesfort GAA Pitch",
+      "Danesfort GAA Pitch",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Kilkenny",
-      "Rose Garden Light Up",
-      "Kilkenny Castle",
-      "https://yulefestkilkenny.ie/wp-content/uploads/2026/11/A4-Schedule.pdf",
-      "19–20 December"
-    ],
-    [
-      "Kilkenny",
-      "Wobbly Circus",
-      "The Parade",
-      "https://yulefestkilkenny.ie/wp-content/uploads/2026/11/A4-Schedule.pdf",
-      "19 December"
+      "GOAL Mile – Piltown GAA Club",
+      "Piltown GAA Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Laois",
-      "Laois Chess Championship",
-      "Portlaoise College",
-      "https://laoistourism.ie/events/month/2026-12/",
-      "19 December"
+      "GOAL Mile – Naomh Bríd GAA Club",
+      "Naomh Bríd GAA Club",
+      "https://www.goalmile.org/locations",
+      "Sunday 27 December"
+    ],
+    [
+      "Laois",
+      "GOAL Mile – Spink Community Field",
+      "Spink Community Field",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Laois",
+      "GOAL Mile – St Josephs GAA Club",
+      "St Josephs GAA Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Laois",
+      "GOAL Mile – The Rock GAA Club",
+      "The Rock GAA Club",
+      "https://www.goalmile.org/locations",
+      "Sunday 27 December"
     ],
     [
       "Leitrim",
-      "Christmas Market and Santa's Grotto",
-      "Market Yard, Carrick-on-Shannon",
-      "https://www.ireland-live.ie/north-west/leitrim-live/santas-grotto-and-christmas-markets-return-to-carrick-on-shannon-this-december-9436644",
-      "19–20 December"
+      "GOAL Mile – The Dock, Carrick-on-Shannon",
+      "The Dock, Carrick-on-Shannon",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Limerick",
-      "Nicholas Street Christmas Night Market",
-      "Treaty City Brewery",
-      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=29",
-      "19–20 December"
+      "GOAL Mile – Castle Demesne Park, Newcastle West",
+      "Castle Demesne Park, Newcastle West",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Limerick",
-      "Christmas at the Milk Market",
-      "Cornmarket Row",
-      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=14",
-      "19–20 December"
+      "GOAL Mile – The Manor Fields, Adare",
+      "The Manor Fields, Adare",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Limerick",
-      "Christmas Characters Walkabout",
-      "City centre",
-      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=11",
-      "19–20 December"
-    ],
-    [
-      "Limerick",
-      "Daily Festive Music",
-      "Bedford Row",
-      "https://www.limerick.ie/sites/default/files/media/documents/2026-11/christmas-in-limerick-2026-event-guide.pdf#page=11",
-      "19–20 December"
+      "Jack & the Beanstalk",
+      "University Concert Hall",
+      "https://www.uch.ie/show/jack-the-beanstalk/",
+      "26–27 December"
     ],
     [
       "Longford",
-      "Christmas Celebration Concert",
-      "St Mel's Cathedral",
-      "https://visitlongford.ie/events/",
-      "20 December"
+      "GOAL Mile – Rathcline GAA Walkway",
+      "Rathcline GAA Walkway",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Louth",
-      "Christmas Magic in Drogheda",
-      "Drogheda",
-      "https://www.visitlouth.ie/whats-on",
-      "20 December"
+      "Adventure Lights",
+      "Skypark, Carlingford",
+      "https://skypark.ie/adventure-lights-skypark/",
+      "Sunday 27 December"
+    ],
+    [
+      "Louth",
+      "GOAL Mile – Bush Athletic Track",
+      "Bush Athletic Track",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Louth",
+      "GOAL Mile – Fairgreen Park, Ardee",
+      "Fairgreen Park, Ardee",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Louth",
+      "GOAL Mile – John Markey Park, Dunleer",
+      "John Markey Park, Dunleer",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Louth",
+      "GOAL Mile – Meadowview Field, Drogheda",
+      "Meadowview Field, Drogheda",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Louth",
+      "GOAL Mile – St Brides GFC",
+      "St Brides GFC",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Louth",
+      "GOAL Mile – St Feichins GAA Grounds",
+      "St Feichins GAA Grounds",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Louth",
+      "GOAL Mile – St Kevin's GAA, Philipstown",
+      "St Kevin's GAA, Philipstown",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Mayo",
-      "Westport Makers Market",
-      "Westport Theatre",
-      "https://mayofamily.ie/whats-on/christmas/",
-      "19 December"
+      "GOAL Mile – Ballinrobe",
+      "Ballinrobe",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Mayo",
+      "GOAL Mile – Louisburgh GAA Pitch",
+      "Louisburgh GAA Pitch",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Mayo",
+      "GOAL Mile – Mayo Gaels GAA",
+      "Mayo Gaels GAA",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Meath",
-      "Causey Christmas Experience",
-      "Kells/Athboy",
-      "https://www.discoverboynevalley.ie/december-events-boyne-valley-1",
-      "19–20 December"
+      "GOAL Mile – Bellewstown Racecourse",
+      "Bellewstown Racecourse",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Meath",
+      "GOAL Mile – Kilbride GFC",
+      "Kilbride GFC",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Monaghan",
-      "Designer Crafts at the Market House",
-      "Market House, Monaghan",
-      "https://whatson.monaghan.ie/events/santas-sooty-christmas-MjYxMTgzLDIwMjYtMTItMTUgMTA6MDA%3D",
-      "19–20 December"
+      "GOAL Mile – Carrick Aces Running Track",
+      "Carrick Aces Running Track",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
-      "Offaly",
-      "Birr Fusion Food Festival",
-      "Birr Theatre & Arts Centre",
-      "https://www.visitoffaly.ie/whats-on/",
-      "19 December"
+      "Monaghan",
+      "GOAL Mile – Latton GAA Club",
+      "Latton GAA Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Monaghan",
+      "GOAL Mile – Oram Sarfields GFC",
+      "Oram Sarfields GFC",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Monaghan",
+      "GOAL Mile – St Davent's Hospital Grounds",
+      "St Davent's Hospital Grounds",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Roscommon",
-      "Victorian Christmas Experience",
-      "Strokestown Park",
-      "https://www.discoverireland.ie/roscommon/victorian-christmas-experience-2026",
-      "19–20 December; check slots"
+      "GOAL Mile – Clann na nGael Club grounds, Johnstown",
+      "Clann na nGael Club grounds, Johnstown",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Sligo",
-      "Sligo Christmas Market",
-      "Quayside Shopping Centre",
-      "https://www.whatsonireland.com/christmas-markets-ireland",
-      "19–20 December"
+      "GOAL Mile – Riverstown Community Park",
+      "Riverstown Community Park",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
-      "Tipperary",
-      "Seskin Lane Midwinter Concert",
-      "The Source Arts Centre, Thurles",
-      "https://whatsonlocal.ie/county/tipperary/this-weekend/",
-      "19 December"
+      "Sligo",
+      "GOAL Mile – Rosses Point Golf Club",
+      "Rosses Point Golf Club",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Tyrone",
-      "Live ’n’ Local Festive Street Music",
-      "Omagh",
-      "https://www.fermanaghomagh.com/events-and-festivals/",
-      "19 December"
+      "GOAL Mile – Eoghan Ruadh Hurling Club, Dungannon",
+      "Eoghan Ruadh Hurling Club, Dungannon",
+      "https://www.goalmile.org/locations",
+      "Sunday 27 December"
     ],
     [
       "Waterford",
-      "Winterval Christmas Market",
-      "John Roberts Square",
-      "https://winterval.ie/events/the-christmas-market-at-winterval",
-      "19–20 December"
+      "GOAL Mile – Bilberry Greenway",
+      "Bilberry Greenway",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Waterford",
-      "Artisan Craft Markets",
-      "Cultural Quarter",
-      "https://winterval.ie/events/the-christmas-market-at-winterval",
-      "19–20 December"
+      "GOAL Mile – Tramore Prom",
+      "Tramore Prom",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Waterford",
-      "Winterval Illuminates",
-      "Cathedral Square",
-      "https://winterval.ie/events/the-christmas-market-at-winterval",
-      "19–20 December"
-    ],
-    [
-      "Waterford",
-      "Winterval on Ice",
-      "The Quay",
-      "https://winterval.ie/events/the-christmas-market-at-winterval",
-      "19–20 December"
+      "Snow White Panto",
+      "SETU Arena",
+      "https://winterval.ie/event/snow-white",
+      "Sunday 27 December"
     ],
     [
       "Westmeath",
-      "Farmers’ and Artisan Christmas Market",
-      "Lough Ree Inn, Coosan Point",
-      "https://athlone.ie/events/lough-ree-inn-christmas-markets-2026/",
-      "19 December"
-    ],
-    [
-      "Wexford",
-      "The Nutcracker Kingdom",
-      "National Opera House",
-      "https://www.discoverireland.ie/wexford/events",
-      "20 December"
+      "GOAL Mile – Castledaly GAA Grounds",
+      "Castledaly GAA Grounds",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ],
     [
       "Wicklow",
-      "Christmas at Wicklow Gaol",
-      "Wicklow Gaol",
-      "https://www.discoverireland.ie/guides/christmas-markets",
-      "19–20 December"
+      "GOAL Mile – Askanagap",
+      "Askanagap",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Wicklow",
+      "GOAL Mile – Hollywood Forestry",
+      "Hollywood Forestry",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
+    ],
+    [
+      "Wicklow",
+      "GOAL Mile – Lacken Community Centre",
+      "Lacken Community Centre",
+      "https://www.goalmile.org/locations",
+      "Saturday 26 December"
     ]
   ]
 }
