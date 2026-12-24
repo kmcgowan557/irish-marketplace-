@@ -282,19 +282,20 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
     <label for="email">Email address</label>
     <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
     <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
     <div id="registrationConsent" style="margin:12px 0"><label style="display:flex;align-items:flex-start;gap:10px;font-weight:400"><input id="acceptLegalTerms" autocomplete="off" aria-required="true" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms and Conditions</a> and acknowledge the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a> (required to sign in or create an account).</span></label><label style="display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-weight:400"><input id="acceptMarketing" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I would like to receive promotional emails from MyHobbySpace (optional when creating an account).</span></label></div><div class="row">
       <button id="register" type="button">Create account</button>
       <button id="signIn" class="secondary" type="button">Sign in</button>
     </div>
+    <button id="googleJoin" type="button" class="secondary" style="display:none;width:100%;margin-top:12px">Continue with Google</button>
     <p id="joinReply" role="status" style="font-weight:650"></p><button type="button" class="secondary" id="sendAgain">Resend confirmation email</button><p><button id="forgotPassword" type="button" class="secondary">Forgot password?</button></p><p id="resetRequestStatus" role="status" aria-live="polite"></p>
     <p class="small">If email confirmation is enabled, Supabase will send you a confirmation email after registration.</p>
   </section>
   <dialog id="passwordRecoveryDialog" aria-labelledby="recoveryHeading">
     <form id="passwordRecoveryForm">
       <h2 id="recoveryHeading">Choose a new password</h2>
-      <label for="recoveryPassword">New password</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="12" required>
-      <label for="recoveryConfirm">Confirm new password</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="recoveryPassword">New password</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="recoveryConfirm">Confirm new password</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8" required>
       <p id="recoveryStatus" role="status" aria-live="polite"></p>
       <button id="saveRecoveryPassword" type="submit">Save new password</button>
     </form>
@@ -1106,6 +1107,7 @@ $('sendAgain').onclick=async()=>{
     if(mode==='register'){joinCount('open');$('joinReply').textContent='Free membership · No card required. We’ll email you a link to confirm your account.'}
     $('authPanel').classList.remove('hidden');
     $('accountHeading').textContent = mode === 'register' ? 'Create your account' : 'Sign in to your account';
+    $('password').placeholder = mode === 'register' ? 'At least 8 characters' : 'Enter your password';
     $('password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
     $('authPanel').scrollIntoView({behavior:'smooth',block:'start'});
     $('email').focus({preventScroll:true});
@@ -1266,7 +1268,7 @@ $('sendAgain').onclick=async()=>{
     const email = $('email').value.trim();
     const password = $('password').value;
     if (!email || !password) return joinReply('Enter your email address and password.', 'error');
-    if (password.length < 6) return joinReply('Your password must be at least 6 characters.', 'error');
+    if (password.length < 8) return joinReply('Your password must be at least 8 characters.', 'error');
     if (!$('acceptLegalTerms').checked) return joinReply('Please accept the Terms and Conditions before creating an account.', 'error');
     $('register').disabled = true;
     try {
@@ -1299,7 +1301,7 @@ $('sendAgain').onclick=async()=>{
     e.preventDefault();
     if(!recoveryActive)return;
     const password=$('recoveryPassword').value, status=$('recoveryStatus'), button=$('saveRecoveryPassword');
-    if(password.length<12 || password!==$('recoveryConfirm').value){status.textContent='Use at least 12 characters and ensure both passwords match.';return;}
+    if(password.length<8 || password!==$('recoveryConfirm').value){status.textContent='Use at least 8 characters and ensure both passwords match.';return;}
     button.disabled=true;
     try{
       const {error}=await supabase.auth.updateUser({password});
@@ -1518,6 +1520,27 @@ $('sendAgain').onclick=async()=>{
     $('listings').innerHTML = '<div class="empty-state">Marketplace connection has not been configured.</div>';
   } else {
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const googleButton = $('googleJoin');
+    fetch(SUPABASE_URL + '/auth/v1/settings', {headers:{apikey:SUPABASE_PUBLISHABLE_KEY}})
+      .then(response => response.ok ? response.json() : null)
+      .then(settings => {
+        if (settings?.external?.google === true) googleButton.style.display='block';
+      }).catch(() => {});
+    googleButton.addEventListener('click', async () => {
+      if (!$('acceptLegalTerms').checked) {
+        $('acceptLegalTerms').focus();
+        return joinReply('Tick the Terms and Conditions box before continuing with Google.', 'error');
+      }
+      googleButton.disabled=true;
+      try {
+        const {error}=await supabase.auth.signInWithOAuth({
+          provider:'google', options:{redirectTo:location.origin + '/'}
+        });
+        if(error) throw error;
+      } catch {
+        joinReply('Google sign-in is unavailable. Please try again or use email.', 'error');
+      } finally { googleButton.disabled=false; }
+    });
     joinCount('visit');if(['register','signin'].includes(activityEntry)&&activityEntry==='register')joinCount('open');
     window.addEventListener('mhsConsentYes',()=>{joinCount('visit');if(!$('authPanel').classList.contains('hidden')&&$('password').autocomplete==='new-password')joinCount('open')});
     let festivalRequest=0;
