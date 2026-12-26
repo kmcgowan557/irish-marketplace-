@@ -216,6 +216,13 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
 #prizePanel label,#prizePanel a{display:block;margin:12px 0}
 #prizePanel a{color:#123d2c;text-decoration:underline}
 #prizePanel input:not([type=checkbox]){width:100%;box-sizing:border-box}
+</style><style>
+header #registerToggle:not(.hidden){font-size:clamp(18px,2vw,22px);line-height:1.25;min-height:58px;padding:14px 26px;font-weight:800;white-space:normal}
+@media(max-width:800px){
+header>.row:has(#registerToggle:not(.hidden)){width:100%;flex:1 0 100%!important}
+header>.row>#registerToggle:not(.hidden){flex:1 1 175px;padding:12px 8px}
+header>.row>#loginToggle:not(.hidden){flex:0 0 auto}
+}
 </style></head>
 <body>
 <dialog id="prizeDialog" aria-label="MyHobbySpace giveaway"><button type="button" id="prizeClose">Close</button><div id="prizePanel"></div></dialog>
@@ -226,7 +233,7 @@ body{background:#f7f8f4}header{border-bottom-width:3px}header>div:first-child>p{
   </div>
   <div class="row" style="flex:0 1 auto">
     <button id="loginToggle" class="secondary" type="button" style="background:transparent;color:white;border:1px solid white">Sign in</button>
-    <button id="registerToggle" type="button" style="background:#f58220;color:#18231f">Register</button>
+    <button id="registerToggle" type="button" style="background:#f58220;color:#18231f">Register for a free account</button>
     <button id="myClubNav" class="hidden" type="button" style="background:#146846;color:white">My Clubs</button><button id="messagesToggle" class="secondary hidden" type="button">✉ Messages</button>
     <button id="homeShopManage" type="button" style="display:none">My Shop</button>
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
