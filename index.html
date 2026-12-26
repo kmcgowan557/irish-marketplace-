@@ -2665,7 +2665,7 @@ $('sendAgain').onclick=async()=>{
   bulkWelcome.onclick=()=>{
     const emails=[...new Set(adminMembers.filter(m=>selectedMembers.has(m.user_id)&&!m.is_admin&&!m.suspended&&validMemberEmail(m.email)).map(m=>m.email))];
     if(!emails.length)return;
-    const body="Hi there,\r\n\r\nWelcome to MyHobbySpace.ie! We're delighted to have you join Ireland's growing hobby community. Discover hobbies, buy and sell equipment, find local clubs and support Irish hobby shops.\r\n\r\nThank you for being part of our journey.\r\n\r\nFind your passion. Meet your people.\r\n\r\nhttps://myhobbyspace.ie\r\n\r\nHappy hobbying!\r\nKevin\r\nFounder of MyHobbySpace.ie";
+    const body="Hi there,\r\n\r\nWelcome to MyHobbySpace.ie! Here are three things to try when you sign in.\r\n\r\n• Open Find My Hobby Club or Find My Hobby Shop and choose your county.\r\n• Choose My Space to add your county and hobbies. You decide whether to publish your profile.\r\n• Select Place an advert to sell hobby equipment. Your first free advert starts your 12 months of free advertising. After that, each new advert costs €2.\r\n\r\nYou can also open My Space to choose whether to receive Friday emails with local events and hobby ideas.\r\n\r\nhttps://myhobbyspace.ie/\r\n\r\nHappy hobbying!\r\nKevin\r\nMyHobbySpace.ie";
     const href='mailto:?bcc='+emails.map(e=>encodeURIComponent(e).replace(/%40/g,'@')).join(',')+'&subject='+encodeURIComponent('Welcome to MyHobbySpace!')+'&body='+encodeURIComponent(body);
     if(href.length>1800){alert('Please select fewer members for this email.');return;}
     location.href=href;
@@ -2701,7 +2701,7 @@ $('sendAgain').onclick=async()=>{
       const memberHeading=shopNode('h3','',card);
       if(typeof m.email==='string' && /^[^\s@,;<>?&#%]+@[^\s@,;<>?&#%]+$/.test(m.email)){
         const subject='Welcome to MyHobbySpace!';
-        const body="Hi there,\r\n\r\nWelcome to MyHobbySpace.ie! We're delighted to have you join Ireland's growing hobby community. Discover hobbies, buy and sell equipment, find local clubs and support Irish hobby shops.\r\n\r\nThank you for being part of our journey.\r\n\r\nFind your passion. Meet your people.\r\n\r\nhttps://myhobbyspace.ie\r\n\r\nHappy hobbying!\r\nKevin\r\nFounder of MyHobbySpace.ie";
+        const body="Hi there,\r\n\r\nWelcome to MyHobbySpace.ie! Here are three things to try when you sign in.\r\n\r\n• Open Find My Hobby Club or Find My Hobby Shop and choose your county.\r\n• Choose My Space to add your county and hobbies. You decide whether to publish your profile.\r\n• Select Place an advert to sell hobby equipment. Your first free advert starts your 12 months of free advertising. After that, each new advert costs €2.\r\n\r\nYou can also open My Space to choose whether to receive Friday emails with local events and hobby ideas.\r\n\r\nhttps://myhobbyspace.ie/\r\n\r\nHappy hobbying!\r\nKevin\r\nMyHobbySpace.ie";
         const href='mailto:'+encodeURIComponent(m.email).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
         const link=shopNode('a',m.email,memberHeading);link.href=href;link.style.cssText='color:#145c3c;text-decoration:underline;overflow-wrap:anywhere';
         if(!m.is_admin){const welcome=shopNode('a','✉ Send welcome email',card);welcome.href=href;welcome.style.cssText='display:inline-block;padding:10px 14px;margin:6px 8px 6px 0;background:#123d2c;color:white;border-radius:8px;text-decoration:none;font-weight:600';}
@@ -3204,9 +3204,51 @@ ms.innerHTML='<h2>My Space</h2><p>Your hobby. Your passion. Your page.</p><p id=
 document.querySelector('main').prepend(ms);
 const msButton=document.createElement('button');msButton.type='button';msButton.textContent='My Space · Free';msButton.style.cssText='background:#f58220;color:#123d2c';document.querySelector('.mhs-nav').append(msButton);
 const msForm=$('msForm'),msStatus=$('msStatus');let msRows=[];
+msForm.insertAdjacentHTML('beforeend',"<details id=\"weekPrefs\" style=\"border:1px solid #d5e4d7;border-radius:12px;padding:14px;margin:12px 0\"><summary style=\"font-weight:800;cursor:pointer\">Friday hobby email</summary><p>Preview local events and hobby ideas. Choose your county and hobbies above and save your space to personalise the email. You can keep your profile private.</p><button type=\"button\" class=\"secondary\" id=\"weekPreview\">Preview this week</button><pre id=\"weekCopy\" style=\"white-space:pre-wrap;overflow-wrap:anywhere;font:inherit\"></pre><label><input id=\"weekYes\" type=\"checkbox\" disabled style=\"width:auto;min-height:0\"> Email me on Fridays using my saved county and hobbies. I can unsubscribe at any time.</label><button type=\"button\" id=\"weekSave\" disabled>Save email preference</button><p id=\"weekNote\" role=\"status\"></p></details>");
+async function weekSetting(choice){
+ const uid=currentUser?.id;if(!uid)return;
+ $('weekSave').disabled=true;$('weekYes').disabled=true;
+ const {data,error}=await supabase.rpc('mhs_weekly_preference',choice===undefined?{}:{choice});
+ if(currentUser?.id!==uid)return;
+ if(error){$('weekNote').textContent='Could not check your preference. Reopen My Space to retry.';return;}
+ $('weekYes').checked=data===true;$('weekYes').disabled=false;$('weekSave').disabled=false;
+ $('weekNote').textContent=data?'Subscribed. Delivery is pending launch.':'You are not subscribed.';
+}
+$('weekSave').onclick=()=>weekSetting($('weekYes').checked);
+$('weekPreview').onclick=async()=>{
+ const uid=currentUser?.id;if(!uid)return;
+ const box=$('weekCopy');box.textContent='Preparing your preview…';
+ try{
+ const county=msForm.elements.county.value.trim(), hobbies=msForm.elements.hobbies.value.trim();
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Dublin'}).format(new Date());
+ const end=new Date(Date.parse(today)+6*86400000).toISOString().slice(0,10);
+ const [feed,events,festivals]=await Promise.all([fetch('/weekend-events.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null),supabase.from('hobby_events').select('title,county,venue,event_date').gte('event_date',today).lte('event_date',end),supabase.from('festivals').select('title,county,venue,starts,ends').eq('status','Published').gte('ends',today).lte('starts',end)]);
+ if(currentUser?.id!==uid)return;
+ const rows=[];
+ if(feed?.visibleFrom<=today&&feed.weekendEnd>=today)for(const e of feed.events||[]){if(/^Sunday/i.test(e[4])||today<feed.weekendEnd)rows.push([e[0],e[1],e[2],e[4]])}
+ for(const e of events.data||[])rows.push([e.county,e.title,e.venue,e.event_date]);
+ for(const e of festivals.data||[])rows.push([e.county,e.title,e.venue,e.starts+' to '+e.ends]);
+ box.textContent=weeklyCopy(county,hobbies,rows);
+ }catch{box.textContent='Could not load this week’s preview. Please try again.'}
+};
+function weeklyCopy(county,hobbies,rows){
+ const terms=hobbies.toLowerCase().split(/[,;\n]+/).map(x=>x.trim()).filter(x=>x.length>1);
+ const local=r=>!!county&&String(r[0]).toLowerCase()===county.toLowerCase();
+ const match=r=>terms.some(t=>r.join(' ').toLowerCase().includes(t));
+ const score=r=>2*Number(local(r))+Number(match(r));
+ const picks=rows.filter(r=>score(r)||(!county&&!terms.length)).sort((a,b)=>score(b)-score(a)).slice(0,5);
+ const items=picks.map(r=>'• '+[r[1],r[2],r[0],r[3]].filter(Boolean).join(' · '));
+ return ['Your week on MyHobbySpace','',...items,items.length?'Check dates and admission with the organiser before travelling.':'No matching events are listed this week. Try the hobby map for nearby clubs and shops.','', 'Explore your area at https://myhobbyspace.ie/hobby-map.html','Read the latest story at https://myhobbyspace.ie/hobby-buzz.html','','Kevin · MyHobbySpace.ie','Manage your Friday email in My Space at https://myhobbyspace.ie/?weekly=1'].join('\n')
+}
+if(location.hash.startsWith('#stop-weekly=')){
+ const link=location.hash.slice(13);history.replaceState(null,'',location.pathname+location.search);
+ const stop=document.createElement('button');stop.type='button';stop.textContent='Unsubscribe from Friday emails';ms.before(stop);
+ stop.onclick=async()=>{stop.disabled=true;const {error}=await supabase.rpc('mhs_weekly_stop',{link});stop.textContent=error?'Unable to unsubscribe. Please try again.':'Unsubscribed from Friday emails';stop.disabled=!error};
+}
+
 function msRender(){const q=$('msSearch').value.toLowerCase();$('msMembers').replaceChildren();for(const p of msRows.filter(p=>[p.display_name,p.hobbies,p.county].join(' ').toLowerCase().includes(q))){const a=document.createElement('article');a.className='panel';for(const [tag,value] of [['h3',p.display_name],['p',p.county],['p',p.hobbies],['p',p.bio]]){const el=document.createElement(tag);el.textContent=value;a.append(el);} if(p.facebook_url){try{const u=new URL(p.facebook_url);if(u.protocol==='https:'&&['facebook.com','www.facebook.com','m.facebook.com','web.facebook.com'].includes(u.hostname)){const link=document.createElement('a');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Find me on Facebook';link.style.cssText='display:inline-block;background:#1877f2;color:white;padding:10px 14px;border-radius:8px;text-decoration:none';a.append(link);}}catch{}} $('msMembers').append(a);}}
-async function msLoad(){if(!supabase)return;msStatus.textContent='Loading…';const {data:{user}}=await supabase.auth.getUser();msForm.hidden=!user;msForm.reset();if(user){const {data,error}=await supabase.from('my_space_profiles').select('*').eq('user_id',user.id).maybeSingle();if(error){msStatus.textContent=error.message;return;}if(data){for(const k of ['display_name','bio','county','hobbies','facebook_url'])msForm.elements[k].value=data[k];msForm.elements.is_public.checked=data.is_public;}}const target=new URLSearchParams(location.search).get('space');let query=supabase.from('my_space_profiles').select('user_id,display_name,bio,county,hobbies,facebook_url').eq('is_public',true).limit(100);if(target&&/^[0-9a-f-]{36}$/i.test(target))query=query.eq('user_id',target);const {data,error}=await query;msRows=data||[];msRender();msStatus.textContent=error?error.message:user?'Make this space your own.':'Sign in using your existing account to create your free space.';}
-msButton.onclick=()=>{ms.hidden=false;ms.scrollIntoView({behavior:'smooth'});msLoad();};$('msSearch').oninput=msRender;
+async function msLoad(){if(!supabase)return;msStatus.textContent='Loading…';const {data:{user}}=await supabase.auth.getUser();msForm.hidden=!user;msForm.reset();$('weekCopy').textContent='';$('weekNote').textContent='';if(user){weekSetting();const {data,error}=await supabase.from('my_space_profiles').select('*').eq('user_id',user.id).maybeSingle();if(error){msStatus.textContent=error.message;return;}if(data){for(const k of ['display_name','bio','county','hobbies','facebook_url'])msForm.elements[k].value=data[k];msForm.elements.is_public.checked=data.is_public;}}const target=new URLSearchParams(location.search).get('space');let query=supabase.from('my_space_profiles').select('user_id,display_name,bio,county,hobbies,facebook_url').eq('is_public',true).limit(100);if(target&&/^[0-9a-f-]{36}$/i.test(target))query=query.eq('user_id',target);const {data,error}=await query;msRows=data||[];msRender();msStatus.textContent=error?error.message:user?'Make this space your own.':'Sign in using your existing account to create your free space.';}
+msButton.onclick=()=>{ms.hidden=false;ms.scrollIntoView({behavior:'smooth'});msLoad();};if(new URLSearchParams(location.search).has('weekly')){msButton.click();$('weekPrefs').open=true;}$('msSearch').oninput=msRender;
 msForm.onsubmit=async e=>{e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user)return;const row={user_id:user.id,is_public:msForm.elements.is_public.checked};for(const k of ['display_name','bio','county','hobbies','facebook_url'])row[k]=msForm.elements[k].value.trim();const {error}=await supabase.from('my_space_profiles').upsert(row);if(error){msStatus.textContent=error.message;return;}await msLoad();msStatus.textContent='Your space has been saved.';};
 $('msShare').onclick=async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from('my_space_profiles').select('is_public').eq('user_id',user.id).maybeSingle();if(!data?.is_public){msStatus.textContent='Save a public profile before sharing.';return;}const url=new URL(location.pathname,location.origin);url.searchParams.set('space',user.id);try{await navigator.clipboard.writeText(url.href);msStatus.textContent='Link copied.';}catch{msStatus.textContent=url.href;}};
 if(supabase)supabase.auth.onAuthStateChange(()=>{if(!ms.hidden)setTimeout(msLoad,0);});if(new URLSearchParams(location.search).has('space')){ms.hidden=false;msLoad();}
