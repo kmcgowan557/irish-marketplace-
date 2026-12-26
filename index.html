@@ -3212,7 +3212,7 @@ async function weekSetting(choice){
  if(currentUser?.id!==uid)return;
  if(error){$('weekNote').textContent='Could not check your preference. Reopen My Space to retry.';return;}
  $('weekYes').checked=data===true;$('weekYes').disabled=false;$('weekSave').disabled=false;
- $('weekNote').textContent=data?'Subscribed. Delivery is pending launch.':'You are not subscribed.';
+ $('weekNote').textContent=data?'Subscribed. Your Friday email is scheduled for 9 am Irish time.':'You are not subscribed.';
 }
 $('weekSave').onclick=()=>weekSetting($('weekYes').checked);
 $('weekPreview').onclick=async()=>{
