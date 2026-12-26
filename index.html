@@ -238,11 +238,11 @@ header>#registerToggle:not(.hidden){order:1;max-width:100%;flex-basis:100%;min-h
 header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
 }
 </style><style>
-header>#headerShopSignup.hidden{display:none!important}
-header>#headerShopSignup:not(.hidden){flex:1 0 100%;width:100%;min-height:54px;padding:12px 16px;background:#f58220;color:#18231f;border:2px solid #ffbd77;border-radius:12px;font-size:clamp(20px,2vw,24px);font-weight:900;line-height:1.25;white-space:normal}
-#headerShopSignup span{display:inline-block;font-size:16px;margin-left:10px;font-weight:700}
-#headerShopSignup:focus-visible{outline:3px solid white;outline-offset:3px}
-@media(max-width:720px){header>#headerShopSignup{order:1}#headerShopSignup span{display:block;margin:3px 0 0;font-size:14px}}
+header>:is(#headerShopSignup,#headerClubSignup).hidden{display:none!important}
+header>:is(#headerShopSignup,#headerClubSignup):not(.hidden){flex:1 0 100%;width:100%;min-height:54px;padding:12px 16px;background:#f58220;color:#18231f;border:2px solid #ffbd77;border-radius:12px;font-size:clamp(20px,2vw,24px);font-weight:900;line-height:1.25;white-space:normal}
+:is(#headerShopSignup,#headerClubSignup) span{display:inline-block;font-size:16px;margin-left:10px;font-weight:700}
+:is(#headerShopSignup,#headerClubSignup):focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:720px){header>:is(#headerShopSignup,#headerClubSignup){order:1}:is(#headerShopSignup,#headerClubSignup) span{display:block;margin:3px 0 0;font-size:14px}}
 </style></head>
 <body>
 <dialog id="prizeDialog" aria-label="MyHobbySpace giveaway"><button type="button" id="prizeClose">Close</button><div id="prizePanel"></div></dialog>
@@ -259,6 +259,7 @@ header>#headerShopSignup:not(.hidden){flex:1 0 100%;width:100%;min-height:54px;p
     <button id="logout" class="secondary hidden" type="button">Sign out</button>
   </div>
 <button id="headerShopSignup" class="hidden" type="button">Register My Shop <span>FREE for the first 12 months</span></button>
+<button id="headerClubSignup" class="hidden" type="button">Register My Club <span>FREE forever</span></button>
 <nav class="mhs-nav" aria-label="Hobby navigation"><button id="headerPlaceAdvert" type="button" style="grid-column:1/-1;background:#f58220;color:#18231f;border:1px solid #f58220">+ Place an advert</button><button id="headerBrowseAdverts" type="button" style="background:#f58220;color:#18231f;grid-column:1/-1;border:1px solid #f58220">Browse adverts</button><button id="shopBrowse" type="button" style="background:#f58220;color:#18231f;border:1px solid #f58220">Find My Hobby Shop</button>
 <button id="clubsBrowse" type="button" style="background:#f58220;color:#18231f;border:1px solid #f58220">Find My Hobby Club</button><button id="eventsBrowse" type="button" class="secondary" style="grid-column:1/-1;border:1px solid #f58220;background:#123d2c;color:white">Events</button><a href="hobby-map.html" style="grid-column:1/-1;display:block;text-align:center;padding:14px;border-radius:8px;background:#f58220;color:#18231f;font-weight:700;text-decoration:none">📍 Hobby map</a></nav></header>
 <section class="mhs-welcome" aria-labelledby="mhsWelcomeTitle"><div class="mhs-hero"><div class="mhs-hero-copy"><h2 id="mhsWelcomeTitle">Everyone has a hobby.<br>What’s yours?</h2><p>Discover something new. Meet your people. Find your passion.</p><div class="mhs-hero-actions"><button type="button" onclick="document.querySelector('.hobby-tiles').scrollIntoView({behavior:'smooth',block:'center'})">Explore hobbies</button><button type="button" class="secondary" onclick="document.getElementById('headerBrowseAdverts').click()">Browse adverts</button></div></div></div><div class="mhs-join"><section id="prizeBox" hidden aria-label="Member giveaway"></section><div id="joinOffer" style="text-align:center;background:#eff6ed;padding:16px;border-radius:16px;margin-bottom:12px;color:#123d2c"><h2 style="font-size:clamp(20px,3vw,26px)">What’s happening near you?</h2><p style="margin:6px auto 12px">Find local activities, festivals and clubs across all 32 counties.</p><button id="joinLocal" type="button" style="background:#f58220;color:#18231f;width:100%;font-weight:800">Register for free</button><small style="display:block;margin-top:8px">Free membership · No card required</small></div><a href="hobby-buzz.html" style="display:block;background:#fffaf0;color:#123d2c;border:2px solid #f58220;border-radius:12px;padding:16px;margin-bottom:12px;text-decoration:none;text-align:center"><strong style="display:block;font: bold 28px Georgia,serif">The Hobby Buzz</strong><span>Daily hobby stories &amp; debates · Read the latest edition →</span></a><details id="readingCorner" style="margin:0 0 12px;border:1px solid #f58220;border-radius:12px;background:#123d2c;color:white;padding:14px"><summary style="cursor:pointer;text-align:center;color:#ffad59;font-size:20px;font-weight:800">📚 The Reading Corner</summary><p style="text-align:center;color:white">Discover books, local bookshops and reading groups.</p><div style="display:grid;gap:8px"><button type="button" id="readingShops" style="background:#f58220;color:#18231f">Find My Bookshop</button><button type="button" id="readingClubs" style="background:#f58220;color:#18231f">Find My Book Club</button><button type="button" id="readingAdverts" style="background:#f58220;color:#18231f">Buy, Sell &amp; Swap Books</button><button type="button" id="readingPlace" style="background:#f58220;color:#18231f">Place a book advert</button></div></details><a href="hobby-services.html" style="display:block;width:100%;box-sizing:border-box;text-align:center;padding:16px;margin:0 0 12px;border-radius:12px;background:#123d2c;color:#fff;font-size:20px;font-weight:700;text-decoration:none;border:1px solid #123d2c">Activities &amp; Services</a><a href="festivals.html" style="display:block;text-align:center;padding:16px;margin-bottom:12px;border-radius:12px;background:#ff922e;color:#123d2c;font-size:20px;font-weight:800;text-decoration:none">Discover Festivals Across Ireland<span id="festivalPick" style="display:block;font-size:15px"></span></a><button id="weekendDiscovery" type="button" class="mhs-weekend-discovery" onclick="document.getElementById('weekendBrowse').click()"><span aria-hidden="true">✦</span><span><strong>Make the most of your weekend</strong><small>Discover events, outings and activities across Ireland</small></span><span aria-hidden="true">→</span></button><details class="mhs-join-details"><summary id="shopWelcomeHeading">Join our hobby community <span>Register →</span></summary><div class="mhs-join-grid"><button type="button" onclick="document.getElementById('registerToggle').click()"><strong>Register your free account</strong><small>Buy, sell and discover</small></button><button id="homeShopRegister" type="button"><strong>Register your shop</strong><small>Free for the first 12 months</small></button><button type="button" onclick="document.getElementById('clubsBrowse').click();document.getElementById('clubRegister').click()"><strong>Register your club — FREE</strong><small>Share your club and events</small></button><a href="hobby-services.html#registerService"><strong>Register your service</strong><small>Connect with hobby enthusiasts</small></a></div><button id="weekendBrowse" type="button" hidden class="secondary" style="display:block;width:100%;margin:12px 0;min-height:48px;border:2px solid #f58220;background:#123d2c;color:white;font-weight:700">Events This Weekend</button><p class="mhs-promo">Launch offer: first 100 adverts free, subject to availability.</p></details></div></section>
@@ -527,7 +528,7 @@ header>#headerShopSignup:not(.hidden){flex:1 0 100%;width:100%;min-height:54px;p
   const counties = ['Antrim','Armagh','Carlow','Cavan','Clare','Cork','Derry','Donegal','Down','Dublin','Fermanagh','Galway','Kerry','Kildare','Kilkenny','Laois','Leitrim','Limerick','Longford','Louth','Mayo','Meath','Monaghan','Offaly','Roscommon','Sligo','Tipperary','Tyrone','Waterford','Westmeath','Wexford','Wicklow'];
   const $ = id => document.getElementById(id);
   let supabase = null;
-  let currentUser = null;
+  let currentUser = null, resumeHeaderClub = false;
   let resumeShopManagement = false;
   let allListings = [];
   let authSubscription = null;
@@ -617,6 +618,11 @@ header>#headerShopSignup:not(.hidden){flex:1 0 100%;width:100%;min-height:54px;p
     $('joinOffer').classList.toggle('hidden',!!currentUser);
     $('registerToggle').classList.toggle('hidden', !!currentUser);
     $('headerShopSignup').classList.toggle('hidden', !!currentUser);
+    $('headerClubSignup').classList.toggle('hidden', !!currentUser);
+    if(currentUser && resumeHeaderClub){
+      resumeHeaderClub=false;
+      setTimeout(()=>{if(currentUser) $('clubRegister').click();},0);
+    }
     $('logout').classList.toggle('hidden', !currentUser);
     $('createPanel').classList.toggle('hidden', !currentUser);
     $('showCreate').classList.toggle('hidden', !currentUser);
@@ -2342,6 +2348,15 @@ $('sendAgain').onclick=async()=>{
   };
   document.getElementById('shopRegisterNew').onclick=async()=>{const b=document.getElementById('shopRegisterNew');b.disabled=true;try{const {data:{user},error}=await supabase.auth.getUser();if(error||!user){resumeShopRegistration=true;$('accountHeading').textContent='Step 1: Create an account or sign in to Register My Shop';$('authPanel').classList.remove('hidden');$('authPanel').scrollIntoView({behavior:'smooth'});return;}const {data:existing,error:lookupError}=await supabase.from('business_shops').select('id').eq('owner_id',user.id).maybeSingle();if(lookupError)throw lookupError;if(existing){alert('You already have a registered hobby shop. Use Manage My Hobby Shop to manage your business.');return;}document.getElementById('shopRegister').click();}catch(e){alert(e.message||'Unable to open registration.');}finally{b.disabled=false;}};
   $('homeShopManage').onclick=()=>{shopSection.hidden=false;$('shopRegister').click();};
+  $('headerClubSignup').onclick=()=>{
+    if(currentUser)return;
+    resumeShopRegistration=false;
+    resumeHeaderClub=true;
+    openAccount('register');
+    $('accountHeading').textContent='Register My Club — Create a free account or sign in';
+  };
+  $('headerShopSignup').addEventListener('click',()=>{resumeHeaderClub=false;});
+  $('registerToggle').addEventListener('click',()=>{resumeHeaderClub=false;});
   $('headerShopSignup').onclick=()=>{if(!currentUser)$('shopRegisterNew').click();};
   $('homeShopRegister').onclick=()=>{shopSection.hidden=false;shopSection.scrollIntoView({behavior:'smooth',block:'start'});$('shopRegisterNew').click();};
   let resumeShopRegistration=false;
