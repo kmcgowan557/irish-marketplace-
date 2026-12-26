@@ -291,7 +291,7 @@ header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
     <h2 id="accountHeading">Your account</h2>
     <label for="email">Email address</label>
     <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-    <label for="password">Password</label>
+    <label for="password">Password <span id="signupLengthHint" hidden>(at least 15 characters)</span></label>
     <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
     <div id="registrationConsent" style="margin:12px 0"><label style="display:flex;align-items:flex-start;gap:10px;font-weight:400"><input id="acceptLegalTerms" autocomplete="off" aria-required="true" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms and Conditions</a> and acknowledge the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a> (required to sign in or create an account).</span></label><label style="display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-weight:400"><input id="acceptMarketing" type="checkbox" style="width:20px;min-height:20px;margin:0;flex:none"><span>I would like to receive promotional emails from MyHobbySpace (optional when creating an account).</span></label></div><div class="row">
       <button id="register" type="button">Create account</button>
@@ -304,8 +304,8 @@ header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
   <dialog id="passwordRecoveryDialog" aria-labelledby="recoveryHeading">
     <form id="passwordRecoveryForm">
       <h2 id="recoveryHeading">Choose a new password</h2>
-      <label for="recoveryPassword">New password</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8" required>
-      <label for="recoveryConfirm">Confirm new password</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="recoveryPassword">New password (at least 15 characters)</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="15" required>
+      <label for="recoveryConfirm">Confirm new password</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="15" required>
       <p id="recoveryStatus" role="status" aria-live="polite"></p>
       <button id="saveRecoveryPassword" type="submit">Save new password</button>
     </form>
@@ -1117,7 +1117,8 @@ $('sendAgain').onclick=async()=>{
     if(mode==='register'){joinCount('open');$('joinReply').textContent='Free membership · No card required. We’ll email you a link to confirm your account.'}
     $('authPanel').classList.remove('hidden');
     $('accountHeading').textContent = mode === 'register' ? 'Create your account' : 'Sign in to your account';
-    $('password').placeholder = mode === 'register' ? 'At least 8 characters' : 'Enter your password';
+    $('signupLengthHint').hidden = mode !== 'register';
+    $('password').placeholder = mode === 'register' ? 'At least 15 characters' : 'Enter your password';
     $('password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
     $('authPanel').scrollIntoView({behavior:'smooth',block:'start'});
     $('email').focus({preventScroll:true});
@@ -1278,7 +1279,7 @@ $('sendAgain').onclick=async()=>{
     const email = $('email').value.trim();
     const password = $('password').value;
     if (!email || !password) return joinReply('Enter your email address and password.', 'error');
-    if (password.length < 8) return joinReply('Your password must be at least 8 characters.', 'error');
+    if (password.length < 15) return joinReply('Your password must be at least 15 characters.', 'error');
     if (!$('acceptLegalTerms').checked) return joinReply('Please accept the Terms and Conditions before creating an account.', 'error');
     $('register').disabled = true;
     try {
@@ -1311,7 +1312,7 @@ $('sendAgain').onclick=async()=>{
     e.preventDefault();
     if(!recoveryActive)return;
     const password=$('recoveryPassword').value, status=$('recoveryStatus'), button=$('saveRecoveryPassword');
-    if(password.length<8 || password!==$('recoveryConfirm').value){status.textContent='Use at least 8 characters and ensure both passwords match.';return;}
+    if(password.length<15 || password!==$('recoveryConfirm').value){status.textContent='Use at least 15 characters and ensure both passwords match.';return;}
     button.disabled=true;
     try{
       const {error}=await supabase.auth.updateUser({password});
