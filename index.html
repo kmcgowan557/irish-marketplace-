@@ -462,10 +462,10 @@ header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
   </section>
 
   <section class="panel" aria-labelledby="buyerFeeHeading">
-    <h2 id="buyerFeeHeading">Buyer protection fee</h2>
-    <p class="muted">Buyers pay a 5% protection fee on the item price only. The fee is at least €0.50 and no more than €5.00. Postage is excluded. Sellers receive 100% of their asking price.</p>
+    <h2 id="buyerFeeHeading">Estimated buying costs</h2>
+    <p class="muted">Online purchases and buyer protection are not available yet. Contact the seller directly about an item. This example shows a proposed fee of 5% of the item price, between €0.50 and €5, excluding postage.</p>
     <div class="fee-calculator" aria-label="Buyer protection fee calculator">
-      <h2>Try the checkout calculation</h2>
+      <h2>Estimate the total</h2>
       <div class="row">
         <div>
           <label for="feeItemPrice">Item price (€)</label>
@@ -478,11 +478,11 @@ header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
       </div>
       <div class="fee-breakdown" aria-live="polite">
         <span>Item price</span><span id="feeItemDisplay">€100.00</span>
-        <span>Buyer protection fee</span><strong id="feeAmountDisplay">€5.00</strong>
+        <span>Proposed fee</span><strong id="feeAmountDisplay">€5.00</strong>
         <span>Postage</span><span id="feePostageDisplay">€8.00</span>
         <span class="fee-total">Buyer total</span><strong class="fee-total" id="feeTotalDisplay">€113.00</strong>
       </div>
-      <p class="small">Illustrative calculator only — payments and checkout are not connected yet. The final fee must be recalculated securely on the server when payment integration is added.</p>
+      <p class="small">This estimate does not take a payment. Advert listing fees are separate.</p>
     </div>
   </section>
 
@@ -497,14 +497,14 @@ header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
     </div>
   </section>
   <dialog id="purchaseDialog" style="width:min(92%,440px);border:1px solid #dce8df;border-radius:14px;padding:20px;color:#18231f">
-    <h2>Buy Now</h2>
+    <h2>Estimated total</h2>
     <p id="purchaseTitle"></p>
     <label for="purchaseDelivery">Delivery option</label>
     <select id="purchaseDelivery"><option value="collection">Collection</option><option value="postage">Postage</option></select>
-    <div class="fee-breakdown"><span>Item price</span><strong id="purchasePrice"></strong><span>Buyer protection fee</span><strong id="purchaseFee"></strong></div>
+    <div class="fee-breakdown"><span>Item price</span><strong id="purchasePrice"></strong><span>Proposed fee</span><strong id="purchaseFee"></strong></div>
     <p class="fee-total">Total: <strong id="purchaseTotal"></strong></p>
     <p class="small" id="purchaseNote"></p>
-    <div class="row"><button type="button" disabled>Pay securely — coming soon</button><button type="button" class="secondary" id="purchaseClose">Close</button></div>
+    <div class="row"><button type="button" class="secondary" id="purchaseClose">Close</button></div>
   </dialog>
 </main>
 
@@ -720,7 +720,7 @@ header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
           <strong>${escapeHtml(item.title || 'Untitled advert')}</strong>
           <p class="muted">${escapeHtml(item.county || 'County not specified')} · ${escapeHtml(item.category || 'Other')}</p>
           <p>${escapeHtml(item.description || '')}</p>
-          ${Number.isFinite(price) && price > 0 && item.user_id && item.user_id !== currentUser?.id ? `<button type="button" class="buy-now" data-buy="${escapeHtml(String(item.id))}">Buy Now</button><button type="button" class="secondary" style="border:1px solid #f58220;margin-top:6px" data-offer="${escapeHtml(String(item.id))}">Make an Offer</button>` : ''}
+          ${Number.isFinite(price) && price > 0 && item.user_id && item.user_id !== currentUser?.id ? `<button type="button" class="buy-now" data-buy="${escapeHtml(String(item.id))}">Estimate total</button><button type="button" class="secondary" style="border:1px solid #f58220;margin-top:6px" data-offer="${escapeHtml(String(item.id))}">Make an Offer</button>` : ''}
           <div class="listing-actions">
             ${item.user_id===currentUser?.id?'<button type="button" class="secondary" data-manage-contact="'+escapeHtml(String(item.id))+'">Manage contact options</button>':''}
             <button type="button" class="favourite ${saved ? 'saved' : ''}" data-favourite="${escapeHtml(String(item.id ?? ''))}" aria-pressed="${saved}">
@@ -893,7 +893,7 @@ header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
   $('purchaseDelivery').addEventListener('change', () => {
     const postage = $('purchaseDelivery').value === 'postage';
     $('purchaseTotal').parentElement.classList.toggle('hidden', postage);
-    $('purchaseNote').textContent = postage ? 'Postage cost must be confirmed by the seller. Checkout is not yet available.' : 'Purchase checkout is not connected yet. No payment will be taken.';
+    $('purchaseNote').textContent = postage ? 'Ask the seller about postage. This estimate excludes delivery.' : 'This is an estimate only. Close this window to contact the seller or make an offer.';
   });
   $('purchaseClose').addEventListener('click', () => $('purchaseDialog').close());
 
