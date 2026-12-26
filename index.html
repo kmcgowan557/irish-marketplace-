@@ -246,6 +246,8 @@ header>:is(#headerShopSignup,#headerClubSignup):not(.hidden){flex:1 0 100%;width
 </style><style>
 #communityPulse{margin:20px 0;background:#f4f8f2;color:#123d2c;border:1px solid #d5e4d7;border-radius:16px;overflow:hidden}
 #pulseTotals{display:grid;grid-template-columns:repeat(3,1fr);background:#123d2c;color:white;text-align:center;padding:16px 0;font-size:14px}
+#pulseTotals{grid-template-columns:2fr 1fr 1fr;align-items:center}
+#pulseTotals div{padding:0 4px}
 #pulseTotals div+div{border-left:1px solid #ffffff44}
 #pulseTotals strong{display:block;color:#ffab55;font-size:26px}
 #communityPulse details{padding:14px 18px}
@@ -1120,7 +1122,9 @@ async function refreshPulse(){
  const {data:d,error}=await supabase.rpc('mhs_community');if(error||!d)return;
  const totals=$('pulseTotals'),ranks=$('pulseRanks');
  totals.replaceChildren();
- for(const [key,label] of [['members','Confirmed members'],['clubs','Clubs'],['shops','Public shops']]){
+ const invite=shopNode('div','Join our growing community across ',totals);
+ shopNode('strong','32 counties',invite);
+ for(const [key,label] of [['clubs','Clubs'],['shops','Public shops']]){
  const box=shopNode('div','',totals);shopNode('strong',String(d[key]),box);box.append(label)}
  if(!ranks.contains(document.activeElement)){
  ranks.replaceChildren();
