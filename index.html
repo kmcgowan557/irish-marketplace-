@@ -873,13 +873,8 @@ header:has(>#registerToggle:not(.hidden))>.mhs-nav{order:2}
   }
 
   function openPurchase(id) {
-    if (!currentUser) {
-      $('authPanel').classList.remove('hidden');
-      $('authPanel').scrollIntoView({behavior:'smooth'});
-      return setStatus('Please sign in to buy an item.', 'error');
-    }
     const item = allListings.find(row => String(row.id) === id);
-    if (!item || item.user_id === currentUser.id || !(Number(item.price) > 0)) return;
+    if (!item || (currentUser && item.user_id === currentUser.id) || !(Number(item.price) > 0)) return;
     const price = Number(item.price);
     const fee = calculateBuyerProtectionFee(price);
     $('purchaseTitle').textContent = item.title || 'Advert';
