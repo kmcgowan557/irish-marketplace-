@@ -1068,8 +1068,9 @@ header>:is(#headerShopSignup,#headerClubSignup):not(.hidden){flex:1 0 100%;width
   async function initialise() {
     try {
       const { data, error } = await supabase.auth.getSession();
-      if (error) throw error;
-      currentUser = data.session?.user || null;
+      if (error && !isStaleAuth(error)) throw error;
+      if (error) await supabase.auth.signOut({scope:'local'});
+      currentUser = error ? null : (data.session?.user || null);
       updateAccountUI();
       loadWanted();
 
@@ -1160,6 +1161,16 @@ function joinCount(step){
  supabase.rpc('mhs_join_event',{step}).then(res=>{if(res.error)retry()},retry);
  }catch{}
 }
+function isStaleAuth(error){
+ return ['session_not_found','refresh_token_not_found','refresh_token_already_used'].includes(error?.code);
+}
+let joinCooldownUntil=0, joinBusy=false;
+function startJoinCooldown(seconds=60){
+ joinCooldownUntil=Math.max(joinCooldownUntil,Date.now()+seconds*1000);
+ const b=$('sendAgain');
+ const tick=()=>{const left=Math.max(0,Math.ceil((joinCooldownUntil-Date.now())/1000));b.disabled=left>0;b.textContent=left?'Resend email in '+left+'s':'Resend confirmation email';if(left)setTimeout(tick,1000);};
+ tick();
+}
 function joinReply(message,bad=false){
  $('joinReply').textContent=message;
  $('joinReply').style.color=bad?'#972d20':'#123d2c';
@@ -1177,6 +1188,7 @@ function confirmOptions(){
 $('joinLocal').onclick=()=>$('registerToggle').click();
 $('sendAgain').onclick=async()=>{
  const input=$('email'),btn=$('sendAgain');
+ if(btn.disabled||joinBusy||Date.now()<joinCooldownUntil)return;
  if(!input.value.trim()||!input.checkValidity()){input.focus();return joinReply('Enter the email address you registered with.',true)}
  btn.disabled=true;
  try{
@@ -1184,7 +1196,7 @@ $('sendAgain').onclick=async()=>{
  if(error)throw error;
  joinReply('If your account needs confirmation, check your inbox and spam folder for the latest link.');
  }catch{joinReply('Could not request another email. Wait a minute and try again.',true)}
- finally{setTimeout(()=>btn.disabled=false,60000)}
+ finally{startJoinCooldown();}
 };
   const festivalEntry=new URLSearchParams(location.search).get('festivals');
   const activityEntry=festivalEntry||new URLSearchParams(location.search).get('activities');
@@ -1355,6 +1367,8 @@ $('sendAgain').onclick=async()=>{
   });
 
   $('register').addEventListener('click', async () => {
+    if(joinBusy||$('register').disabled)return;
+    if(Date.now()<joinCooldownUntil)return joinReply('Please check your inbox or wait for the email countdown before trying again.',true);
     joinCount('attempt');
     const email = $('email').value.trim();
     const password = $('password').value;
@@ -1363,6 +1377,7 @@ $('sendAgain').onclick=async()=>{
     if (!$('email').checkValidity()) return issue('format','Please check the spelling and format of your email address.');
     if (password.length < 8) return issue('short','Your password must be at least 8 characters.');
     if (!$('acceptLegalTerms').checked) return issue('terms','Please accept the Terms and Conditions before creating an account.');
+    joinBusy=true;
     $('register').disabled = true;
     try {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { ...confirmOptions(), data: { terms_version: '2026-12-16', terms_accepted_at: new Date().toISOString(), marketing_opt_in: $('acceptMarketing').checked } } });
@@ -1370,13 +1385,17 @@ $('sendAgain').onclick=async()=>{
       joinCount('submitted');if (data.session) {
         setStatus('Your account has been created and you are signed in.', 'success');
       } else {
+        startJoinCooldown();
         joinReply('Check your email to finish joining. Open the confirmation link, then sign in. Check spam or request another email below.');
       }
     } catch (error) {
       const msg=String(error.code||error.message||'');
       pulseHit('issue',error.status===429||/rate.limit/i.test(msg)?'limit':/password/i.test(msg)?'weak':/already|exists/i.test(msg)?'existing':/invalid.*email|email.*invalid/i.test(msg)?'format':/email/i.test(msg)?'email':/network|fetch/i.test(msg)?'network':'other');
-      joinCount('error');joinReply('Registration failed: ' + (error.message || 'Please try again.'), 'error');
+      joinCount('error');
+      if(error.status===429||/rate.limit/i.test(msg)){startJoinCooldown();joinReply('Please wait before requesting another email. Check your inbox and spam folder first.',true);}
+      else joinReply('Registration failed: ' + (error.message || 'Please try again.'),true);
     } finally {
+      joinBusy=false;
       $('register').disabled = false;
     }
   });
@@ -1428,7 +1447,10 @@ $('sendAgain').onclick=async()=>{
       setStatus('You are signed in.', 'success');
       if(resumeShopManagement){resumeShopManagement=false;shopSection.hidden=false;await $('shopRegister').onclick();}
     } catch (error) {
-      setStatus('Sign-in failed: ' + (error.message || 'Please check your details.'), 'error');
+      if(isStaleAuth(error)){await supabase.auth.signOut({scope:'local'});setStatus('Your previous session expired. Please sign in again.','error');}
+      else if(error.code==='invalid_credentials')setStatus('Email or password is incorrect. Check your details or use Forgot password.','error');
+      else if(error.code==='email_not_confirmed')setStatus('Please confirm your email first. Check your inbox and spam folder or resend the confirmation email.','error');
+      else setStatus('Sign-in failed: ' + (error.message || 'Please check your details.'), 'error');
     } finally {
       $('signIn').disabled = false;
     }
