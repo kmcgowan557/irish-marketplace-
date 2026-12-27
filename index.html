@@ -1074,6 +1074,9 @@ header>:is(#headerShopSignup,#headerClubSignup):not(.hidden){flex:1 0 100%;width
       currentUser = error ? null : (data.session?.user || null);
       updateAccountUI();
       loadWanted();
+      if (!currentUser && new URLSearchParams(location.search).get('register') === '1' && !location.hash) {
+        openAccount('register');
+      }
 
       const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
         const previousUserId = currentUser?.id;
