@@ -2699,7 +2699,7 @@ $('sendAgain').onclick=async()=>{
   bulkWelcome.type='button';
   function refreshBulkWelcome(){bulkWelcome.disabled=!selectedMembers.size;bulkWelcome.textContent='✉ Send Email ('+selectedMembers.size+')';}
   bulkWelcome.onclick=()=>{
-    const emails=[...new Set(adminMembers.filter(m=>selectedMembers.has(m.user_id)&&!m.is_admin&&!m.suspended&&validMemberEmail(m.email)).map(m=>m.email))];
+    const emails=[...new Set(adminMembers.filter(m=>selectedMembers.has(m.user_id)&&!m.is_admin&&!m.suspended&&!!m.confirmed_at&&validMemberEmail(m.email)).map(m=>m.email))];
     if(!emails.length)return;
     const body="Hi there,\r\n\r\nWelcome to MyHobbySpace.ie! Here are three things to try when you sign in.\r\n\r\n• Open Find My Hobby Club or Find My Hobby Shop and choose your county.\r\n• Choose My Space to add your county and hobbies. You decide whether to publish your profile.\r\n• Select Place an advert to sell hobby equipment. Your first free advert starts your 12 months of free advertising. After that, each new advert costs €2.\r\n\r\nYou can also open My Space to choose whether to receive Friday emails with local events and hobby ideas.\r\n\r\nhttps://myhobbyspace.ie/\r\n\r\nHappy hobbying!\r\nKevin\r\nMyHobbySpace.ie";
     const href='mailto:?bcc='+emails.map(e=>encodeURIComponent(e).replace(/%40/g,'@')).join(',')+'&subject='+encodeURIComponent('Welcome to MyHobbySpace!')+'&body='+encodeURIComponent(body);
@@ -2707,15 +2707,16 @@ $('sendAgain').onclick=async()=>{
     location.href=href;
   };
   function renderAdminMembers(){
-    for(const id of selectedMembers)if(!adminMembers.some(m=>m.user_id===id&&!m.is_admin&&!m.suspended&&validMemberEmail(m.email)))selectedMembers.delete(id);
+    for(const id of selectedMembers)if(!adminMembers.some(m=>m.user_id===id&&!m.is_admin&&!m.suspended&&!!m.confirmed_at&&validMemberEmail(m.email)))selectedMembers.delete(id);
     memberResults.replaceChildren(bulkWelcome);
     const clear=shopNode('button','Clear selection',memberResults);clear.type='button';clear.onclick=()=>{selectedMembers.clear();renderAdminMembers();};
     refreshBulkWelcome();
     const mark=shopNode('button','Mark selected as emailed',memberResults);mark.type='button';mark.onclick=async()=>{if(!selectedMembers.size){alert('Select members first.');return;}if(!confirm('Confirm you have sent the welcome email to the selected members?'))return;if(!await markWelcome([...selectedMembers]))return;selectedMembers.clear();renderAdminMembers();};
-    shopNode('p','Email status is saved across devices. Mark members after sending.',memberResults);
+    shopNode('p','Verified members: '+adminMembers.filter(m=>!m.is_admin&&!m.suspended&&m.confirmed_at).length+' · Awaiting confirmation: '+adminMembers.filter(m=>!m.is_admin&&!m.suspended&&!m.confirmed_at).length,memberResults);shopNode('p','Welcome email status is separate from email verification.',memberResults);
     for(const m of adminMembers.filter(m=>(m.email||'').toLowerCase().includes(memberSearch.value.toLowerCase()))){
       const card=shopNode('article','',memberResults);
-      if(!m.is_admin){const sent=welcomeSent[m.user_id];card.style.cssText='background:'+(sent?'#e2f2e5':'#fff0db')+';border-radius:10px;padding:12px;margin:8px 0';shopNode('strong',sent?'✓ Welcome email sent · '+new Date(sent).toLocaleDateString('en-IE'):'Not yet emailed',card);if(sent){const undo=shopNode('button','Reset email status',card);undo.type='button';undo.onclick=async()=>{if(!confirm('Reset this member’s email status?'))return;const {error}=await supabase.from('member_welcome_status').delete().eq('user_id',m.user_id);if(error){alert(error.message);return;}delete welcomeSent[m.user_id];refreshAdminBadges();renderAdminMembers();};}else{if(memberReviewed(m.user_id))shopNode('span','✓ Reviewed on this device ',card);
+      if(m.suspended||!m.confirmed_at)card.style.cssText='background:'+(m.suspended?'#fce5e5':'#fff0db')+';border-radius:10px;padding:12px;margin:8px 0';
+      if(!m.is_admin&&m.confirmed_at&&!m.suspended){const sent=welcomeSent[m.user_id];card.style.cssText='background:'+(sent?'#e2f2e5':'#fff0db')+';border-radius:10px;padding:12px;margin:8px 0';shopNode('strong',sent?'✓ Welcome email sent · '+new Date(sent).toLocaleDateString('en-IE'):'Not yet emailed',card);if(sent){const undo=shopNode('button','Reset email status',card);undo.type='button';undo.onclick=async()=>{if(!confirm('Reset this member’s email status?'))return;const {error}=await supabase.from('member_welcome_status').delete().eq('user_id',m.user_id);if(error){alert(error.message);return;}delete welcomeSent[m.user_id];refreshAdminBadges();renderAdminMembers();};}else{if(memberReviewed(m.user_id))shopNode('span','✓ Reviewed on this device ',card);
         else {
           const review=shopNode('button','Mark as reviewed',card);
           review.type='button';
@@ -2729,7 +2730,7 @@ $('sendAgain').onclick=async()=>{
         }
         const done=shopNode('button','Mark as emailed',card);done.type='button';done.onclick=async()=>{if(confirm('Confirm welcome email already sent?')&&await markWelcome([m.user_id]))renderAdminMembers();};}}
 
-      if(!m.is_admin&&!m.suspended&&validMemberEmail(m.email)){
+      if(!m.is_admin&&!m.suspended&&!!m.confirmed_at&&validMemberEmail(m.email)){
         const label=shopNode('label','',card);label.style.cssText='display:flex;align-items:center;gap:8px';
         const check=shopNode('input','',label);check.type='checkbox';check.style.width='auto';check.checked=selectedMembers.has(m.user_id);shopNode('span','Select for welcome email',label);
         check.onchange=()=>{if(check.checked)selectedMembers.add(m.user_id);else selectedMembers.delete(m.user_id);refreshBulkWelcome();};
@@ -2740,9 +2741,9 @@ $('sendAgain').onclick=async()=>{
         const body="Hi there,\r\n\r\nWelcome to MyHobbySpace.ie! Here are three things to try when you sign in.\r\n\r\n• Open Find My Hobby Club or Find My Hobby Shop and choose your county.\r\n• Choose My Space to add your county and hobbies. You decide whether to publish your profile.\r\n• Select Place an advert to sell hobby equipment. Your first free advert starts your 12 months of free advertising. After that, each new advert costs €2.\r\n\r\nYou can also open My Space to choose whether to receive Friday emails with local events and hobby ideas.\r\n\r\nhttps://myhobbyspace.ie/\r\n\r\nHappy hobbying!\r\nKevin\r\nMyHobbySpace.ie";
         const href='mailto:'+encodeURIComponent(m.email).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
         const link=shopNode('a',m.email,memberHeading);link.href=href;link.style.cssText='color:#145c3c;text-decoration:underline;overflow-wrap:anywhere';
-        if(!m.is_admin){const welcome=shopNode('a','✉ Send welcome email',card);welcome.href=href;welcome.style.cssText='display:inline-block;padding:10px 14px;margin:6px 8px 6px 0;background:#123d2c;color:white;border-radius:8px;text-decoration:none;font-weight:600';}
+        if(!m.is_admin&&m.confirmed_at&&!m.suspended){const welcome=shopNode('a','✉ Send welcome email',card);welcome.href=href;welcome.style.cssText='display:inline-block;padding:10px 14px;margin:6px 8px 6px 0;background:#123d2c;color:white;border-radius:8px;text-decoration:none;font-weight:600';}
       }else memberHeading.textContent=m.email||'Member';
-      shopNode('p',(m.is_admin?'Administrator · Protected':m.suspended?'Suspended':'Active')+' · Joined '+new Date(m.registered_at).toLocaleDateString('en-IE'),card);
+      shopNode('p',(m.is_admin?'Administrator · Protected':m.suspended?'Suspended':m.confirmed_at?'Verified member':'Awaiting email confirmation')+' · Joined '+new Date(m.registered_at).toLocaleDateString('en-IE'),card);
       if(m.is_admin)continue;
       const space=shopNode('button','Manage My Space',card);space.type='button';const spacePanel=shopNode('div','',card);spacePanel.hidden=true;
       space.onclick=async()=>{spacePanel.hidden=!spacePanel.hidden;if(spacePanel.hidden)return;spacePanel.textContent='Loading public profile…';const {data:p,error}=await supabase.from('my_space_profiles').select('display_name,bio,county,hobbies,facebook_url').eq('user_id',m.user_id).eq('is_public',true).maybeSingle();spacePanel.replaceChildren();if(error){shopNode('p','Unable to load profile.',spacePanel);return;}if(!p){shopNode('p','No public My Space profile available.',spacePanel);return;}for(const [k,label] of [['display_name','Name'],['bio','Biography'],['county','County'],['hobbies','Hobbies'],['facebook_url','Facebook']])shopNode('p',label+': '+(p[k]||'—'),spacePanel);const hide=shopNode('button','Hide public profile',spacePanel);hide.type='button';hide.onclick=async()=>{if(!confirm('Hide this public My Space profile?'))return;hide.disabled=true;const {error}=await supabase.from('my_space_profiles').update({is_public:false}).eq('user_id',m.user_id).eq('is_public',true);if(error){shopNode('p',error.message,spacePanel);hide.disabled=false;return;}spacePanel.textContent='Hide request saved. Private profiles cannot be viewed here.';};};
@@ -2755,11 +2756,11 @@ $('sendAgain').onclick=async()=>{
   }
   async function loadAdminMembers(){
     memberResults.textContent='Loading members…';
-    const {data,error}=await supabase.rpc('admin_members');
+    const {data,error}=await supabase.rpc('admin_members_verified');
     if(error){adminMembers=[];memberResults.textContent='Unable to load members.';return;}
     const status=await supabase.from('member_welcome_status').select('user_id,sent_at');if(status.error){memberResults.textContent='Unable to load email status: '+status.error.message;return;}welcomeSent=Object.fromEntries((status.data||[]).map(x=>[x.user_id,x.sent_at]));adminMembers=data||[];memberSearch.hidden=false;renderAdminMembers();
   }
-  memberButton.onclick=async()=>{if(!memberResults.hidden){memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');memberSearch.hidden=true;selectedMembers.clear();memberResults.replaceChildren();memberButton.textContent='Registered Members';return;}memberResults.hidden=false;memberButton.setAttribute('aria-expanded','true');await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.length+')';};memberSearch.oninput=renderAdminMembers;
+  memberButton.onclick=async()=>{if(!memberResults.hidden){memberResults.hidden=true;memberButton.setAttribute('aria-expanded','false');memberSearch.hidden=true;selectedMembers.clear();memberResults.replaceChildren();memberButton.textContent='Registered Members';return;}memberResults.hidden=false;memberButton.setAttribute('aria-expanded','true');await loadAdminMembers();if(!memberSearch.hidden)memberButton.textContent='Hide Members ('+adminMembers.filter(m=>m.confirmed_at&&!m.is_admin&&!m.suspended).length+' verified)';};memberSearch.oninput=renderAdminMembers;
   // Admin navigation: preserve existing panels and handlers.
   const adminRoot=$('adminPanel');
   const reportsBox=shopNode('section','',adminRoot);const reportHeading=$('adminStatus').previousElementSibling;if(reportHeading?.tagName==='H2')reportsBox.append(reportHeading);reportsBox.append($('adminStatus'),$('adminReports'));
@@ -2965,10 +2966,10 @@ const festivalTile=shopNode('button','Manage festivals',adminGrid);
   function returnAdmin(){adminSelected=null;adminLayout();adminNav.scrollIntoView({block:'start'});refreshAdminBadges();}
   adminBack.onclick=e=>{e.preventDefault();e.stopPropagation();if(history.state?.mhsAdminSection)history.back();else returnAdmin();};
   window.addEventListener('popstate',()=>{if(adminSelected&&!$('adminArea').hidden)returnAdmin();});
-  async function refreshAdminBadges(){const request=++badgeRequest;if($('adminArea').hidden)return;const key='mhsAdminRegistrationBaselineV2';let since;try{since=localStorage.getItem(key);if(!since){since=new Date().toISOString();localStorage.setItem(key,since);}}catch(e){since=adminRegistrationBaseline;} const results=await Promise.all([supabase.rpc('admin_members'),...['business_shops','hobby_clubs','hobby_service_providers'].map(t=>supabase.from(t).select('id',{count:'exact',head:true}).gte('created_at',since)),supabase.from('member_welcome_status').select('user_id')]);
+  async function refreshAdminBadges(){const request=++badgeRequest;if($('adminArea').hidden)return;const key='mhsAdminRegistrationBaselineV2';let since;try{since=localStorage.getItem(key);if(!since){since=new Date().toISOString();localStorage.setItem(key,since);}}catch(e){since=adminRegistrationBaseline;} const results=await Promise.all([supabase.rpc('admin_members_verified'),...['business_shops','hobby_clubs','hobby_service_providers'].map(t=>supabase.from(t).select('id',{count:'exact',head:true}).gte('created_at',since)),supabase.from('member_welcome_status').select('user_id')]);
     const status=results.pop();
     const emailed=new Set((status.data||[]).map(row=>row.user_id));
-    if(request!==badgeRequest||$('adminArea').hidden)return;const names=['Registered members','Hobby shops','Hobby clubs','Service providers'];results.forEach((r,i)=>{const tile=adminTiles.get(names[i]);if(!tile)return;tile.textContent=names[i];if(r.error)return;const n=i===0?(r.data||[]).filter(m=>!m.is_admin&&Date.parse(m.registered_at)>=Date.parse(since)&&!emailed.has(m.user_id)&&!memberReviewed(m.user_id)).length:r.count;if(n>0){const badge=shopNode('span',' '+n,tile);badge.style.cssText='display:inline-block;background:#f58220;color:#123d2c;border-radius:20px;padding:3px 8px;margin-left:5px;font-weight:800';badge.title=i===0?n+' unreviewed members':n+' registrations since counters were reset';}});}
+    if(request!==badgeRequest||$('adminArea').hidden)return;const names=['Registered members','Hobby shops','Hobby clubs','Service providers'];results.forEach((r,i)=>{const tile=adminTiles.get(names[i]);if(!tile)return;tile.textContent=names[i];if(r.error)return;const n=i===0?(r.data||[]).filter(m=>!m.is_admin&&m.confirmed_at&&Date.parse(m.confirmed_at)>=Date.parse(since)&&!emailed.has(m.user_id)&&!memberReviewed(m.user_id)).length:r.count;if(n>0){const badge=shopNode('span',' '+n,tile);badge.style.cssText='display:inline-block;background:#f58220;color:#123d2c;border-radius:20px;padding:3px 8px;margin-left:5px;font-weight:800';badge.title=i===0?n+' unreviewed members':n+' registrations since counters were reset';}});}
   const badgeNote=shopNode('p','Orange numbers show new registrations on this device. Mark members as reviewed or emailed to clear their number.',adminNav);
 
   $('adminOpen').addEventListener('click',()=>{adminSelected=null;adminLayout();refreshAdminBadges();});
