@@ -1184,6 +1184,12 @@ function joinReturn(){
  const county=new URLSearchParams(location.search).get('county');
  return (festivalEntry?'./festivals.html':'./hobby-services.html')+(county&&/^[a-z]{3,18}$/i.test(county)?'?county='+encodeURIComponent(county):'');
 }
+function suggestedEmailCorrection(email){
+ const at=email.lastIndexOf('@');if(at<1)return '';
+ const domain=email.slice(at+1).toLowerCase();
+ const corrections={'gmail.co':'gmail.com','gmail.con':'gmail.com','gmai.com':'gmail.com','gmial.com':'gmail.com','gmal.com':'gmail.com','gmail.c om':'gmail.com','hotmail.con':'hotmail.com','hotmial.com':'hotmail.com','outlook.con':'outlook.com','outlok.com':'outlook.com','yahoo.con':'yahoo.com','yaho.com':'yahoo.com'};
+ return Object.prototype.hasOwnProperty.call(corrections,domain)?email.slice(0,at+1)+corrections[domain]:'';
+}
 function confirmOptions(){
  try{if(!activityEntry&&sessionStorage.getItem('mhsDrawReturn')==='yes')return {emailRedirectTo:location.origin+'/?giveaway=1'}}catch{}
  if(!['register','signin'].includes(activityEntry))return {};
@@ -1194,6 +1200,8 @@ $('sendAgain').onclick=async()=>{
  const input=$('email'),btn=$('sendAgain');
  if(btn.disabled||joinBusy||Date.now()<joinCooldownUntil)return;
  if(!input.value.trim()||!input.checkValidity()){input.focus();return joinReply('Enter the email address you registered with.',true)}
+ const suggested=suggestedEmailCorrection(input.value.trim());
+ if(suggested){input.focus();return joinReply('Did you mean '+suggested+'? If you registered with a typo, correct the address and register again to receive a new confirmation email.',true);}
  btn.disabled=true;
  try{
  const {error}=await supabase.auth.resend({type:'signup',email:input.value.trim(),options:confirmOptions()});
@@ -1379,6 +1387,8 @@ $('sendAgain').onclick=async()=>{
     const issue=(reason,msg)=>{joinCount('error');pulseHit('issue',reason);joinReply(msg,'error')};
     if (!email || !password) return issue('missing','Enter your email address and password.');
     if (!$('email').checkValidity()) return issue('format','Please check the spelling and format of your email address.');
+    const suggested=suggestedEmailCorrection(email);
+    if(suggested){$('email').focus();return issue('format','Possible email spelling mistake. Did you mean '+suggested+'? Please correct your email address and press Register again.');}
     if (password.length < 8) return issue('short','Your password must be at least 8 characters.');
     if (!$('acceptLegalTerms').checked) return issue('terms','Please accept the Terms and Conditions before creating an account.');
     joinBusy=true;
@@ -1390,7 +1400,7 @@ $('sendAgain').onclick=async()=>{
         setStatus('Your account has been created and you are signed in.', 'success');
       } else {
         startJoinCooldown();
-        joinReply('Check your email to finish joining. Open the confirmation link, then sign in. Check spam or request another email below.');
+        joinReply('Check your email to finish joining. Open the confirmation link, then sign in. Check spam or request another email below. If you entered the wrong address, correct it and register again after the countdown.');
       }
     } catch (error) {
       const msg=String(error.code||error.message||'');
