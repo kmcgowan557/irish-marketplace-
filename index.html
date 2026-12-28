@@ -2781,6 +2781,17 @@ $('sendAgain').onclick=async()=>{
       const q=supabase.from('member_suspensions');
       const {error}=await (m.suspended?q.delete().eq('user_id',m.user_id):q.insert({user_id:m.user_id}));
       if(error){alert('Unable to change member status: '+error.message);return;}await loadAdminMembers();};
+      const del=shopNode('button','Delete member',card);del.type='button';del.style.cssText='display:block;background:#b42318;color:white;margin:10px 0';
+      del.onclick=async()=>{
+        if(!m.suspended){alert('Suspend this member before permanently deleting the account.');return;}
+        if(!confirm('Permanently delete '+(m.email||'this member')+'? This cannot be undone.'))return;
+        del.disabled=true;
+        try{
+          const {error}=await supabase.rpc('admin_delete_member',{target:m.user_id});
+          if(error)throw error;
+          await loadAdminMembers();refreshAdminBadges();
+        }catch(e){alert('Deletion blocked: '+(e.message||'Unable to delete member'));del.disabled=false;}
+      };
     }
   }
   async function loadAdminMembers(){
