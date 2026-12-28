@@ -2759,6 +2759,21 @@ $('sendAgain').onclick=async()=>{
       }else memberHeading.textContent=m.email||'Member';
       shopNode('p',(m.is_admin?'Administrator · Protected':m.suspended?'Suspended':m.confirmed_at?'Verified member':'Awaiting email confirmation')+' · Joined '+new Date(m.registered_at).toLocaleDateString('en-IE'),card);
       if(m.is_admin)continue;
+      if(!m.confirmed_at&&!m.suspended&&validMemberEmail(m.email)){
+        const resend=shopNode('button','Resend confirmation email',card);resend.type='button';
+        resend.style.cssText='display:block;margin:8px 0;background:#123d2c;color:white';
+        const reply=shopNode('p','',card);reply.setAttribute('role','status');
+        resend.onclick=async()=>{
+          if(resend.disabled||!confirm('Request a new confirmation email for '+m.email+'?'))return;
+          resend.disabled=true;
+          try{
+            const {error}=await supabase.auth.resend({type:'signup',email:m.email});
+            if(error)throw error;
+            reply.textContent='Confirmation email requested. Delivery is not guaranteed; ask the member to check spam.';
+          }catch{reply.textContent='Unable to request confirmation email. Please try again later.';}
+          finally{setTimeout(()=>{resend.disabled=false;},60000);}
+        };
+      }
       const space=shopNode('button','Manage My Space',card);space.type='button';const spacePanel=shopNode('div','',card);spacePanel.hidden=true;
       space.onclick=async()=>{spacePanel.hidden=!spacePanel.hidden;if(spacePanel.hidden)return;spacePanel.textContent='Loading public profile…';const {data:p,error}=await supabase.from('my_space_profiles').select('display_name,bio,county,hobbies,facebook_url').eq('user_id',m.user_id).eq('is_public',true).maybeSingle();spacePanel.replaceChildren();if(error){shopNode('p','Unable to load profile.',spacePanel);return;}if(!p){shopNode('p','No public My Space profile available.',spacePanel);return;}for(const [k,label] of [['display_name','Name'],['bio','Biography'],['county','County'],['hobbies','Hobbies'],['facebook_url','Facebook']])shopNode('p',label+': '+(p[k]||'—'),spacePanel);const hide=shopNode('button','Hide public profile',spacePanel);hide.type='button';hide.onclick=async()=>{if(!confirm('Hide this public My Space profile?'))return;hide.disabled=true;const {error}=await supabase.from('my_space_profiles').update({is_public:false}).eq('user_id',m.user_id).eq('is_public',true);if(error){shopNode('p',error.message,spacePanel);hide.disabled=false;return;}spacePanel.textContent='Hide request saved. Private profiles cannot be viewed here.';};};
       const b=shopNode('button',m.suspended?'Reinstate member':'Suspend member',card);b.type='button';
