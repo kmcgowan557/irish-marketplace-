@@ -2787,10 +2787,10 @@ $('sendAgain').onclick=async()=>{
           if(resend.disabled||!confirm('Request a new confirmation email for '+m.email+'?'))return;
           resend.disabled=true;
           try{
-            const {error}=await supabase.auth.resend({type:'signup',email:m.email});
+            const {error}=await supabase.auth.resend({type:'signup',email:m.email,options:confirmOptions()});
             if(error)throw error;
             reply.textContent='Confirmation email requested. Delivery is not guaranteed; ask the member to check spam.';
-          }catch{reply.textContent='Unable to request confirmation email. Please try again later.';}
+          }catch(error){const code=String(error?.code||'');const status=Number(error?.status||0);reply.textContent=status===429||code==='over_email_send_rate_limit'||code==='over_request_rate_limit'?'Email sending limit reached. Wait before requesting another confirmation.':'Unable to request confirmation email. '+(code?'Error: '+code+'. ':status?'HTTP '+status+'. ':'')+'Please try again later.';}
           finally{setTimeout(()=>{resend.disabled=false;},60000);}
         };
       }
