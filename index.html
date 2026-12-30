@@ -1934,6 +1934,7 @@ $('sendAgain').onclick=async()=>{
           if(response){
             if(!response.sent)alert('Saved. If needed, retry the notification under Email delivery issues.');
             await reviewClaims();
+            refreshAdminBadges();
           }
         };
       }
@@ -3026,11 +3027,32 @@ const festivalTile=shopNode('button','Manage festivals',adminGrid);
   function returnAdmin(){adminSelected=null;adminLayout();adminNav.scrollIntoView({block:'start'});refreshAdminBadges();}
   adminBack.onclick=e=>{e.preventDefault();e.stopPropagation();if(history.state?.mhsAdminSection)history.back();else returnAdmin();};
   window.addEventListener('popstate',()=>{if(adminSelected&&!$('adminArea').hidden)returnAdmin();});
-  async function refreshAdminBadges(){const request=++badgeRequest;if($('adminArea').hidden)return;const key='mhsAdminRegistrationBaselineV2';let since;try{since=localStorage.getItem(key);if(!since){since=adminRegistrationBaseline;localStorage.setItem(key,since);}}catch(e){since=adminRegistrationBaseline;} const results=await Promise.all([supabase.rpc('admin_members_verified'),...['business_shops','hobby_clubs','hobby_service_providers'].map(t=>supabase.from(t).select('id',{count:'exact',head:true}).gte('created_at',since)),supabase.from('member_welcome_status').select('user_id')]);
-    const status=results.pop();
-    const emailed=new Set((status.data||[]).map(row=>row.user_id));
-    if(request!==badgeRequest||$('adminArea').hidden)return;const names=['Registered members','Hobby shops','Hobby clubs','Service providers'];results.forEach((r,i)=>{const tile=adminTiles.get(names[i]);if(!tile)return;tile.textContent=names[i];if(r.error)return;const n=i===0?(r.data||[]).filter(m=>!m.is_admin&&m.confirmed_at&&Date.parse(m.confirmed_at)>=Date.parse(since)&&!memberReviewed(m.user_id)).length:r.count;if(n>0){const badge=shopNode('span',' '+n,tile);badge.style.cssText='display:inline-block;background:#b91c1c;color:white;border-radius:20px;padding:3px 8px;margin-left:5px;font-weight:800';badge.title=i===0?n+' unreviewed members':n+' registrations since counters were reset';}});}
-  const badgeNote=shopNode('p','Orange numbers show new registrations on this device. Mark members as reviewed to clear their number. Welcome emails do not clear notifications.',adminNav);
+  async function refreshAdminBadges(){
+    const request=++badgeRequest;if($('adminArea').hidden)return;
+    const key='mhsAdminRegistrationBaselineV2';let since;
+    try{since=localStorage.getItem(key);if(!since){since=adminRegistrationBaseline;localStorage.setItem(key,since);}}catch(e){since=adminRegistrationBaseline;}
+    const [members,services,claims]=await Promise.all([
+      supabase.rpc('admin_members_verified'),
+      supabase.from('hobby_service_providers').select('id',{count:'exact',head:true}).gte('created_at',since),
+      supabase.functions.invoke('listing-claims',{body:{action:'queue'}}).catch(()=>({error:true}))
+    ]);
+    if(request!==badgeRequest||$('adminArea').hidden)return;
+    function setBadge(name,n,description){
+      const tile=adminTiles.get(name);if(!tile)return;
+      tile.textContent=name;
+      if(n>0){const badge=shopNode('span',' '+n,tile);badge.style.cssText='display:inline-block;background:#b91c1c;color:white;border-radius:20px;padding:3px 8px;margin-left:5px;font-weight:800';badge.title=n+' '+description;}
+    }
+    if(!members.error)setBadge('Registered members',(members.data||[]).filter(m=>!m.is_admin&&m.confirmed_at&&Date.parse(m.confirmed_at)>=Date.parse(since)&&!memberReviewed(m.user_id)).length,'unreviewed members');
+    if(!services.error)setBadge('Service providers',services.count,'new registrations');
+    if(!claims.error&&Array.isArray(claims.data?.rows)){
+      const pending=claims.data.rows.filter(row=>row.status==='pending');
+      const kind=row=>{try{return JSON.parse(row.target)[0]}catch{return null}};
+      setBadge('Hobby shops',pending.filter(row=>kind(row)==='shop').length,'pending shop claims');
+      setBadge('Hobby clubs',pending.filter(row=>kind(row)==='club').length,'pending club claims');
+      setBadge('Pending claims',pending.length,'pending claims');
+    }
+  }
+  const badgeNote=shopNode('p','Red numbers show outstanding shop and club claims, new service registrations and unreviewed verified members. Approved or rejected claims clear automatically. Welcome emails do not clear member notifications.',adminNav);
 
   $('adminOpen').addEventListener('click',()=>{adminSelected=null;adminLayout();refreshAdminBadges();});
   setInterval(()=>{if(!document.hidden&&!$('adminArea').hidden&&!adminRoot.hidden)refreshAdminBadges();},30000);
