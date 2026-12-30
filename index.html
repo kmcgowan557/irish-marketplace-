@@ -1227,6 +1227,15 @@ $('sendAgain').onclick=async()=>{
     $('authPanel').scrollIntoView({behavior:'smooth',block:'start'});
     $('email').focus({preventScroll:true});
   }
+  function recoverConfirmationLink(){
+    const hash=new URLSearchParams(location.hash.slice(1)), query=new URLSearchParams(location.search);
+    const code=hash.get('error_code')||query.get('error_code');
+    if(!['otp_expired','access_denied'].includes(code))return;
+    if(hash.get('type')==='recovery'||query.get('type')==='recovery')return;
+    openAccount('signin');
+    joinReply('This email link is no longer valid. If you already confirmed your account, sign in. Otherwise enter your registered email address and press Resend confirmation email. Use only the newest email. If this was a password reset link, use Forgot password instead.',true);
+  }
+  recoverConfirmationLink();
   $('loginToggle').addEventListener('click', () => openAccount('signin'));
   $('registerToggle').addEventListener('click', () => openAccount('register'));
 
