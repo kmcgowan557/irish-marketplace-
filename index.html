@@ -2977,6 +2977,15 @@ $('sendAgain').onclick=async()=>{
  const card=node('article','',panel);node('h3',prize(g)+' · '+g.sponsor,card);
  node('p',day(g.opens)+' – '+day(g.closes)+' · Draw '+day(g.closes,1),card);
  node('strong',g.entries+' entries · '+g.recent+' new members',card);
+ const entrantList=node('div','',card);entrantList.hidden=true;
+ const entrantButton=button(card,'View entrants',async()=>{
+ if(!entrantList.hidden){entrantList.hidden=true;entrantList.replaceChildren();entrantButton.textContent='View entrants';return;}
+ entrantList.hidden=false;entrantList.textContent='Loading entrants…';entrantButton.disabled=true;
+ try{const rows=await call('entrants',{id:g.id});if(!entrantList.isConnected||!dialog.open)return;entrantList.replaceChildren();entrantButton.textContent='Hide entrants';
+ if(!rows.length)node('p','No entries yet.',entrantList);
+ for(const e of rows){const item=node('article','',entrantList);item.style.cssText='padding:10px;margin:8px 0;border:1px solid #d5e0d7;border-radius:10px;overflow-wrap:anywhere';if(e.name)node('strong',e.name,item);node('p',e.email||'Account unavailable',item);node('small','Entered: '+new Date(e.entered).toLocaleString('en-IE',{timeZone:'Europe/Dublin'}),item);node('p',(e.verified?'Email verified':'Email not verified')+' · '+(e.account_ok?'Account checks passed; confirm full eligibility':'Account requires review'),item);}
+ }catch{entrantList.textContent='Unable to load entrants. Close and reopen to retry.';entrantButton.textContent='Hide entrants';}finally{entrantButton.disabled=false;}
+ });
  if(!g.closed){clock(card,g);if(g.scheduled)button(card,'Edit before opening',()=>{for(const k of ['prize','euros','sponsor','opens','closes'])form.elements.namedItem(k).value=g[k];form.dataset.edit=g.id;form.querySelector('h3').textContent='Edit scheduled giveaway';form.scrollIntoView()});continue}
  function act(title,type){button(card,title,()=>{if(confirm(title+' for '+prize(g)+' ending '+day(g.closes)+'?'))manager(type,{id:g.id,round:g.round})})}
  if(!g.drawn){if(g.entries)act('Draw one random winner','draw');else node('p','No entries',card);continue}
