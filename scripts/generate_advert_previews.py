@@ -39,7 +39,7 @@ directory=pathlib.Path('directory');directory.mkdir(exist_ok=True)
 directory_keep=set()
 from PIL import Image, ImageOps, ImageDraw, ImageFont
 import io
-def club_preview(identifier, item, image):
+def club_preview(identifier, item, image, kind='club'):
     canvas=Image.new('RGB',(1200,630),'#123d2c')
     draw=ImageDraw.Draw(canvas)
     draw.rectangle((0,610,1200,630),fill='#f58220')
@@ -65,13 +65,13 @@ def club_preview(identifier, item, image):
         name=name[:-2]+'…'
     draw.text((600,390),name,font=font,anchor='mm',fill='white')
     draw.text((600,490),'MyHobbySpace.ie',font=ImageFont.truetype(fontpath,28),anchor='mm',fill='#f58220')
-    path=directory/('club-'+identifier+'-preview.jpg')
+    path=directory/(kind+'-'+identifier+'-preview.jpg')
     canvas.save(path,quality=90,optimize=True)
     directory_keep.add(path)
     return 'https://myhobbyspace.ie/'+path.as_posix()
 
 for kind,table,fields,filter_query in [
-    ('shop','business_shops','id,name,slug,county,category,description','&published=eq.true'),
+    ('shop','business_shops','id,name,slug,county,category,description,logo_url,cover_url','&published=eq.true'),
     ('club','hobby_clubs','id,name,county,category,description,logo_url,photo_urls','')]:
     records=[]
     for offset in range(0,100000,500):
@@ -89,16 +89,18 @@ for kind,table,fields,filter_query in [
         title=e(item['name'])+' | '+e(item.get('category') or 'Hobbies')+' | '+e(item.get('county') or 'Ireland')
         desc=e(' '.join(str(item.get('description') or '').split())[:1000])
         og=''
-        if kind=='club':
+        if kind in ('club','shop'):
             image=next((v for v in [item.get('logo_url'),*(item.get('photo_urls') or [])] if isinstance(v,str) and v.startswith(base+'/storage/v1/object/public/club-photos/')), '')
+            if kind=='shop':
+                image=next((v for v in [item.get('logo_url'),item.get('cover_url')] if isinstance(v,str) and v.startswith(base+'/storage/v1/object/public/')), '')
             og=f'<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="MyHobbySpace.ie">'
-            image=club_preview(identifier,item,image)
+            image=club_preview(identifier,item,image,kind)
             og+=f'<meta property="og:image" content="{e(image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">'
         page=f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canonical}">{og}</head><body style="font:16px system-ui;max-width:760px;margin:40px auto;padding:20px;color:#123d2c"><a href="https://myhobbyspace.ie/">MyHobbySpace.ie</a><h1>{title}</h1><p>{desc}</p><a href="{e(target)}">View full {kind} profile</a></body></html>'
         path.write_text(page,encoding='utf-8')
         directory_keep.add(path)
         ET.SubElement(ET.SubElement(root,'url'),'loc').text=canonical
-for path in directory.glob('club-*-preview.jpg'):
+for path in list(directory.glob('club-*-preview.jpg'))+list(directory.glob('shop-*-preview.jpg')):
     if path not in directory_keep: path.unlink()
 for path in directory.glob('*.html'):
     if re.fullmatch(r'(shop|club)-[a-zA-Z0-9-]+',path.stem) and path not in directory_keep: path.unlink()
