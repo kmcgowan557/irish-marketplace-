@@ -2737,7 +2737,7 @@ $('sendAgain').onclick=async()=>{
         shareRow.replaceChildren();
         if(!s.published||!s.slug)return;
         const url=new URL('/', 'https://myhobbyspace.ie');url.searchParams.set('shop',s.slug);
-        const fb=shopNode('a','Share on Facebook',shareRow);fb.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url.href);fb.target='_blank';fb.rel='noopener noreferrer';fb.style.cssText='display:inline-block;background:#1877f2;color:white;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:bold';
+        const fb=shopNode('a','Share on Facebook',shareRow);fb.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(new URL('/directory/shop-'+encodeURIComponent(s.id)+'.html','https://myhobbyspace.ie').href);fb.target='_blank';fb.rel='noopener noreferrer';fb.style.cssText='display:inline-block;background:#1877f2;color:white;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:bold';
         const copy=shopNode('button','Copy Facebook caption',shareRow);copy.type='button';copy.onclick=async()=>{const caption='Discover '+s.name+' on MyHobbySpace.ie! '+[s.category,s.county].filter(Boolean).join(' · ')+'\\n'+url.href;try{await navigator.clipboard.writeText(caption);copy.textContent='Caption copied';}catch{prompt('Copy this caption',caption);}};
       }
       renderShopShare();
