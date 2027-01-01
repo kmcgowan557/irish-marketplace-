@@ -2721,7 +2721,7 @@ $('sendAgain').onclick=async()=>{
   const shopAdminResults=shopNode('div','',shopAdminBox);shopAdminResults.hidden=true;shopAdminButton.setAttribute('aria-expanded','false');
   shopAdminButton.onclick=async()=>{shopAdminResults.hidden=!shopAdminResults.hidden;shopAdminButton.setAttribute('aria-expanded',String(!shopAdminResults.hidden));if(shopAdminResults.hidden)return;
     shopAdminResults.textContent='Loading registrations…';
-    const {data,error}=await supabase.from('business_shops').select('id,name,county,category,contact_email,created_at,published').order('created_at',{ascending:false}).limit(100);
+    const {data,error}=await supabase.from('business_shops').select('id,name,slug,county,category,contact_email,created_at,published').order('created_at',{ascending:false}).limit(100);
     shopAdminResults.replaceChildren();
     if(error){shopAdminResults.textContent='Unable to load registrations.';return;}
     const rows=data||[];
@@ -2732,6 +2732,15 @@ $('sendAgain').onclick=async()=>{
       const view=shopNode('button',s.name,heading);view.type='button';view.setAttribute('aria-expanded','false');
       shopNode('p',[s.county,s.category,s.published?'Published':'Unpublished',new Date(s.created_at).toLocaleString('en-IE')].filter(Boolean).join(' · '),card);
       if(s.contact_email)shopNode('p',s.contact_email,card);
+      const shareRow=shopNode('div','',card);shareRow.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
+      function renderShopShare(){
+        shareRow.replaceChildren();
+        if(!s.published||!s.slug)return;
+        const url=new URL('/', 'https://myhobbyspace.ie');url.searchParams.set('shop',s.slug);
+        const fb=shopNode('a','Share on Facebook',shareRow);fb.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url.href);fb.target='_blank';fb.rel='noopener noreferrer';fb.style.cssText='display:inline-block;background:#1877f2;color:white;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:bold';
+        const copy=shopNode('button','Copy Facebook caption',shareRow);copy.type='button';copy.onclick=async()=>{const caption='Discover '+s.name+' on MyHobbySpace.ie! '+[s.category,s.county].filter(Boolean).join(' · ')+'\\n'+url.href;try{await navigator.clipboard.writeText(caption);copy.textContent='Caption copied';}catch{prompt('Copy this caption',caption);}};
+      }
+      renderShopShare();
       const detail=shopNode('section','',card);detail.hidden=true;
       view.onclick=async()=>{
         detail.hidden=!detail.hidden;view.setAttribute('aria-expanded',String(!detail.hidden));if(detail.hidden)return;
@@ -2750,7 +2759,7 @@ $('sendAgain').onclick=async()=>{
         for(const [k,label,value] of [['name','Name',shop.name],['description','Description',shop.description],['county','County',s.county],['category','Category',s.category],['contact_email','Email',s.contact_email],['website','Website',shop.website],['logo_url','Logo URL',shop.logo_url],['cover_url','Banner URL',shop.cover_url]]){const l=shopNode('label',label,form);const f=shopNode(k==='description'?'textarea':'input','',l);f.value=value||'';if(k==='name')f.required=true;if(k==='contact_email')f.type='email';fields[k]=f;}
         const pub=shopNode('input','',shopNode('label','Published ',form));pub.type='checkbox';pub.checked=shop.published;
         const save=shopNode('button','Save shop changes',form);save.type='submit';const status=shopNode('p','',form);status.setAttribute('role','status');edit.onclick=()=>{form.hidden=!form.hidden;};
-        form.onsubmit=async e=>{e.preventDefault();if(!confirm(pub.checked?'Approve and publish this shop?':'Save shop as unpublished?'))return;const patch={published:pub.checked};for(const [k,v] of Object.entries(fields))patch[k]=v.value.trim();for(const k of ['website','logo_url','cover_url'])if(patch[k]&&!shopSafeUrl(patch[k])){status.textContent='Invalid URL: '+k;return;}save.disabled=true;try{const {data,error}=await supabase.from('business_shops').update(patch).eq('id',shop.id).select('id').single();if(error||!data)throw error||new Error('No shop updated');status.textContent='Shop changes saved.';view.textContent=patch.name;await loadBusinessShops();}catch(err){status.textContent=err.message||'Unable to save';}finally{save.disabled=false;}};
+        form.onsubmit=async e=>{e.preventDefault();if(!confirm(pub.checked?'Approve and publish this shop?':'Save shop as unpublished?'))return;const patch={published:pub.checked};for(const [k,v] of Object.entries(fields))patch[k]=v.value.trim();for(const k of ['website','logo_url','cover_url'])if(patch[k]&&!shopSafeUrl(patch[k])){status.textContent='Invalid URL: '+k;return;}save.disabled=true;try{const {data,error}=await supabase.from('business_shops').update(patch).eq('id',shop.id).select('id').single();if(error||!data)throw error||new Error('No shop updated');status.textContent='Shop changes saved.';view.textContent=patch.name;Object.assign(s,patch);renderShopShare();await loadBusinessShops();}catch(err){status.textContent=err.message||'Unable to save';}finally{save.disabled=false;}};
         shopNode('h4','Products and adverts',detail);
         const products=shopNode('div','Loading products…',detail);
         const {data:items,error:productError}=await supabase.from('listings').select('id,title,price,status,description,photo_url,photo_gallery').eq('shop_id',shop.id).eq('user_id',shop.owner_id).order('created_at',{ascending:false}).limit(100);
